@@ -18,7 +18,7 @@ struct Trace {
 }
 
 final class TraceSaver {
-    let store: TraceStore
+    private let store: TraceStore
     
     init(store: TraceStore) {
         self.store = store
