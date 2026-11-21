@@ -39,7 +39,7 @@ struct CapturePhotoUseCaseTests {
     
     @Test
     func saveTrace_requestsTraceInsertion() {
-        let trace = Trace(id: UUID(), photo: Data())
+        let trace = Trace(id: UUID(), photo: Data("any".utf8))
         let (sut, store) = makeSUT()
         
         sut.saveTrace(trace: trace)
