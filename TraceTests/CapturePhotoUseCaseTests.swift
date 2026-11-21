@@ -55,11 +55,11 @@ struct CapturePhotoUseCaseTests {
     }
 
     private final class TraceStoreSpy: TraceStore {
-        enum Messages {
+        enum Message {
             case insert
         }
         
-        var receivedMessages = [Messages]()
+        var receivedMessages = [Message]()
         
         func insert(_ trace: Trace) {
             receivedMessages.append(.insert)
