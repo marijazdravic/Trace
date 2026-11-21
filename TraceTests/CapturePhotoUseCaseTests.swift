@@ -6,14 +6,26 @@
 //
 
 import Testing
+import Foundation
 
-protocol TraceStore {}
+protocol TraceStore {
+    func insert(_ trace: Trace)
+}
+  
+struct Trace {
+    let id: UUID
+    let photo: Data
+}
 
 final class TraceSaver {
     let store: TraceStore
-
+    
     init(store: TraceStore) {
         self.store = store
+    }
+    
+    func saveTrace(trace: Trace) {
+        store.insert(trace)
     }
 }
 
@@ -24,6 +36,17 @@ struct CapturePhotoUseCaseTests {
 
         #expect(store.receivedMessages.isEmpty)
     }
+    
+    @Test
+    func saveTrace_requestsTraceInsertion() {
+        let trace = Trace(id: UUID(), photo: Data())
+        let (sut, store) = makeSUT()
+        
+        sut.saveTrace(trace: trace)
+        
+        #expect(store.receivedMessages == [.insert])
+    }
+        
 
     private func makeSUT() -> (sut: TraceSaver, store: TraceStoreSpy) {
         let store = TraceStoreSpy()
@@ -32,6 +55,14 @@ struct CapturePhotoUseCaseTests {
     }
 
     private final class TraceStoreSpy: TraceStore {
-        var receivedMessages = [String]()
+        enum Messages {
+            case insert
+        }
+        
+        var receivedMessages = [Messages]()
+        
+        func insert(_ trace: Trace) {
+            receivedMessages.append(.insert)
+        }
     }
 }
