@@ -30,6 +30,15 @@ struct LoadTracesUseCaseTests {
         }
     }
     
+    @Test
+    func loadTraces_deliversNoTracesOnEmptyStore() throws {
+        let (sut, _) = makeSUT()
+
+        let traces = try sut.loadTraces()
+
+        #expect(traces.isEmpty)
+    }
+
     // - MARK: - Helpers
     
     func makeSUT() -> (sut: TraceSaver, store: TraceStoreSpy) {
