@@ -33,9 +33,5 @@ final class TraceStoreSpy: TraceStore {
     func completeInsertion(with storeError: Error) throws {
         error = storeError
     }
-//    
-//    func completeRetrieval(with traces: [Trace]) {
-//        receivedMessages.append(.retrieve(traces))
-//    }
 }
 
