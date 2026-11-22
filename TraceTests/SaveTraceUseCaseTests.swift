@@ -12,7 +12,7 @@ protocol TraceStore {
     func insert(_ trace: Trace) throws
 }
 
-struct Trace {
+struct Trace: Equatable {
     let id: UUID
     let photo: Data
 }
@@ -52,7 +52,7 @@ struct SaveTraceUseCaseTests {
         
         try sut.saveTrace(trace: trace)
         
-        #expect(store.receivedMessages == [.insert])
+        #expect(store.receivedMessages == [.insert(trace)])
     }
     
     @Test
@@ -85,8 +85,8 @@ struct SaveTraceUseCaseTests {
     }
     
     private final class TraceStoreSpy: TraceStore {
-        enum Message {
-            case insert
+        enum Message: Equatable {
+            case insert(Trace)
         }
         
         private(set)var error: Error?
@@ -94,7 +94,7 @@ struct SaveTraceUseCaseTests {
         var receivedMessages = [Message]()
         
         func insert(_ trace: Trace) throws {
-            receivedMessages.append(.insert)
+            receivedMessages.append(.insert(trace))
             if let error = error {
                 throw error
             }
