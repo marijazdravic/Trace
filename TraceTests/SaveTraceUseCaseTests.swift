@@ -9,9 +9,9 @@ import Testing
 import Foundation
 
 protocol TraceStore {
-    func insert(_ trace: Trace)
+    func insert(_ trace: Trace) throws
 }
-  
+
 struct Trace {
     let id: UUID
     let photo: Data
@@ -20,12 +20,20 @@ struct Trace {
 final class TraceSaver {
     private let store: TraceStore
     
+    enum SaveError: Error {
+        case failed
+    }
+    
     init(store: TraceStore) {
         self.store = store
     }
     
-    func saveTrace(trace: Trace) {
-        store.insert(trace)
+    func saveTrace(trace: Trace) throws {
+        do {
+            try store.insert(trace)
+        } catch {
+            throw SaveError.failed
+        }
     }
 }
 
@@ -33,36 +41,57 @@ struct SaveTraceUseCaseTests {
     @Test
     func init_doesNotMessageStoreUponCreation() {
         let (_, store) = makeSUT()
-
+        
         #expect(store.receivedMessages.isEmpty)
     }
     
     @Test
-    func saveTrace_requestsTraceInsertion() {
+    func saveTrace_requestsTraceInsertion() throws {
         let trace = Trace(id: UUID(), photo: Data("any".utf8))
         let (sut, store) = makeSUT()
         
-        sut.saveTrace(trace: trace)
+        try sut.saveTrace(trace: trace)
         
         #expect(store.receivedMessages == [.insert])
     }
+    
+    @Test
+    func saveTrace_failsOnStoreInsertionError() throws {
+        let trace = Trace(id: UUID(), photo: Data("any".utf8))
+        let (sut, store) = makeSUT()
+        let error = NSError(domain: "Test", code: 0)
         
-
+        try store.completeInsertionWith(error)
+        
+        #expect(throws: TraceSaver.SaveError.failed) {
+            try sut.saveTrace(trace: trace)
+        }
+    }
+    
     private func makeSUT() -> (sut: TraceSaver, store: TraceStoreSpy) {
         let store = TraceStoreSpy()
         let sut = TraceSaver(store: store)
         return (sut, store)
     }
-
+    
     private final class TraceStoreSpy: TraceStore {
         enum Message {
             case insert
         }
         
+        private(set)var error: Error?
+        
         var receivedMessages = [Message]()
         
-        func insert(_ trace: Trace) {
+        func insert(_ trace: Trace) throws {
             receivedMessages.append(.insert)
+            if let error = error {
+                throw error
+            }
+        }
+        
+        func completeInsertionWith(_ storeError: Error) throws {
+            error = storeError
         }
     }
 }
