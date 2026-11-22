@@ -30,6 +30,15 @@ struct LoadTracesUseCaseTests {
         }
     }
     
+    // - MARK: - Helpers
+    
+    func makeSUT() -> (sut: TraceSaver, store: TraceStoreSpy) {
+        let store = TraceStoreSpy()
+        let sut = TraceSaver(store: store)
+        return (sut, store)
+    }
+}
+
 
 
 

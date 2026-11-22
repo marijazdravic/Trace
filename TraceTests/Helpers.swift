@@ -8,13 +8,6 @@
 import Foundation
 import TraceCore
 
-func makeSUT() -> (sut: TraceSaver, store: TraceStoreSpy) {
-    let store = TraceStoreSpy()
-    let sut = TraceSaver(store: store)
-    return (sut, store)
-}
-
-
 func anyPhoto() -> Photo {
     return Photo(data: anyData())!
 }
