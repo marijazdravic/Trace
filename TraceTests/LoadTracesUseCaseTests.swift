@@ -23,7 +23,7 @@ struct LoadTracesUseCaseTests {
     func loadTraces_failsOnRetrievalError() throws {
         let (sut, store) = makeSUT()
         let error = NSError(domain: "Test", code: 0)
-        try store.completeInsertion(with: error)
+        store.completeRetrieval(with: error)
 
         #expect(throws: error) {
             _ = try sut.loadTraces()
