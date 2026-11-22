@@ -7,7 +7,7 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
-		E373A82F30B2202200E192E1 /* Trace.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = E373A82530B2202100E192E1 /* Trace.framework */; };
+		E373A82F30B2202200E192E1 /* TraceCore.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = E373A82530B2202100E192E1 /* TraceCore.framework */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -21,8 +21,8 @@
 /* End PBXContainerItemProxy section */
 
 /* Begin PBXFileReference section */
-		E373A82530B2202100E192E1 /* Trace.framework */ = {isa = PBXFileReference; explicitFileType = wrapper.framework; includeInIndex = 0; path = Trace.framework; sourceTree = BUILT_PRODUCTS_DIR; };
-		E373A82E30B2202200E192E1 /* TraceTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = TraceTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		E373A82530B2202100E192E1 /* TraceCore.framework */ = {isa = PBXFileReference; explicitFileType = wrapper.framework; includeInIndex = 0; path = TraceCore.framework; sourceTree = BUILT_PRODUCTS_DIR; };
+		E373A82E30B2202200E192E1 /* TraceCoreTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = TraceCoreTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
 
 /* Begin PBXFileSystemSynchronizedRootGroup section */
@@ -50,7 +50,7 @@
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
-				E373A82F30B2202200E192E1 /* Trace.framework in Frameworks */,
+				E373A82F30B2202200E192E1 /* TraceCore.framework in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -69,8 +69,8 @@
 		E373A82630B2202100E192E1 /* Products */ = {
 			isa = PBXGroup;
 			children = (
-				E373A82530B2202100E192E1 /* Trace.framework */,
-				E373A82E30B2202200E192E1 /* TraceTests.xctest */,
+				E373A82530B2202100E192E1 /* TraceCore.framework */,
+				E373A82E30B2202200E192E1 /* TraceCoreTests.xctest */,
 			);
 			name = Products;
 			sourceTree = "<group>";
@@ -88,9 +88,9 @@
 /* End PBXHeadersBuildPhase section */
 
 /* Begin PBXNativeTarget section */
-		E373A82430B2202100E192E1 /* Trace */ = {
+		E373A82430B2202100E192E1 /* TraceCore */ = {
 			isa = PBXNativeTarget;
-			buildConfigurationList = E373A83730B2202200E192E1 /* Build configuration list for PBXNativeTarget "Trace" */;
+			buildConfigurationList = E373A83730B2202200E192E1 /* Build configuration list for PBXNativeTarget "TraceCore" */;
 			buildPhases = (
 				E373A82030B2202100E192E1 /* Headers */,
 				E373A82130B2202100E192E1 /* Sources */,
@@ -104,16 +104,16 @@
 			fileSystemSynchronizedGroups = (
 				E373A82730B2202100E192E1 /* Trace */,
 			);
-			name = Trace;
+			name = TraceCore;
 			packageProductDependencies = (
 			);
 			productName = Trace;
-			productReference = E373A82530B2202100E192E1 /* Trace.framework */;
+			productReference = E373A82530B2202100E192E1 /* TraceCore.framework */;
 			productType = "com.apple.product-type.framework";
 		};
-		E373A82D30B2202200E192E1 /* TraceTests */ = {
+		E373A82D30B2202200E192E1 /* TraceCoreTests */ = {
 			isa = PBXNativeTarget;
-			buildConfigurationList = E373A83A30B2202200E192E1 /* Build configuration list for PBXNativeTarget "TraceTests" */;
+			buildConfigurationList = E373A83A30B2202200E192E1 /* Build configuration list for PBXNativeTarget "TraceCoreTests" */;
 			buildPhases = (
 				E373A82A30B2202200E192E1 /* Sources */,
 				E373A82B30B2202200E192E1 /* Frameworks */,
@@ -127,11 +127,11 @@
 			fileSystemSynchronizedGroups = (
 				E373A83230B2202200E192E1 /* TraceTests */,
 			);
-			name = TraceTests;
+			name = TraceCoreTests;
 			packageProductDependencies = (
 			);
 			productName = TraceTests;
-			productReference = E373A82E30B2202200E192E1 /* TraceTests.xctest */;
+			productReference = E373A82E30B2202200E192E1 /* TraceCoreTests.xctest */;
 			productType = "com.apple.product-type.bundle.unit-test";
 		};
 /* End PBXNativeTarget section */
@@ -152,7 +152,7 @@
 					};
 				};
 			};
-			buildConfigurationList = E373A81F30B2202100E192E1 /* Build configuration list for PBXProject "Trace" */;
+			buildConfigurationList = E373A81F30B2202100E192E1 /* Build configuration list for PBXProject "TraceCore" */;
 			developmentRegion = en;
 			hasScannedForEncodings = 0;
 			knownRegions = (
@@ -166,8 +166,8 @@
 			projectDirPath = "";
 			projectRoot = "";
 			targets = (
-				E373A82430B2202100E192E1 /* Trace */,
-				E373A82D30B2202200E192E1 /* TraceTests */,
+				E373A82430B2202100E192E1 /* TraceCore */,
+				E373A82D30B2202200E192E1 /* TraceCoreTests */,
 			);
 		};
 /* End PBXProject section */
@@ -209,7 +209,7 @@
 /* Begin PBXTargetDependency section */
 		E373A83130B2202200E192E1 /* PBXTargetDependency */ = {
 			isa = PBXTargetDependency;
-			target = E373A82430B2202100E192E1 /* Trace */;
+			target = E373A82430B2202100E192E1 /* TraceCore */;
 			targetProxy = E373A83030B2202200E192E1 /* PBXContainerItemProxy */;
 		};
 /* End PBXTargetDependency section */
@@ -369,8 +369,9 @@
 				SWIFT_EMIT_LOC_STRINGS = YES;
 				SWIFT_INSTALL_MODULE = YES;
 				SWIFT_INSTALL_OBJC_HEADER = NO;
+				SWIFT_STRICT_CONCURRENCY = complete;
 				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
-				SWIFT_VERSION = 5.0;
+				SWIFT_VERSION = 6.0;
 				TARGETED_DEVICE_FAMILY = "1,2";
 			};
 			name = Debug;
@@ -404,8 +405,9 @@
 				SWIFT_EMIT_LOC_STRINGS = YES;
 				SWIFT_INSTALL_MODULE = YES;
 				SWIFT_INSTALL_OBJC_HEADER = NO;
+				SWIFT_STRICT_CONCURRENCY = complete;
 				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
-				SWIFT_VERSION = 5.0;
+				SWIFT_VERSION = 6.0;
 				TARGETED_DEVICE_FAMILY = "1,2";
 			};
 			name = Release;
@@ -449,7 +451,7 @@
 /* End XCBuildConfiguration section */
 
 /* Begin XCConfigurationList section */
-		E373A81F30B2202100E192E1 /* Build configuration list for PBXProject "Trace" */ = {
+		E373A81F30B2202100E192E1 /* Build configuration list for PBXProject "TraceCore" */ = {
 			isa = XCConfigurationList;
 			buildConfigurations = (
 				E373A83530B2202200E192E1 /* Debug */,
@@ -458,7 +460,7 @@
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;
 		};
-		E373A83730B2202200E192E1 /* Build configuration list for PBXNativeTarget "Trace" */ = {
+		E373A83730B2202200E192E1 /* Build configuration list for PBXNativeTarget "TraceCore" */ = {
 			isa = XCConfigurationList;
 			buildConfigurations = (
 				E373A83830B2202200E192E1 /* Debug */,
@@ -467,7 +469,7 @@
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;
 		};
-		E373A83A30B2202200E192E1 /* Build configuration list for PBXNativeTarget "TraceTests" */ = {
+		E373A83A30B2202200E192E1 /* Build configuration list for PBXNativeTarget "TraceCoreTests" */ = {
 			isa = XCConfigurationList;
 			buildConfigurations = (
 				E373A83B30B2202200E192E1 /* Debug */,
