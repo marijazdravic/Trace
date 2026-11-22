@@ -39,6 +39,19 @@ struct LoadTracesUseCaseTests {
         #expect(traces.isEmpty)
     }
 
+    @Test
+    func loadTraces_deliversTracesOnNonEmptyStore() throws {
+        let trace1 = Trace(id: UUID(), photo: anyPhoto())
+        let trace2 = Trace(id: UUID(), photo: anyPhoto())
+        let (sut, store) = makeSUT()
+
+        try store.completeRetrievals(with: [trace1, trace2])
+
+        let traces = try sut.loadTraces()
+
+        #expect(traces == [trace1, trace2])
+    }
+
     // - MARK: - Helpers
     
     func makeSUT() -> (sut: TraceSaver, store: TraceStoreSpy) {
