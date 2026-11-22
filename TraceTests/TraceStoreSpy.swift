@@ -15,6 +15,7 @@ final class TraceStoreSpy: TraceStore {
     }
     
     private(set)var error: Error?
+    private var retrievalError: Error?
     
     var receivedMessages = [Message]()
     
@@ -27,11 +28,16 @@ final class TraceStoreSpy: TraceStore {
     
     func retrieve() throws -> [Trace] {
         receivedMessages.append(.retrieve)
+        
+        if let retrievalError = retrievalError {
+            throw retrievalError
+        }
+        
         return []
     }
     
     func completeInsertion(with storeError: Error) throws {
-        error = storeError
+        retrievalError = storeError
     }
 }
 

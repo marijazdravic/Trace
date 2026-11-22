@@ -18,8 +18,18 @@ struct LoadTracesUseCaseTests {
         
         #expect(store.receivedMessages == [.retrieve])
     }
-}
+    
+    @Test
+    func loadTraces_failsOnRetrievalError() throws {
+        let (sut, store) = makeSUT()
+        let error = NSError(domain: "Test", code: 0)
+        try store.completeInsertion(with: error)
 
+        #expect(throws: error) {
+            _ = try sut.loadTraces()
+        }
+    }
+    
 
 
 
