@@ -7,3 +7,12 @@
 
 import Foundation
 
+public struct Trace: Equatable {
+    let id: UUID
+    let photo: Data
+    
+    public init(id: UUID, photo: Data) {
+        self.id = id
+        self.photo = photo
+    }
+}

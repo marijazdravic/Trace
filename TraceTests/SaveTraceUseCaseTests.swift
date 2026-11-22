@@ -5,37 +5,9 @@
 //  Created by Marija Zdravic on 21.11.2026..
 //
 
+import TraceCore
 import Testing
 import Foundation
-
-protocol TraceStore {
-    func insert(_ trace: Trace) throws
-}
-
-struct Trace: Equatable {
-    let id: UUID
-    let photo: Data
-}
-
-final class TraceSaver {
-    private let store: TraceStore
-    
-    enum SaveError: Error {
-        case failed
-    }
-    
-    init(store: TraceStore) {
-        self.store = store
-    }
-    
-    func saveTrace(trace: Trace) throws {
-        do {
-            try store.insert(trace)
-        } catch {
-            throw SaveError.failed
-        }
-    }
-}
 
 struct SaveTraceUseCaseTests {
     @Test
