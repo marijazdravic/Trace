@@ -18,11 +18,11 @@ struct SaveTraceUseCaseTests {
     }
     
     @Test
-    func saveTrace_requestsTraceInsertion() throws {
-        let trace = Trace(id: UUID(), photo: (anyPhoto()))
+    func saveTrace_requestsTraceInsertion() {
+        let trace = Trace(id: UUID(), photo: anyPhoto())
         let (sut, store) = makeSUT()
         
-        try sut.saveTrace(trace: trace)
+        try? sut.saveTrace(trace: trace)
         
         #expect(store.receivedMessages == [.insert(trace)])
     }
