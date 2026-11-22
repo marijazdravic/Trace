@@ -33,7 +33,7 @@ struct SaveTraceUseCaseTests {
         let (sut, store) = makeSUT()
         let error = NSError(domain: "Test", code: 0)
         
-        try store.completeInsertionWith(error)
+        try store.completeInsertion(with: error)
         
         #expect(throws: TraceSaver.SaveError.failed) {
             try sut.saveTrace(trace: trace)
@@ -47,41 +47,6 @@ struct SaveTraceUseCaseTests {
         
         #expect(throws: Never.self) {
             try sut.saveTrace(trace: trace)
-        }
-    }
-    
-    private func anyPhoto() -> Photo {
-        return Photo(data: anyData())!
-    }
-    
-    private func anyData() -> Data {
-        Data("any".utf8)
-    }
-
-    private func makeSUT() -> (sut: TraceSaver, store: TraceStoreSpy) {
-        let store = TraceStoreSpy()
-        let sut = TraceSaver(store: store)
-        return (sut, store)
-    }
-    
-    private final class TraceStoreSpy: TraceStore {
-        enum Message: Equatable {
-            case insert(Trace)
-        }
-        
-        private(set)var error: Error?
-        
-        var receivedMessages = [Message]()
-        
-        func insert(_ trace: Trace) throws {
-            receivedMessages.append(.insert(trace))
-            if let error = error {
-                throw error
-            }
-        }
-        
-        func completeInsertionWith(_ storeError: Error) throws {
-            error = storeError
         }
     }
 }
