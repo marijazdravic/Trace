@@ -33,7 +33,7 @@ struct SaveTraceUseCaseTests {
         let (sut, store) = makeSUT()
         let error = NSError(domain: "Test", code: 0)
         
-        try store.completeInsertion(with: error)
+        store.completeInsertion(with: error)
         
         #expect(throws: TraceSaver.SaveError.failed) {
             try sut.saveTrace(trace: trace)

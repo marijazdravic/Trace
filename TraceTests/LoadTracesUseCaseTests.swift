@@ -45,7 +45,7 @@ struct LoadTracesUseCaseTests {
         let trace2 = Trace(id: UUID(), photo: anyPhoto())
         let (sut, store) = makeSUT()
 
-        try store.completeRetrievals(with: [trace1, trace2])
+        store.completeRetrievals(with: [trace1, trace2])
 
         let traces = try sut.loadTraces()
 
