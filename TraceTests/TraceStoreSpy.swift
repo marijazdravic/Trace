@@ -45,7 +45,7 @@ final class TraceStoreSpy: TraceStore {
         retrievalError = storeError
     }
 
-    func completeRetrievals(with traces: [Trace]) {
+    func completeRetrieval(with traces: [Trace]) {
         self.traces = traces
     }
 }
