@@ -68,6 +68,16 @@ struct SaveTraceUseCaseTests {
         }
     }
     
+    @Test
+    func saveTrace_succeedsOnStoreInsertionSuccess() throws {
+        let trace = Trace(id: UUID(), photo: Data("any".utf8))
+        let (sut, _) = makeSUT()
+        
+        #expect(throws: Never.self) {
+            try sut.saveTrace(trace: trace)
+        }
+    }
+    
     private func makeSUT() -> (sut: TraceSaver, store: TraceStoreSpy) {
         let store = TraceStoreSpy()
         let sut = TraceSaver(store: store)
