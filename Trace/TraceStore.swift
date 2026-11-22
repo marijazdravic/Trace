@@ -7,4 +7,5 @@
 
 public protocol TraceStore {
     func insert(_ trace: Trace) throws
+    func retrieve() throws -> [Trace]
 }

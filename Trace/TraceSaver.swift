@@ -23,4 +23,8 @@ public final class TraceSaver {
             throw SaveError.failed
         }
     }
+    
+    public func loadTraces() throws -> [Trace] {
+        try store.retrieve()
+    }
 }
