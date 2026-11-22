@@ -1,5 +1,5 @@
 //
-//  CapturePhotoUseCaseTests.swift
+//  SaveTraceUseCaseTests.swift
 //  TraceTests
 //
 //  Created by Marija Zdravic on 21.11.2026..
@@ -29,7 +29,7 @@ final class TraceSaver {
     }
 }
 
-struct CapturePhotoUseCaseTests {
+struct SaveTraceUseCaseTests {
     @Test
     func init_doesNotMessageStoreUponCreation() {
         let (_, store) = makeSUT()
