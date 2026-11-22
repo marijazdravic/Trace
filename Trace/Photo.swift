@@ -7,7 +7,7 @@
 
 import Foundation
 
-public struct Photo {
+public struct Photo: Equatable {
     public let data: Data
     
     public init?(data: Data) {

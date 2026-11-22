@@ -19,7 +19,7 @@ struct SaveTraceUseCaseTests {
     
     @Test
     func saveTrace_requestsTraceInsertion() throws {
-        let trace = Trace(id: UUID(), photo: anyData())
+        let trace = Trace(id: UUID(), photo: (anyPhoto()))
         let (sut, store) = makeSUT()
         
         try sut.saveTrace(trace: trace)
@@ -29,7 +29,7 @@ struct SaveTraceUseCaseTests {
     
     @Test
     func saveTrace_failsOnStoreInsertionError() throws {
-        let trace = Trace(id: UUID(), photo: anyData())
+        let trace = Trace(id: UUID(), photo: anyPhoto())
         let (sut, store) = makeSUT()
         let error = NSError(domain: "Test", code: 0)
         
@@ -42,12 +42,16 @@ struct SaveTraceUseCaseTests {
     
     @Test
     func saveTrace_succeedsOnStoreInsertionSuccess() throws {
-        let trace = Trace(id: UUID(), photo: anyData())
+        let trace = Trace(id: UUID(), photo: anyPhoto())
         let (sut, _) = makeSUT()
         
         #expect(throws: Never.self) {
             try sut.saveTrace(trace: trace)
         }
+    }
+    
+    private func anyPhoto() -> Photo {
+        return Photo(data: anyData())!
     }
     
     private func anyData() -> Data {

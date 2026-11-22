@@ -9,9 +9,9 @@ import Foundation
 
 public struct Trace: Equatable {
     let id: UUID
-    let photo: Data
+    let photo: Photo
     
-    public init(id: UUID, photo: Data) {
+    public init(id: UUID, photo: Photo) {
         self.id = id
         self.photo = photo
     }
