@@ -8,6 +8,11 @@
 
 /* Begin PBXBuildFile section */
 		E373A82F30B2202200E192E1 /* TraceCore.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = E373A82530B2202100E192E1 /* TraceCore.framework */; };
+		E3EB021B30B3922B0085A1FF /* TraceStorage.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = E3EB021230B3922B0085A1FF /* TraceStorage.framework */; };
+		E3EB022830B393DA0085A1FF /* TraceCore.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = E373A82530B2202100E192E1 /* TraceCore.framework */; };
+		E3EB022930B393DA0085A1FF /* TraceCore.framework in Embed Frameworks */ = {isa = PBXBuildFile; fileRef = E373A82530B2202100E192E1 /* TraceCore.framework */; settings = {ATTRIBUTES = (CodeSignOnCopy, RemoveHeadersOnCopy, ); }; };
+		E3EB022D30B393F10085A1FF /* TraceCore.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = E373A82530B2202100E192E1 /* TraceCore.framework */; };
+		E3EB022E30B393F10085A1FF /* TraceCore.framework in Embed Frameworks */ = {isa = PBXBuildFile; fileRef = E373A82530B2202100E192E1 /* TraceCore.framework */; settings = {ATTRIBUTES = (CodeSignOnCopy, RemoveHeadersOnCopy, ); }; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -18,11 +23,59 @@
 			remoteGlobalIDString = E373A82430B2202100E192E1;
 			remoteInfo = Trace;
 		};
+		E3EB021C30B3922B0085A1FF /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = E373A81C30B2202100E192E1 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = E3EB021130B3922B0085A1FF;
+			remoteInfo = TraceStorage;
+		};
+		E3EB022A30B393DA0085A1FF /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = E373A81C30B2202100E192E1 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = E373A82430B2202100E192E1;
+			remoteInfo = TraceCore;
+		};
+		E3EB022F30B393F10085A1FF /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = E373A81C30B2202100E192E1 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = E373A82430B2202100E192E1;
+			remoteInfo = TraceCore;
+		};
 /* End PBXContainerItemProxy section */
+
+/* Begin PBXCopyFilesBuildPhase section */
+		E3EB022C30B393DA0085A1FF /* Embed Frameworks */ = {
+			isa = PBXCopyFilesBuildPhase;
+			buildActionMask = 2147483647;
+			dstPath = "";
+			dstSubfolderSpec = 10;
+			files = (
+				E3EB022930B393DA0085A1FF /* TraceCore.framework in Embed Frameworks */,
+			);
+			name = "Embed Frameworks";
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		E3EB023130B393F10085A1FF /* Embed Frameworks */ = {
+			isa = PBXCopyFilesBuildPhase;
+			buildActionMask = 2147483647;
+			dstPath = "";
+			dstSubfolderSpec = 10;
+			files = (
+				E3EB022E30B393F10085A1FF /* TraceCore.framework in Embed Frameworks */,
+			);
+			name = "Embed Frameworks";
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXCopyFilesBuildPhase section */
 
 /* Begin PBXFileReference section */
 		E373A82530B2202100E192E1 /* TraceCore.framework */ = {isa = PBXFileReference; explicitFileType = wrapper.framework; includeInIndex = 0; path = TraceCore.framework; sourceTree = BUILT_PRODUCTS_DIR; };
 		E373A82E30B2202200E192E1 /* TraceCoreTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = TraceCoreTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		E3EB021230B3922B0085A1FF /* TraceStorage.framework */ = {isa = PBXFileReference; explicitFileType = wrapper.framework; includeInIndex = 0; path = TraceStorage.framework; sourceTree = BUILT_PRODUCTS_DIR; };
+		E3EB021A30B3922B0085A1FF /* TraceStorageTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = TraceStorageTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
 
 /* Begin PBXFileSystemSynchronizedRootGroup section */
@@ -34,6 +87,16 @@
 		E373A83230B2202200E192E1 /* TraceTests */ = {
 			isa = PBXFileSystemSynchronizedRootGroup;
 			path = TraceTests;
+			sourceTree = "<group>";
+		};
+		E3EB021330B3922B0085A1FF /* TraceStorage */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			path = TraceStorage;
+			sourceTree = "<group>";
+		};
+		E3EB021E30B3922B0085A1FF /* TraceStorageTests */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			path = TraceStorageTests;
 			sourceTree = "<group>";
 		};
 /* End PBXFileSystemSynchronizedRootGroup section */
@@ -54,6 +117,23 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		E3EB020F30B3922B0085A1FF /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				E3EB022830B393DA0085A1FF /* TraceCore.framework in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		E3EB021730B3922B0085A1FF /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				E3EB021B30B3922B0085A1FF /* TraceStorage.framework in Frameworks */,
+				E3EB022D30B393F10085A1FF /* TraceCore.framework in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 /* End PBXFrameworksBuildPhase section */
 
 /* Begin PBXGroup section */
@@ -62,6 +142,9 @@
 			children = (
 				E373A82730B2202100E192E1 /* Trace */,
 				E373A83230B2202200E192E1 /* TraceTests */,
+				E3EB021330B3922B0085A1FF /* TraceStorage */,
+				E3EB021E30B3922B0085A1FF /* TraceStorageTests */,
+				E3EB022730B393DA0085A1FF /* Frameworks */,
 				E373A82630B2202100E192E1 /* Products */,
 			);
 			sourceTree = "<group>";
@@ -71,14 +154,30 @@
 			children = (
 				E373A82530B2202100E192E1 /* TraceCore.framework */,
 				E373A82E30B2202200E192E1 /* TraceCoreTests.xctest */,
+				E3EB021230B3922B0085A1FF /* TraceStorage.framework */,
+				E3EB021A30B3922B0085A1FF /* TraceStorageTests.xctest */,
 			);
 			name = Products;
+			sourceTree = "<group>";
+		};
+		E3EB022730B393DA0085A1FF /* Frameworks */ = {
+			isa = PBXGroup;
+			children = (
+			);
+			name = Frameworks;
 			sourceTree = "<group>";
 		};
 /* End PBXGroup section */
 
 /* Begin PBXHeadersBuildPhase section */
 		E373A82030B2202100E192E1 /* Headers */ = {
+			isa = PBXHeadersBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		E3EB020D30B3922B0085A1FF /* Headers */ = {
 			isa = PBXHeadersBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
@@ -134,6 +233,56 @@
 			productReference = E373A82E30B2202200E192E1 /* TraceCoreTests.xctest */;
 			productType = "com.apple.product-type.bundle.unit-test";
 		};
+		E3EB021130B3922B0085A1FF /* TraceStorage */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = E3EB022130B3922B0085A1FF /* Build configuration list for PBXNativeTarget "TraceStorage" */;
+			buildPhases = (
+				E3EB020D30B3922B0085A1FF /* Headers */,
+				E3EB020E30B3922B0085A1FF /* Sources */,
+				E3EB020F30B3922B0085A1FF /* Frameworks */,
+				E3EB021030B3922B0085A1FF /* Resources */,
+				E3EB022C30B393DA0085A1FF /* Embed Frameworks */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				E3EB022B30B393DA0085A1FF /* PBXTargetDependency */,
+			);
+			fileSystemSynchronizedGroups = (
+				E3EB021330B3922B0085A1FF /* TraceStorage */,
+			);
+			name = TraceStorage;
+			packageProductDependencies = (
+			);
+			productName = TraceStorage;
+			productReference = E3EB021230B3922B0085A1FF /* TraceStorage.framework */;
+			productType = "com.apple.product-type.framework";
+		};
+		E3EB021930B3922B0085A1FF /* TraceStorageTests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = E3EB022430B3922B0085A1FF /* Build configuration list for PBXNativeTarget "TraceStorageTests" */;
+			buildPhases = (
+				E3EB021630B3922B0085A1FF /* Sources */,
+				E3EB021730B3922B0085A1FF /* Frameworks */,
+				E3EB021830B3922B0085A1FF /* Resources */,
+				E3EB023130B393F10085A1FF /* Embed Frameworks */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				E3EB021D30B3922B0085A1FF /* PBXTargetDependency */,
+				E3EB023030B393F10085A1FF /* PBXTargetDependency */,
+			);
+			fileSystemSynchronizedGroups = (
+				E3EB021E30B3922B0085A1FF /* TraceStorageTests */,
+			);
+			name = TraceStorageTests;
+			packageProductDependencies = (
+			);
+			productName = TraceStorageTests;
+			productReference = E3EB021A30B3922B0085A1FF /* TraceStorageTests.xctest */;
+			productType = "com.apple.product-type.bundle.unit-test";
+		};
 /* End PBXNativeTarget section */
 
 /* Begin PBXProject section */
@@ -148,6 +297,12 @@
 						CreatedOnToolsVersion = 26.4;
 					};
 					E373A82D30B2202200E192E1 = {
+						CreatedOnToolsVersion = 26.4;
+					};
+					E3EB021130B3922B0085A1FF = {
+						CreatedOnToolsVersion = 26.4;
+					};
+					E3EB021930B3922B0085A1FF = {
 						CreatedOnToolsVersion = 26.4;
 					};
 				};
@@ -168,6 +323,8 @@
 			targets = (
 				E373A82430B2202100E192E1 /* TraceCore */,
 				E373A82D30B2202200E192E1 /* TraceCoreTests */,
+				E3EB021130B3922B0085A1FF /* TraceStorage */,
+				E3EB021930B3922B0085A1FF /* TraceStorageTests */,
 			);
 		};
 /* End PBXProject section */
@@ -181,6 +338,20 @@
 			runOnlyForDeploymentPostprocessing = 0;
 		};
 		E373A82C30B2202200E192E1 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		E3EB021030B3922B0085A1FF /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		E3EB021830B3922B0085A1FF /* Resources */ = {
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
@@ -204,6 +375,20 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		E3EB020E30B3922B0085A1FF /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		E3EB021630B3922B0085A1FF /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 /* End PBXSourcesBuildPhase section */
 
 /* Begin PBXTargetDependency section */
@@ -211,6 +396,21 @@
 			isa = PBXTargetDependency;
 			target = E373A82430B2202100E192E1 /* TraceCore */;
 			targetProxy = E373A83030B2202200E192E1 /* PBXContainerItemProxy */;
+		};
+		E3EB021D30B3922B0085A1FF /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = E3EB021130B3922B0085A1FF /* TraceStorage */;
+			targetProxy = E3EB021C30B3922B0085A1FF /* PBXContainerItemProxy */;
+		};
+		E3EB022B30B393DA0085A1FF /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = E373A82430B2202100E192E1 /* TraceCore */;
+			targetProxy = E3EB022A30B393DA0085A1FF /* PBXContainerItemProxy */;
+		};
+		E3EB023030B393F10085A1FF /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = E373A82430B2202100E192E1 /* TraceCore */;
+			targetProxy = E3EB022F30B393F10085A1FF /* PBXContainerItemProxy */;
 		};
 /* End PBXTargetDependency section */
 
@@ -448,6 +648,120 @@
 			};
 			name = Release;
 		};
+		E3EB022230B3922B0085A1FF /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUILD_LIBRARY_FOR_DISTRIBUTION = YES;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DYLIB_COMPATIBILITY_VERSION = 1;
+				DYLIB_CURRENT_VERSION = 1;
+				DYLIB_INSTALL_NAME_BASE = "@rpath";
+				ENABLE_MODULE_VERIFIER = YES;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_KEY_NSHumanReadableCopyright = "";
+				INSTALL_PATH = "$(LOCAL_LIBRARY_DIR)/Frameworks";
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@loader_path/Frameworks",
+				);
+				MARKETING_VERSION = 1.0;
+				MODULE_VERIFIER_SUPPORTED_LANGUAGES = "objective-c objective-c++";
+				MODULE_VERIFIER_SUPPORTED_LANGUAGE_STANDARDS = "gnu17 gnu++20";
+				PRODUCT_BUNDLE_IDENTIFIER = com.marijazdravic.TraceStorage;
+				PRODUCT_NAME = "$(TARGET_NAME:c99extidentifier)";
+				SKIP_INSTALL = YES;
+				STRING_CATALOG_GENERATE_SYMBOLS = YES;
+				SWIFT_APPROACHABLE_CONCURRENCY = YES;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_INSTALL_MODULE = YES;
+				SWIFT_INSTALL_OBJC_HEADER = NO;
+				SWIFT_STRICT_CONCURRENCY = complete;
+				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
+				SWIFT_VERSION = 6.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Debug;
+		};
+		E3EB022330B3922B0085A1FF /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUILD_LIBRARY_FOR_DISTRIBUTION = YES;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DYLIB_COMPATIBILITY_VERSION = 1;
+				DYLIB_CURRENT_VERSION = 1;
+				DYLIB_INSTALL_NAME_BASE = "@rpath";
+				ENABLE_MODULE_VERIFIER = YES;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_KEY_NSHumanReadableCopyright = "";
+				INSTALL_PATH = "$(LOCAL_LIBRARY_DIR)/Frameworks";
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@loader_path/Frameworks",
+				);
+				MARKETING_VERSION = 1.0;
+				MODULE_VERIFIER_SUPPORTED_LANGUAGES = "objective-c objective-c++";
+				MODULE_VERIFIER_SUPPORTED_LANGUAGE_STANDARDS = "gnu17 gnu++20";
+				PRODUCT_BUNDLE_IDENTIFIER = com.marijazdravic.TraceStorage;
+				PRODUCT_NAME = "$(TARGET_NAME:c99extidentifier)";
+				SKIP_INSTALL = YES;
+				STRING_CATALOG_GENERATE_SYMBOLS = YES;
+				SWIFT_APPROACHABLE_CONCURRENCY = YES;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_INSTALL_MODULE = YES;
+				SWIFT_INSTALL_OBJC_HEADER = NO;
+				SWIFT_STRICT_CONCURRENCY = complete;
+				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
+				SWIFT_VERSION = 6.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Release;
+		};
+		E3EB022530B3922B0085A1FF /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				"CODE_SIGN_IDENTITY[sdk=macosx*]" = "-";
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				GENERATE_INFOPLIST_FILE = YES;
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.marijazdravic.TraceStorageTests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				STRING_CATALOG_GENERATE_SYMBOLS = NO;
+				SUPPORTED_PLATFORMS = macosx;
+				SWIFT_APPROACHABLE_CONCURRENCY = YES;
+				SWIFT_EMIT_LOC_STRINGS = NO;
+				SWIFT_STRICT_MEMORY_SAFETY = YES;
+				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
+				SWIFT_VERSION = 6.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Debug;
+		};
+		E3EB022630B3922B0085A1FF /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				"CODE_SIGN_IDENTITY[sdk=macosx*]" = "-";
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				GENERATE_INFOPLIST_FILE = YES;
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.marijazdravic.TraceStorageTests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				STRING_CATALOG_GENERATE_SYMBOLS = NO;
+				SUPPORTED_PLATFORMS = macosx;
+				SWIFT_APPROACHABLE_CONCURRENCY = YES;
+				SWIFT_EMIT_LOC_STRINGS = NO;
+				SWIFT_STRICT_MEMORY_SAFETY = YES;
+				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
+				SWIFT_VERSION = 6.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Release;
+		};
 /* End XCBuildConfiguration section */
 
 /* Begin XCConfigurationList section */
@@ -474,6 +788,24 @@
 			buildConfigurations = (
 				E373A83B30B2202200E192E1 /* Debug */,
 				E373A83C30B2202200E192E1 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		E3EB022130B3922B0085A1FF /* Build configuration list for PBXNativeTarget "TraceStorage" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				E3EB022230B3922B0085A1FF /* Debug */,
+				E3EB022330B3922B0085A1FF /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		E3EB022430B3922B0085A1FF /* Build configuration list for PBXNativeTarget "TraceStorageTests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				E3EB022530B3922B0085A1FF /* Debug */,
+				E3EB022630B3922B0085A1FF /* Release */,
 			);
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;
