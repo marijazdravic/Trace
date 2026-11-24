@@ -24,4 +24,11 @@ struct TraceStorageTests {
         #expect(try sut.retrieve() == [])
     }
     
+    @Test
+    func retrieve_hasNoSideEffectsOnEmptyStore() throws {
+        let sut = SwiftDataTraceStore()
+        
+        #expect(try sut.retrieve() == [])
+        #expect(try sut.retrieve() == [])
+    }
 }
