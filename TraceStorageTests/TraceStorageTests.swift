@@ -6,14 +6,22 @@
 //
 
 import Testing
-@testable import TraceStorage
+import TraceCore
+import Foundation
+
+class SwiftDataTraceStore {
+    func retrieve() throws -> [Trace] {
+        return []
+    }
+}
 
 struct TraceStorageTests {
-
-    @Test func example() async throws {
-        // Write your test here and use APIs like `#expect(...)` to check expected conditions.
-        // Swift Testing Documentation
-        // https://developer.apple.com/documentation/testing
+    
+    @Test
+    func retrieve_deliversEmptyOnEptyCache() throws {
+        let sut = SwiftDataTraceStore()
+        
+        #expect(try sut.retrieve() == [])
     }
-
+    
 }
