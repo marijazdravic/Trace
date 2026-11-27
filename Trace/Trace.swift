@@ -8,8 +8,8 @@
 import Foundation
 
 public struct Trace: Equatable {
-    let id: UUID
-    let photo: Photo
+    public let id: UUID
+    public let photo: Photo
     
     public init(id: UUID, photo: Photo) {
         self.id = id
