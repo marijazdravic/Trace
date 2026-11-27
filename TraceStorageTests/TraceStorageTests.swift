@@ -40,6 +40,7 @@ class SwiftDataTraceStore {
     
     func insert(_ trace: Trace) throws {
         context.insert(TraceRecord(id: trace.id, photoData: trace.photo.data))
+        try context.save()
     }
 }
 
@@ -47,16 +48,13 @@ struct TraceStorageTests {
     
     @Test
     func retrieve_deliversEmptyOnEptyCache() throws {
-        let configuration = ModelConfiguration(isStoredInMemoryOnly: true)
-        let sut = try SwiftDataTraceStore(configuration: configuration)
-        
+        let sut = try makeSUT()
         #expect(try sut.retrieve() == [])
     }
     
     @Test
     func retrieve_hasNoSideEffectsOnEmptyStore() throws {
-        let configuration = ModelConfiguration(isStoredInMemoryOnly: true)
-        let sut =  try SwiftDataTraceStore(configuration: configuration)
+        let sut = try makeSUT()
         
         #expect(try sut.retrieve() == [])
         #expect(try sut.retrieve() == [])
@@ -64,13 +62,19 @@ struct TraceStorageTests {
     
     @Test
     func retrieve_deliversStoredValuesAfterInserion() throws {
-        let configuration = ModelConfiguration(isStoredInMemoryOnly: true)
-        let sut = try SwiftDataTraceStore(configuration: configuration)
+        let sut = try makeSUT()
         let photo = try #require(Photo(data: Data([0x01])))
         let trace = Trace(id: UUID(), photo: photo)
         
         try sut.insert(trace)
         
         #expect(try sut.retrieve() == [trace])
+    }
+    
+    //MARK: - Helpers
+    
+    private func makeSUT() throws -> SwiftDataTraceStore {
+        let configuration = ModelConfiguration(isStoredInMemoryOnly: true)
+        return try SwiftDataTraceStore(configuration: configuration)
     }
 }
