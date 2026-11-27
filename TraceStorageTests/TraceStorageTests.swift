@@ -9,6 +9,7 @@ import Testing
 import TraceCore
 import Foundation
 import SwiftData
+import CoreData
 
 @Model
 final class TraceRecord {
@@ -44,6 +45,7 @@ class SwiftDataTraceStore {
     }
 }
 
+@Suite(.serialized)
 struct TraceStorageTests {
     
     @Test
@@ -84,6 +86,17 @@ struct TraceStorageTests {
         
         let second = try sut.retrieve()
         #expect(second == [trace])
+    }
+    
+    @Test
+    func retrieve_deliversFailureOnRetrievalError() throws {
+        let stub = NSManagedObjectContext.alwaysFailingFetchStub()
+        stub.startIntercepting()
+        let sut = try makeSUT()
+        
+        #expect(throws: (any Error).self) {
+            try sut.retrieve()
+        }
     }
     
     //MARK: - Helpers
