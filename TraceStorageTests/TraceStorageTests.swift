@@ -71,6 +71,21 @@ struct TraceStorageTests {
         #expect(try sut.retrieve() == [trace])
     }
     
+    @Test
+    func retrieve_hasNoSideEffectsOnNonEmptyStore() throws {
+        let sut = try makeSUT()
+        let photo = try #require(Photo(data: Data([0x01])))
+        let trace = Trace(id: UUID(), photo: photo)
+        
+        try sut.insert(trace)
+        
+        let first = try sut.retrieve()
+        #expect(first == [trace])
+        
+        let second = try sut.retrieve()
+        #expect(second == [trace])
+    }
+    
     //MARK: - Helpers
     
     private func makeSUT() throws -> SwiftDataTraceStore {
