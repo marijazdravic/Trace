@@ -24,6 +24,8 @@ final class TraceRecord {
 
 class SwiftDataTraceStore: TraceStore {
     
+    struct InvalidData: Error {}
+    
     let modelContainer: ModelContainer
     let context: ModelContext
     
@@ -35,7 +37,10 @@ class SwiftDataTraceStore: TraceStore {
     func retrieve() throws -> [Trace] {
         try context.fetch(FetchDescriptor<TraceRecord>())
             .map {
-                Trace(id: $0.id, photo: Photo(data: $0.photoData)!)
+                guard let photo =  Photo(data: $0.photoData) else {
+                    throw InvalidData()
+                }
+                return Trace(id: $0.id, photo: photo)
             }
     }
     
@@ -97,6 +102,16 @@ struct SwiftDataTraceStoreTests {
         let sut = try makeSUT()
         
         expectRetrievalFailureTwice(sut)
+    }
+    
+    @Test
+    func retrieve_deliversFailureOnInvalidData() throws {
+        let configuration = ModelConfiguration(isStoredInMemoryOnly: true)
+        let sut = try SwiftDataTraceStore(configuration: configuration)
+        
+        sut.context.insert(TraceRecord(id: UUID(), photoData: Data()))
+        
+        expectRetrievalFailure(sut)
     }
     
     //MARK: - Helpers
