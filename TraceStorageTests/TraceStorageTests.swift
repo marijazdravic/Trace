@@ -46,10 +46,10 @@ class SwiftDataTraceStore {
 }
 
 @Suite(.serialized)
-struct TraceStorageTests {
+struct SwiftDataTraceStoreTests {
     
     @Test
-    func retrieve_deliversEmptyOnEptyCache() throws {
+    func retrieve_deliversEmptyOnEmptyStore() throws {
         let sut = try makeSUT()
         #expect(try sut.retrieve() == [])
     }
@@ -63,7 +63,7 @@ struct TraceStorageTests {
     }
     
     @Test
-    func retrieve_deliversStoredValuesAfterInserion() throws {
+    func retrieve_deliversStoredValuesAfterInsertion() throws {
         let sut = try makeSUT()
         let photo = try #require(Photo(data: Data([0x01])))
         let trace = Trace(id: UUID(), photo: photo)
