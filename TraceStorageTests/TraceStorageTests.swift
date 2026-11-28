@@ -99,6 +99,21 @@ struct TraceStorageTests {
         }
     }
     
+    @Test
+    func retrieve_hasNoSideEffectsOnFailure() throws {
+        let stub = NSManagedObjectContext.alwaysFailingFetchStub()
+        stub.startIntercepting()
+        let sut = try makeSUT()
+        
+        #expect(throws: (any Error).self) {
+            try sut.retrieve()
+        }
+        
+        #expect(throws: (any Error).self) {
+            try sut.retrieve()
+        }
+    }
+    
     //MARK: - Helpers
     
     private func makeSUT() throws -> SwiftDataTraceStore {
