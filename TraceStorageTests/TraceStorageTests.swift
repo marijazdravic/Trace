@@ -51,41 +51,34 @@ struct SwiftDataTraceStoreTests {
     @Test
     func retrieve_deliversEmptyOnEmptyStore() throws {
         let sut = try makeSUT()
-        #expect(try sut.retrieve() == [])
+        try expect(sut, toRetrieve: [])
     }
     
     @Test
     func retrieve_hasNoSideEffectsOnEmptyStore() throws {
         let sut = try makeSUT()
         
-        #expect(try sut.retrieve() == [])
-        #expect(try sut.retrieve() == [])
+        try expect(sut, toRetrieveTwice: [])
     }
     
     @Test
     func retrieve_deliversStoredValuesAfterInsertion() throws {
         let sut = try makeSUT()
-        let photo = try #require(Photo(data: Data([0x01])))
-        let trace = Trace(id: UUID(), photo: photo)
+        let trace = try anyTrace()
         
         try sut.insert(trace)
         
-        #expect(try sut.retrieve() == [trace])
+        try expect(sut, toRetrieve: [trace])
     }
     
     @Test
     func retrieve_hasNoSideEffectsOnNonEmptyStore() throws {
         let sut = try makeSUT()
-        let photo = try #require(Photo(data: Data([0x01])))
-        let trace = Trace(id: UUID(), photo: photo)
+        let trace = try anyTrace()
         
         try sut.insert(trace)
         
-        let first = try sut.retrieve()
-        #expect(first == [trace])
-        
-        let second = try sut.retrieve()
-        #expect(second == [trace])
+        try expect(sut, toRetrieveTwice: [trace])
     }
     
     @Test
@@ -94,9 +87,7 @@ struct SwiftDataTraceStoreTests {
         stub.startIntercepting()
         let sut = try makeSUT()
         
-        #expect(throws: (any Error).self) {
-            try sut.retrieve()
-        }
+        expectRetrievalFailure(sut)
     }
     
     @Test
@@ -105,13 +96,7 @@ struct SwiftDataTraceStoreTests {
         stub.startIntercepting()
         let sut = try makeSUT()
         
-        #expect(throws: (any Error).self) {
-            try sut.retrieve()
-        }
-        
-        #expect(throws: (any Error).self) {
-            try sut.retrieve()
-        }
+        expectRetrievalFailureTwice(sut)
     }
     
     //MARK: - Helpers
@@ -119,5 +104,34 @@ struct SwiftDataTraceStoreTests {
     private func makeSUT() throws -> SwiftDataTraceStore {
         let configuration = ModelConfiguration(isStoredInMemoryOnly: true)
         return try SwiftDataTraceStore(configuration: configuration)
+    }
+    
+    private func expect(_ sut: SwiftDataTraceStore, toRetrieve expectedTraces: [Trace], sourceLocation: SourceLocation = #_sourceLocation ) throws {
+        #expect(try sut.retrieve() == expectedTraces, sourceLocation: sourceLocation)
+    }
+    
+    private func expect(_ sut: SwiftDataTraceStore, toRetrieveTwice expectedTraces: [Trace],
+                        sourceLocation: SourceLocation = #_sourceLocation) throws {
+        try expect(sut, toRetrieve: expectedTraces, sourceLocation: sourceLocation)
+        try expect(sut, toRetrieve: expectedTraces, sourceLocation: sourceLocation)
+    }
+    
+    private func expectRetrievalFailure(_ sut: SwiftDataTraceStore, sourceLocation: SourceLocation = #_sourceLocation) {
+        #expect(throws: (any Error).self, sourceLocation: sourceLocation) {
+            try sut.retrieve()
+        }
+    }
+    
+    private func expectRetrievalFailureTwice(_ sut: SwiftDataTraceStore, sourceLocation: SourceLocation = #_sourceLocation) {
+        expectRetrievalFailure(sut, sourceLocation: sourceLocation)
+        expectRetrievalFailure(sut, sourceLocation: sourceLocation)
+    }
+    
+    private func anyPhoto() throws -> Photo {
+        try #require(Photo(data: Data([0x01])))
+    }
+    
+    private func anyTrace() throws -> Trace {
+        try Trace(id: UUID(), photo: anyPhoto())
     }
 }
