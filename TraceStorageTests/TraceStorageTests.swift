@@ -22,7 +22,7 @@ final class TraceRecord {
     }
 }
 
-class SwiftDataTraceStore {
+class SwiftDataTraceStore: TraceStore {
     
     let modelContainer: ModelContainer
     let context: ModelContext
@@ -101,28 +101,28 @@ struct SwiftDataTraceStoreTests {
     
     //MARK: - Helpers
     
-    private func makeSUT() throws -> SwiftDataTraceStore {
+    private func makeSUT() throws -> TraceStore {
         let configuration = ModelConfiguration(isStoredInMemoryOnly: true)
         return try SwiftDataTraceStore(configuration: configuration)
     }
     
-    private func expect(_ sut: SwiftDataTraceStore, toRetrieve expectedTraces: [Trace], sourceLocation: SourceLocation = #_sourceLocation ) throws {
+    private func expect(_ sut: TraceStore, toRetrieve expectedTraces: [Trace], sourceLocation: SourceLocation = #_sourceLocation ) throws {
         #expect(try sut.retrieve() == expectedTraces, sourceLocation: sourceLocation)
     }
     
-    private func expect(_ sut: SwiftDataTraceStore, toRetrieveTwice expectedTraces: [Trace],
+    private func expect(_ sut: TraceStore, toRetrieveTwice expectedTraces: [Trace],
                         sourceLocation: SourceLocation = #_sourceLocation) throws {
         try expect(sut, toRetrieve: expectedTraces, sourceLocation: sourceLocation)
         try expect(sut, toRetrieve: expectedTraces, sourceLocation: sourceLocation)
     }
     
-    private func expectRetrievalFailure(_ sut: SwiftDataTraceStore, sourceLocation: SourceLocation = #_sourceLocation) {
+    private func expectRetrievalFailure(_ sut: TraceStore, sourceLocation: SourceLocation = #_sourceLocation) {
         #expect(throws: (any Error).self, sourceLocation: sourceLocation) {
             try sut.retrieve()
         }
     }
     
-    private func expectRetrievalFailureTwice(_ sut: SwiftDataTraceStore, sourceLocation: SourceLocation = #_sourceLocation) {
+    private func expectRetrievalFailureTwice(_ sut: TraceStore, sourceLocation: SourceLocation = #_sourceLocation) {
         expectRetrievalFailure(sut, sourceLocation: sourceLocation)
         expectRetrievalFailure(sut, sourceLocation: sourceLocation)
     }
