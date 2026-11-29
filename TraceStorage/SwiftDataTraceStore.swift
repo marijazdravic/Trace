@@ -22,10 +22,7 @@ public final class SwiftDataTraceStore: TraceStore {
     public func retrieve() throws -> [LocalTrace] {
         try context.fetch(FetchDescriptor<TraceRecord>())
             .map {
-                guard let photo = Photo(data: $0.photoData) else {
-                    throw InvalidData()
-                }
-                return LocalTrace(id: $0.id, photo: photo.data)
+                return LocalTrace(id: $0.id, photo: $0.photoData)
             }
     }
 
