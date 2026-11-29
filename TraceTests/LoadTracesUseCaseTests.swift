@@ -41,15 +41,14 @@ struct LoadTracesUseCaseTests {
 
     @Test
     func loadTraces_deliversTracesOnNonEmptyStore() throws {
-        let trace1 = Trace(id: UUID(), photo: anyPhoto())
-        let trace2 = Trace(id: UUID(), photo: anyPhoto())
         let (sut, store) = makeSUT()
+        let (traces, local) = uniqueTraces()
 
-        store.completeRetrieval(with: [trace1, trace2])
+        store.completeRetrieval(with: local)
 
-        let traces = try sut.loadTraces()
+        let loaded = try sut.loadTraces()
 
-        #expect(traces == [trace1, trace2])
+        #expect(loaded == traces)
     }
 
     // - MARK: - Helpers
@@ -58,6 +57,17 @@ struct LoadTracesUseCaseTests {
         let store = TraceStoreSpy()
         let sut = TraceSaver(store: store)
         return (sut, store)
+    }
+    
+    private func uniqueTraces() -> (traces: [Trace], local: [LocalTrace]){
+        let trace1 = Trace(id: UUID(), photo: anyPhoto())
+        let trace2 = Trace(id: UUID(), photo: anyPhoto())
+        let local1 = LocalTrace(id: trace1.id, photo: trace1.photo.data)
+        let local2 = LocalTrace(id: trace2.id, photo: trace2.photo.data)
+        let traces = [trace1, trace2]
+        let localTraces = [local1, local2]
+        
+        return (traces, localTraces)
     }
 }
 

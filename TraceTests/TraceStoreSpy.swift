@@ -10,24 +10,24 @@ import TraceCore
 
 final class TraceStoreSpy: TraceStore {
     enum Message: Equatable {
-        case insert(Trace)
+        case insert(LocalTrace)
         case retrieve
     }
     
     private var insertionError: Error?
     
-    private var retrievalResult: Result<[Trace], Error> = .success([])
+    private var retrievalResult: Result<[LocalTrace], Error> = .success([])
     
     var receivedMessages = [Message]()
     
-    func insert(_ trace: Trace) throws {
+    func insert(_ trace: LocalTrace) throws {
         receivedMessages.append(.insert(trace))
         if let error = insertionError {
             throw error
         }
     }
     
-    func retrieve() throws -> [Trace] {
+    func retrieve() throws -> [LocalTrace] {
         receivedMessages.append(.retrieve)
         
        return try retrievalResult.get()
@@ -41,7 +41,7 @@ final class TraceStoreSpy: TraceStore {
         retrievalResult = .failure(storeError)
     }
 
-    func completeRetrieval(with traces: [Trace]) {
+    func completeRetrieval(with traces: [LocalTrace]) {
         retrievalResult = .success(traces)
     }
 }

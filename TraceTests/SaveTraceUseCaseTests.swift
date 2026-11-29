@@ -24,7 +24,7 @@ struct SaveTraceUseCaseTests {
         
         try? sut.saveTrace(trace: trace)
         
-        #expect(store.receivedMessages == [.insert(trace)])
+        #expect(store.receivedMessages == [.insert(LocalTrace(id: trace.id, photo: trace.photo.data))])
     }
     
     @Test

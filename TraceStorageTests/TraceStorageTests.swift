@@ -31,7 +31,7 @@ struct SwiftDataTraceStoreTests {
     @Test
     func retrieve_deliversStoredValuesAfterInsertion() throws {
         let sut = try makeSUT()
-        let trace = try anyTrace()
+        let trace = try anyLocalTrace()
         
         try sut.insert(trace)
         
@@ -41,7 +41,7 @@ struct SwiftDataTraceStoreTests {
     @Test
     func retrieve_hasNoSideEffectsOnNonEmptyStore() throws {
         let sut = try makeSUT()
-        let trace = try anyTrace()
+        let trace = try anyLocalTrace()
         
         try sut.insert(trace)
         
@@ -87,11 +87,11 @@ struct SwiftDataTraceStoreTests {
         return try SwiftDataTraceStore(configuration: configuration)
     }
     
-    private func expect(_ sut: TraceStore, toRetrieve expectedTraces: [Trace], sourceLocation: SourceLocation = #_sourceLocation ) throws {
+    private func expect(_ sut: TraceStore, toRetrieve expectedTraces: [LocalTrace], sourceLocation: SourceLocation = #_sourceLocation ) throws {
         #expect(try sut.retrieve() == expectedTraces, sourceLocation: sourceLocation)
     }
     
-    private func expect(_ sut: TraceStore, toRetrieveTwice expectedTraces: [Trace],
+    private func expect(_ sut: TraceStore, toRetrieveTwice expectedTraces: [LocalTrace],
                         sourceLocation: SourceLocation = #_sourceLocation) throws {
         try expect(sut, toRetrieve: expectedTraces, sourceLocation: sourceLocation)
         try expect(sut, toRetrieve: expectedTraces, sourceLocation: sourceLocation)
@@ -112,8 +112,8 @@ struct SwiftDataTraceStoreTests {
         try #require(Photo(data: Data([0x01])))
     }
     
-    private func anyTrace() throws -> Trace {
-        try Trace(id: UUID(), photo: anyPhoto())
+    private func anyLocalTrace() throws -> LocalTrace {
+        try LocalTrace(id: UUID(), photo: anyPhoto().data)
     }
 
     private func insertRecord(photoData: Data, into configuration: ModelConfiguration) throws {

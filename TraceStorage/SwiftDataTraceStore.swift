@@ -19,18 +19,18 @@ public final class SwiftDataTraceStore: TraceStore {
         context = ModelContext(modelContainer)
     }
 
-    public func retrieve() throws -> [Trace] {
+    public func retrieve() throws -> [LocalTrace] {
         try context.fetch(FetchDescriptor<TraceRecord>())
             .map {
                 guard let photo = Photo(data: $0.photoData) else {
                     throw InvalidData()
                 }
-                return Trace(id: $0.id, photo: photo)
+                return LocalTrace(id: $0.id, photo: photo.data)
             }
     }
 
-    public func insert(_ trace: Trace) throws {
-        context.insert(TraceRecord(id: trace.id, photoData: trace.photo.data))
+    public func insert(_ trace: LocalTrace) throws {
+        context.insert(TraceRecord(id: trace.id, photoData: trace.photo))
         try context.save()
     }
 }

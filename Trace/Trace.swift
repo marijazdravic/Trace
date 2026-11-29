@@ -16,3 +16,13 @@ public struct Trace: Equatable {
         self.photo = photo
     }
 }
+
+public struct LocalTrace: Equatable {
+    public let id: UUID
+    public let photo: Data
+    
+    public init(id: UUID, photo: Data) {
+        self.id = id
+        self.photo = photo
+    }
+}

@@ -18,13 +18,30 @@ public final class TraceSaver {
 
     public func saveTrace(trace: Trace) throws {
         do {
-            try store.insert(trace)
+            try store.insert(localTrace(trace: trace))
         } catch {
             throw SaveError.failed
         }
     }
     
     public func loadTraces() throws -> [Trace] {
-        try store.retrieve()
+        try store.retrieve().toModels()
+    }
+    
+    private func localTrace(trace: Trace) -> LocalTrace {
+        return LocalTrace(id: trace.id, photo: trace.photo.data)
+    }
+}
+
+private struct InvalidData: Error {}
+
+private extension Array where Element == LocalTrace {
+    func toModels() throws -> [Trace] {
+        try map { local in
+            guard let photo = Photo(data: local.photo) else {
+                throw InvalidData()
+            }
+            return Trace(id: local.id, photo: photo)
+        }
     }
 }
