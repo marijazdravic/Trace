@@ -10,45 +10,7 @@ import TraceCore
 import Foundation
 import SwiftData
 import CoreData
-
-@Model
-final class TraceRecord {
-    var id: UUID
-    var photoData: Data
-    
-    init(id: UUID, photoData: Data) {
-        self.id = id
-        self.photoData = photoData
-    }
-}
-
-class SwiftDataTraceStore: TraceStore {
-    
-    struct InvalidData: Error {}
-    
-    let modelContainer: ModelContainer
-    let context: ModelContext
-    
-    init(configuration: ModelConfiguration) throws {
-        modelContainer = try ModelContainer(for: TraceRecord.self, configurations: configuration)
-        context = ModelContext(modelContainer)
-    }
-    
-    func retrieve() throws -> [Trace] {
-        try context.fetch(FetchDescriptor<TraceRecord>())
-            .map {
-                guard let photo =  Photo(data: $0.photoData) else {
-                    throw InvalidData()
-                }
-                return Trace(id: $0.id, photo: photo)
-            }
-    }
-    
-    func insert(_ trace: Trace) throws {
-        context.insert(TraceRecord(id: trace.id, photoData: trace.photo.data))
-        try context.save()
-    }
-}
+import TraceStorage
 
 @Suite(.serialized)
 struct SwiftDataTraceStoreTests {
@@ -103,17 +65,21 @@ struct SwiftDataTraceStoreTests {
         
         expectRetrievalFailureTwice(sut)
     }
-    
+
     @Test
     func retrieve_deliversFailureOnInvalidData() throws {
-        let configuration = ModelConfiguration(isStoredInMemoryOnly: true)
+        let folder = FileManager.default.temporaryDirectory
+            .appendingPathComponent(UUID().uuidString)
+        try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+        defer { try? FileManager.default.removeItem(at: folder) }
+        let configuration = ModelConfiguration(url: folder.appendingPathComponent("trace.store"))
+        try insertRecord(photoData: Data(), into: configuration)
+
         let sut = try SwiftDataTraceStore(configuration: configuration)
-        
-        sut.context.insert(TraceRecord(id: UUID(), photoData: Data()))
-        
+
         expectRetrievalFailure(sut)
     }
-    
+
     //MARK: - Helpers
     
     private func makeSUT() throws -> TraceStore {
@@ -148,5 +114,12 @@ struct SwiftDataTraceStoreTests {
     
     private func anyTrace() throws -> Trace {
         try Trace(id: UUID(), photo: anyPhoto())
+    }
+
+    private func insertRecord(photoData: Data, into configuration: ModelConfiguration) throws {
+        let container = try ModelContainer(for: TraceRecord.self, configurations: configuration)
+        let context = ModelContext(container)
+        context.insert(TraceRecord(id: UUID(), photoData: photoData))
+        try context.save()
     }
 }
