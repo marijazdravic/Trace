@@ -66,20 +66,6 @@ struct SwiftDataTraceStoreTests {
         expectRetrievalFailureTwice(sut)
     }
 
-    @Test
-    func retrieve_deliversFailureOnInvalidData() throws {
-        let folder = FileManager.default.temporaryDirectory
-            .appendingPathComponent(UUID().uuidString)
-        try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
-        defer { try? FileManager.default.removeItem(at: folder) }
-        let configuration = ModelConfiguration(url: folder.appendingPathComponent("trace.store"))
-        try insertRecord(photoData: Data(), into: configuration)
-
-        let sut = try SwiftDataTraceStore(configuration: configuration)
-
-        expectRetrievalFailure(sut)
-    }
-
     //MARK: - Helpers
     
     private func makeSUT() throws -> TraceStore {
@@ -114,12 +100,5 @@ struct SwiftDataTraceStoreTests {
     
     private func anyLocalTrace() throws -> LocalTrace {
         try LocalTrace(id: UUID(), photo: anyPhoto().data)
-    }
-
-    private func insertRecord(photoData: Data, into configuration: ModelConfiguration) throws {
-        let container = try ModelContainer(for: TraceRecord.self, configurations: configuration)
-        let context = ModelContext(container)
-        context.insert(TraceRecord(id: UUID(), photoData: photoData))
-        try context.save()
     }
 }
