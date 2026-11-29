@@ -51,6 +51,17 @@ struct LoadTracesUseCaseTests {
         #expect(loaded == traces)
     }
 
+    @Test
+    func loadTraces_failsOnInvalidStoredData() throws {
+        let (sut, store) = makeSUT()
+
+        store.completeRetrieval(with: [LocalTrace(id: UUID(), photo: Data())])
+
+        #expect(throws: (any Error).self) {
+            try sut.loadTraces()
+        }
+    }
+
     // - MARK: - Helpers
     
     func makeSUT() -> (sut: TraceSaver, store: TraceStoreSpy) {

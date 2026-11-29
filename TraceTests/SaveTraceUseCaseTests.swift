@@ -49,7 +49,7 @@ struct SaveTraceUseCaseTests {
             try sut.saveTrace(trace: trace)
         }
     }
-    
+
     // - MARK: - Helpers
     
     func makeSUT() -> (sut: TraceSaver, store: TraceStoreSpy) {
