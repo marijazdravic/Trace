@@ -8,6 +8,8 @@ import SwiftData
 import TraceCore
 
 public final class SwiftDataTraceStore: TraceStore {
+    
+    private struct DuplicateIDError: Error {}
 
     private let modelContainer: ModelContainer
     private let context: ModelContext
@@ -25,7 +27,18 @@ public final class SwiftDataTraceStore: TraceStore {
     }
 
     public func insert(_ trace: LocalTrace) throws {
+        try checkIfIdExists(trace.id)
         context.insert(TraceRecord(id: trace.id, photoData: trace.photo))
         try context.save()
+    }
+    
+    private func checkIfIdExists(_ traceId: UUID) throws {
+        let descriptor = FetchDescriptor<TraceRecord>(
+            predicate: #Predicate { $0.id == traceId }
+        )
+        
+        if try context.fetchCount(descriptor) > 0 {
+            throw DuplicateIDError()
+        }
     }
 }

@@ -79,16 +79,40 @@ struct SwiftDataTraceStoreTests {
     @Test
     func insert_preservesPreviouslyStoredTraces() throws {
         let sut = try makeSUT()
-        let firstInsert = anyLocalTrace()
-        let secondInsert = anyLocalTrace(data: Data([0x02]))
-        try sut.insert(firstInsert)
-        
-        try sut.insert(secondInsert)
+        let firstTrace = anyLocalTrace()
+        let secondTrace = anyLocalTrace(data: Data([0x02]))
+        try sut.insert(firstTrace)
+
+        try sut.insert(secondTrace)
         let retrieved = try sut.retrieve()
-        
+
         #expect(retrieved.count == 2)
-        #expect(retrieved.contains(firstInsert))
-        #expect(retrieved.contains(secondInsert))
+        #expect(retrieved.contains(firstTrace))
+        #expect(retrieved.contains(secondTrace))
+    }
+
+    @Test
+    func insert_deliversFailureOnDuplicateID() throws {
+        let sut = try makeSUT()
+        let firstTrace = anyLocalTrace()
+        let secondTrace = anyLocalTrace(id: firstTrace.id, data: Data([0x02]))
+        try sut.insert(firstTrace)
+        
+        #expect(throws: (any Error).self) {
+            try sut.insert(secondTrace)
+        }
+    }
+    
+    @Test
+    func insert_hasNoSideEffectsOnDuplicateID() throws {
+        let sut = try makeSUT()
+        let firstTrace = anyLocalTrace()
+        let secondTrace = anyLocalTrace(id: firstTrace.id, data: Data([0x02]))
+        try sut.insert(firstTrace)
+        
+        try? sut.insert(secondTrace)
+        
+        try expect(sut, toRetrieve: [firstTrace])
     }
 
     //MARK: - Helpers
@@ -119,7 +143,7 @@ struct SwiftDataTraceStoreTests {
         expectRetrievalFailure(sut, sourceLocation: sourceLocation)
     }
     
-    private func anyLocalTrace(data: Data = Data([0x01])) -> LocalTrace {
-        LocalTrace(id: UUID(), photo: data)
+    private func anyLocalTrace(id: UUID = UUID(), data: Data = Data([0x01])) -> LocalTrace {
+        LocalTrace(id: id, photo: data)
     }
 }
