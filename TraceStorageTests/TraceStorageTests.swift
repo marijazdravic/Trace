@@ -79,7 +79,7 @@ struct SwiftDataTraceStoreTests {
     @Test
     func insert_preservesPreviouslyStoredTraces() throws {
         let sut = try makeSUT()
-        let firstInsert = anyLocalTrace(data: Data([0x01]))
+        let firstInsert = anyLocalTrace()
         let secondInsert = anyLocalTrace(data: Data([0x02]))
         try sut.insert(firstInsert)
         
@@ -119,7 +119,7 @@ struct SwiftDataTraceStoreTests {
         expectRetrievalFailure(sut, sourceLocation: sourceLocation)
     }
     
-    private func anyLocalTrace(data: Data = Data()) -> LocalTrace {
+    private func anyLocalTrace(data: Data = Data([0x01])) -> LocalTrace {
         LocalTrace(id: UUID(), photo: data)
     }
 }
