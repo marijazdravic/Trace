@@ -1,0 +1,46 @@
+{
+  "configurations" : [
+    {
+      "id" : "7E252055-F502-475B-A928-EE7AE6C91F95",
+      "name" : "Test Scheme Action",
+      "options" : {
+
+      }
+    }
+  ],
+  "defaultOptions" : {
+    "codeCoverage" : {
+      "targets" : [
+        {
+          "containerPath" : "container:TraceCore.xcodeproj",
+          "identifier" : "E373A82430B2202100E192E1",
+          "name" : "TraceCore"
+        },
+        {
+          "containerPath" : "container:TraceCore.xcodeproj",
+          "identifier" : "E3EB021130B3922B0085A1FF",
+          "name" : "TraceStorage"
+        }
+      ]
+    },
+    "performanceAntipatternCheckerEnabled" : true,
+    "testExecutionOrdering" : "random"
+  },
+  "testTargets" : [
+    {
+      "target" : {
+        "containerPath" : "container:TraceCore.xcodeproj",
+        "identifier" : "E373A82D30B2202200E192E1",
+        "name" : "TraceCoreTests"
+      }
+    },
+    {
+      "target" : {
+        "containerPath" : "container:TraceCore.xcodeproj",
+        "identifier" : "E3EB021930B3922B0085A1FF",
+        "name" : "TraceStorageTests"
+      }
+    }
+  ],
+  "version" : 1
+}
