@@ -33,14 +33,10 @@ public final class TraceSaver {
     }
 }
 
-private struct InvalidData: Error {}
-
 private extension Array where Element == LocalTrace {
-    func toModels() throws -> [Trace] {
-        try map { local in
-            guard let photo = Photo(data: local.photo) else {
-                throw InvalidData()
-            }
+    func toModels() -> [Trace] {
+        compactMap { local in
+            guard let photo = Photo(data: local.photo) else { return nil }
             return Trace(id: local.id, photo: photo)
         }
     }

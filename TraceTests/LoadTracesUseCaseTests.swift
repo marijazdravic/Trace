@@ -1,5 +1,5 @@
 //
-//  LoadTracesUseCaseTests.swift
+//  LoadUseCaseTests.swift
 //  TraceCoreTests
 //
 //  Created by Marija Zdravic on 22.11.2026..
@@ -11,7 +11,7 @@ import TraceCore
 
 struct LoadTracesUseCaseTests {
     @Test
-    func loadTraces_requestsTracesRetrieval() throws {
+    func load_requestsTracesRetrieval() throws {
         let (sut, store) = makeSUT()
        
         _ = try sut.loadTraces()
@@ -20,7 +20,7 @@ struct LoadTracesUseCaseTests {
     }
     
     @Test
-    func loadTraces_failsOnRetrievalError() throws {
+    func load_failsOnRetrievalError() throws {
         let (sut, store) = makeSUT()
         let error = NSError(domain: "Test", code: 0)
         store.completeRetrieval(with: error)
@@ -31,7 +31,7 @@ struct LoadTracesUseCaseTests {
     }
     
     @Test
-    func loadTraces_deliversNoTracesOnEmptyStore() throws {
+    func load_deliversNoTracesOnEmptyStore() throws {
         let (sut, _) = makeSUT()
 
         let traces = try sut.loadTraces()
@@ -40,7 +40,7 @@ struct LoadTracesUseCaseTests {
     }
 
     @Test
-    func loadTraces_deliversTracesOnNonEmptyStore() throws {
+    func load_deliversTracesOnNonEmptyStore() throws {
         let (sut, store) = makeSUT()
         let (traces, local) = uniqueTraces()
 
@@ -52,14 +52,24 @@ struct LoadTracesUseCaseTests {
     }
 
     @Test
-    func loadTraces_failsOnInvalidStoredData() throws {
+    func load_failsOnAllInvalidStoredData() throws {
         let (sut, store) = makeSUT()
 
         store.completeRetrieval(with: [LocalTrace(id: UUID(), photo: Data())])
 
-        #expect(throws: (any Error).self) {
-            try sut.loadTraces()
-        }
+        let loaded = try sut.loadTraces()
+        #expect(loaded == [])
+    }
+    
+    @Test
+    func load_deliversOnlyValidTraces() throws {
+        let (sut, store) = makeSUT()
+        let (traces, local) = uniqueTraces()
+        let invalid = [(LocalTrace(id: UUID(), photo: Data()))]
+        
+        store.completeRetrieval(with: local + invalid)
+        
+        expect(sut, toLoad: traces)
     }
 
     // - MARK: - Helpers
@@ -68,6 +78,19 @@ struct LoadTracesUseCaseTests {
         let store = TraceStoreSpy()
         let sut = TraceSaver(store: store)
         return (sut, store)
+    }
+    
+    private func expect(_ sut: TraceSaver, toLoad expectedTraces: [Trace],
+                        sourceLocation: SourceLocation = #_sourceLocation) {
+        do {
+            let loadedTraces = try sut.loadTraces()
+            #expect(loadedTraces == expectedTraces,
+                    "Expected only the valid traces",
+                    sourceLocation: sourceLocation)
+        } catch {
+            Issue.record("Expected to load the valid traces, got \(error) instead",
+                         sourceLocation: sourceLocation)
+        }
     }
     
     private func uniqueTraces() -> (traces: [Trace], local: [LocalTrace]){
@@ -79,6 +102,12 @@ struct LoadTracesUseCaseTests {
         let localTraces = [local1, local2]
         
         return (traces, localTraces)
+    }
+    
+    private func listContainsInvalidRecord() -> (valid: [LocalTrace], invalid: [LocalTrace]) {
+        let traces = uniqueTraces().local
+        let invalid = [(LocalTrace(id: UUID(), photo: Data()))]
+        return (traces, invalid)
     }
 }
 
