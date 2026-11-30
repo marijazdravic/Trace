@@ -52,7 +52,7 @@ struct LoadTracesUseCaseTests {
     }
 
     @Test
-    func load_failsOnAllInvalidStoredData() throws {
+    func load_deliversNoTracesWhenAllStoredDataIsInvalid() throws {
         let (sut, store) = makeSUT()
 
         store.completeRetrieval(with: [LocalTrace(id: UUID(), photo: Data())])
@@ -102,12 +102,6 @@ struct LoadTracesUseCaseTests {
         let localTraces = [local1, local2]
         
         return (traces, localTraces)
-    }
-    
-    private func listContainsInvalidRecord() -> (valid: [LocalTrace], invalid: [LocalTrace]) {
-        let traces = uniqueTraces().local
-        let invalid = [(LocalTrace(id: UUID(), photo: Data()))]
-        return (traces, invalid)
     }
 }
 
