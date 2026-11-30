@@ -20,7 +20,7 @@ public final class SwiftDataTraceStore: TraceStore {
     }
 
     public func retrieve() throws -> [LocalTrace] {
-        try context.fetch(FetchDescriptor<TraceRecord>())
+        try context.fetch(saveRecords)
             .map {
                 return LocalTrace(id: $0.id, photo: $0.photoData)
             }
@@ -29,7 +29,18 @@ public final class SwiftDataTraceStore: TraceStore {
     public func insert(_ trace: LocalTrace) throws {
         try checkIfIdExists(trace.id)
         context.insert(TraceRecord(id: trace.id, photoData: trace.photo))
-        try context.save()
+        do {
+            try context.save()
+        } catch {
+            context.rollback()
+            throw error
+        }
+    }
+    
+    private var saveRecords: FetchDescriptor<TraceRecord> {
+        var descriptor = FetchDescriptor<TraceRecord>()
+        descriptor.includePendingChanges = false
+        return descriptor
     }
     
     private func checkIfIdExists(_ traceId: UUID) throws {

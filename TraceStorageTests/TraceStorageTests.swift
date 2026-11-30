@@ -125,6 +125,20 @@ struct SwiftDataTraceStoreTests {
             try sut.insert(anyLocalTrace())
         }
     }
+    
+    @Test
+    func insert_hasNoSideEffectsOnInsertionError() throws {
+        let sut = try makeSUT()
+        let firstTrace = anyLocalTrace()
+        let secondTrace = anyLocalTrace()
+        try sut.insert(firstTrace)
+        
+        let stub = NSManagedObjectContext.alwaysFailingSaveStub()
+        stub.startIntercepting()
+        try? sut.insert(secondTrace)
+        
+        try expect(sut, toRetrieve: [firstTrace])
+    }
 
     //MARK: - Helpers
     
