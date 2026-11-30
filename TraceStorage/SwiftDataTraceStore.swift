@@ -9,8 +9,6 @@ import TraceCore
 
 public final class SwiftDataTraceStore: TraceStore {
 
-    private struct InvalidData: Error {}
-
     private let modelContainer: ModelContainer
     private let context: ModelContext
 
