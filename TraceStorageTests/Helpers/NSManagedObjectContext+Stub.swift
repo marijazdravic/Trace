@@ -15,6 +15,13 @@ extension NSManagedObjectContext {
             #selector(Stub.execute(_:))
         )
     }
+    
+    static func alwaysFailingSaveStub() -> Stub {
+        Stub(
+            #selector(NSManagedObjectContext.save),
+            #selector(Stub.save)
+        )
+    }
 
     class Stub: NSObject {
         private let source: Selector
@@ -26,6 +33,10 @@ extension NSManagedObjectContext {
         }
 
         @objc func execute(_: Any) throws -> Any {
+            throw anyNSError()
+        }
+        
+        @objc func save() throws {
             throw anyNSError()
         }
 

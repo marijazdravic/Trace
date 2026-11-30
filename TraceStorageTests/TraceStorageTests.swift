@@ -114,6 +114,17 @@ struct SwiftDataTraceStoreTests {
         
         try expect(sut, toRetrieve: [firstTrace])
     }
+    
+    @Test
+    func insert_deliversFailureOnInsertionError() throws {
+        let stub = NSManagedObjectContext.alwaysFailingSaveStub()
+        stub.startIntercepting()
+        let sut = try makeSUT()
+
+        #expect(throws: (any Error).self) {
+            try sut.insert(anyLocalTrace())
+        }
+    }
 
     //MARK: - Helpers
     
