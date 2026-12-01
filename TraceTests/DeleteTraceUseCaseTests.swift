@@ -20,6 +20,28 @@ struct DeleteTraceUseCaseTests {
         #expect(store.receivedMessages == [.delete(trace.id)])
     }
     
+    @Test
+    func deleteTrace_failsOnDeletionError() throws {
+        let (sut, store) = makeSUT()
+        let trace = anyTrace()
+        let error = anyNSError()
+        store.completeDeletion(with: error)
+    
+        #expect(throws: error) {
+            try sut.deleteTrace(with: trace.id)
+        }
+    }
+    
+    @Test
+    func deleteTrace_succeedsOnDeletionSuccess() throws {
+        let (sut, _) = makeSUT()
+        let trace = anyTrace()
+        
+        #expect(throws: Never.self) {
+            try sut.deleteTrace(with: trace.id)
+        }
+    }
+    
     // - MARK: -Helpers
     
     func makeSUT() -> (sut: TraceLoader, store: TraceStoreSpy) {

@@ -17,6 +17,7 @@ final class TraceStoreSpy: TraceStore {
     }
     
     private var insertionError: Error?
+    private var deletionError: Error?
     
     private var retrievalResult: Result<[LocalTrace], Error> = .success([])
     
@@ -37,6 +38,9 @@ final class TraceStoreSpy: TraceStore {
     
     func delete(traceWith id: UUID) throws {
         receivedMessages.append(.delete(id))
+        if let error = deletionError {
+            throw error
+        }
     }
     
     func completeInsertion(with storeError: Error) {
@@ -49,5 +53,9 @@ final class TraceStoreSpy: TraceStore {
 
     func completeRetrieval(with traces: [LocalTrace]) {
         retrievalResult = .success(traces)
+    }
+    
+    func completeDeletion(with storeError: Error) {
+        deletionError = storeError
     }
 }
