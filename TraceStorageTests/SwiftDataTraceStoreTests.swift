@@ -221,6 +221,19 @@ struct SwiftDataTraceStoreTests {
         try expect(sut, toRetrieve: [trace])
     }
 
+    @Test
+    func delete_deliversFailureOnFetchError() throws {
+        let sut = try makeSUT()
+        let trace = anyLocalTrace()
+        try sut.insert(trace)
+        let stub = NSManagedObjectContext.alwaysFailingFetchStub()
+        stub.startIntercepting()
+        
+        #expect(throws: (any Error).self) {
+            try sut.delete(traceWith: trace.id)
+        }
+    }
+
     //MARK: - Helpers
     
     private func makeSUT() throws -> TraceStore {
