@@ -187,6 +187,19 @@ struct SwiftDataTraceStoreTests {
         try expect(sut, toRetrieve: [])
     }
 
+    @Test
+    func delete_removesTraceWithExistingID() throws {
+        let sut = try makeSUT()
+        let firstTrace = anyLocalTrace()
+        let secondTrace = anyLocalTrace(data: Data([0x02]))
+        try sut.insert(firstTrace)
+        try sut.insert(secondTrace)
+
+        try sut.delete(traceWith: firstTrace.id)
+
+        try expect(sut, toRetrieve: [secondTrace])
+    }
+
     //MARK: - Helpers
     
     private func makeSUT() throws -> TraceStore {

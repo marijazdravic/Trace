@@ -33,7 +33,11 @@ public final class SwiftDataTraceStore: TraceStore {
     }
     
     public func delete(traceWith id: UUID) throws {
-        
+        let context = ModelContext(modelContainer)
+        let descriptor = FetchDescriptor<TraceRecord>(
+            predicate: #Predicate { $0.id == id })
+        try context.fetch(descriptor).forEach(context.delete)
+        try context.save()
     }
     
     private func checkIfIdExists(_ traceId: UUID, in context: ModelContext) throws {
