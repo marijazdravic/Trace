@@ -260,6 +260,21 @@ struct SwiftDataTraceStoreTests {
         try expect(sut, toRetrieve: [trace])
     }
 
+    @Test
+    func delete_succeedsOnRetryAfterDeletionError() throws {
+        let sut = try makeSUT()
+        let trace = anyLocalTrace()
+        try sut.insert(trace)
+        var stub: NSManagedObjectContext.Stub? = NSManagedObjectContext.alwaysFailingSaveStub()
+        stub?.startIntercepting()
+        try? sut.delete(traceWith: trace.id)
+        stub = nil
+
+        try sut.delete(traceWith: trace.id)
+
+        try expect(sut, toRetrieve: [])
+    }
+
     //MARK: - Helpers
     
     private func makeSUT() throws -> TraceStore {
