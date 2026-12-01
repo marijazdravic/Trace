@@ -210,6 +210,17 @@ struct SwiftDataTraceStoreTests {
         }
     }
 
+    @Test
+    func delete_hasNoSideEffectsOnNonExistingID() throws {
+        let sut = try makeSUT()
+        let trace = anyLocalTrace()
+        try sut.insert(trace)
+
+        try? sut.delete(traceWith: UUID())
+
+        try expect(sut, toRetrieve: [trace])
+    }
+
     //MARK: - Helpers
     
     private func makeSUT() throws -> TraceStore {
