@@ -18,6 +18,7 @@ struct SwiftDataTraceStoreTests {
     @Test
     func retrieve_deliversEmptyOnEmptyStore() throws {
         let sut = try makeSUT()
+
         try expect(sut, toRetrieve: [])
     }
     
@@ -32,7 +33,6 @@ struct SwiftDataTraceStoreTests {
     func retrieve_deliversStoredValuesAfterInsertion() throws {
         let sut = try makeSUT()
         let trace = anyLocalTrace()
-        
         try sut.insert(trace)
         
         try expect(sut, toRetrieve: [trace])
@@ -42,7 +42,6 @@ struct SwiftDataTraceStoreTests {
     func retrieve_hasNoSideEffectsOnNonEmptyStore() throws {
         let sut = try makeSUT()
         let trace = anyLocalTrace()
-        
         try sut.insert(trace)
         
         try expect(sut, toRetrieveTwice: [trace])
@@ -51,14 +50,14 @@ struct SwiftDataTraceStoreTests {
     @Test
     func retrieve_deliversFailureOnRetrievalError() throws {
         let sut = try makeSUT()
-        
+
         withFailingFetch { expectRetrievalFailure(sut) }
     }
     
     @Test
     func retrieve_hasNoSideEffectsOnFailure() throws {
         let sut = try makeSUT()
-        
+
         withFailingFetch { expectRetrievalFailureTwice(sut) }
     }
     
@@ -80,8 +79,8 @@ struct SwiftDataTraceStoreTests {
         try sut.insert(firstTrace)
 
         try sut.insert(secondTrace)
-        let retrieved = try sut.retrieve()
 
+        let retrieved = try sut.retrieve()
         #expect(retrieved.count == 2)
         #expect(retrieved.contains(firstTrace))
         #expect(retrieved.contains(secondTrace))
@@ -215,7 +214,7 @@ struct SwiftDataTraceStoreTests {
         let sut = try makeSUT()
         let trace = anyLocalTrace()
         try sut.insert(trace)
-        
+
         withFailingFetch {
             #expect(throws: (any Error).self) {
                 try sut.delete(traceWith: trace.id)
@@ -273,8 +272,8 @@ struct SwiftDataTraceStoreTests {
         withFailingSave { try? sut.delete(traceWith: firstTrace.id) }
 
         try sut.insert(secondTrace)
-        let retrieved = try sut.retrieve()
 
+        let retrieved = try sut.retrieve()
         #expect(retrieved.count == 2)
         #expect(retrieved.contains(firstTrace))
         #expect(retrieved.contains(secondTrace))
@@ -311,11 +310,11 @@ struct SwiftDataTraceStoreTests {
     private func withFailingSave(_ action: () throws -> Void) rethrows {
         try withStub(NSManagedObjectContext.alwaysFailingSaveStub(), action)
     }
-    
+
     private func withFailingFetch(_ action: () throws -> Void) rethrows {
         try withStub(NSManagedObjectContext.alwaysFailingFetchStub(), action)
     }
-    
+
     private func withStub(_ stub: NSManagedObjectContext.Stub, _ action: () throws -> Void) rethrows {
         stub.startIntercepting()
         try withExtendedLifetime(stub) { try action() }

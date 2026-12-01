@@ -43,7 +43,6 @@ struct LoadTracesUseCaseTests {
     func load_deliversTracesOnNonEmptyStore() throws {
         let (sut, store) = makeSUT()
         let (traces, local) = uniqueTraces()
-
         store.completeRetrieval(with: local)
 
         let loaded = try sut.loadTraces()
@@ -54,10 +53,10 @@ struct LoadTracesUseCaseTests {
     @Test
     func load_deliversNoTracesWhenAllStoredDataIsInvalid() throws {
         let (sut, store) = makeSUT()
-
         store.completeRetrieval(with: [LocalTrace(id: UUID(), photo: Data())])
 
         let loaded = try sut.loadTraces()
+
         #expect(loaded == [])
     }
     
@@ -66,7 +65,6 @@ struct LoadTracesUseCaseTests {
         let (sut, store) = makeSUT()
         let (traces, local) = uniqueTraces()
         let invalid = [(LocalTrace(id: UUID(), photo: Data()))]
-        
         store.completeRetrieval(with: local + invalid)
         
         expect(sut, toLoad: traces)

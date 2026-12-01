@@ -32,7 +32,6 @@ struct SaveTraceUseCaseTests {
         let trace = Trace(id: UUID(), photo: anyPhoto())
         let (sut, store) = makeSUT()
         let error = NSError(domain: "Test", code: 0)
-        
         store.completeInsertion(with: error)
         
         #expect(throws: TraceLoader.SaveError.failed) {
