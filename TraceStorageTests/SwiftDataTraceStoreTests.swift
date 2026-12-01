@@ -200,6 +200,16 @@ struct SwiftDataTraceStoreTests {
         try expect(sut, toRetrieve: [secondTrace])
     }
 
+    @Test
+    func delete_deliversNoErrorOnNonExistingID() throws {
+        let sut = try makeSUT()
+        try sut.insert(anyLocalTrace())
+
+        #expect(throws: Never.self) {
+            try sut.delete(traceWith: UUID())
+        }
+    }
+
     //MARK: - Helpers
     
     private func makeSUT() throws -> TraceStore {
