@@ -178,6 +178,15 @@ struct SwiftDataTraceStoreTests {
         }
     }
 
+    @Test
+    func delete_hasNoSideEffectsOnEmptyStore() throws {
+        let sut = try makeSUT()
+
+        try? sut.delete(traceWith: UUID())
+
+        try expect(sut, toRetrieve: [])
+    }
+
     //MARK: - Helpers
     
     private func makeSUT() throws -> TraceStore {
