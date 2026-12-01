@@ -117,12 +117,12 @@ struct SwiftDataTraceStoreTests {
     
     @Test
     func insert_deliversFailureOnInsertionError() throws {
-        let stub = NSManagedObjectContext.alwaysFailingSaveStub()
-        stub.startIntercepting()
         let sut = try makeSUT()
 
-        #expect(throws: (any Error).self) {
-            try sut.insert(anyLocalTrace())
+        withFailingSave {
+            #expect(throws: (any Error).self) {
+                try sut.insert(anyLocalTrace())
+            }
         }
     }
     
@@ -133,10 +133,8 @@ struct SwiftDataTraceStoreTests {
         let secondTrace = anyLocalTrace()
         try sut.insert(firstTrace)
         
-        let stub = NSManagedObjectContext.alwaysFailingSaveStub()
-        stub.startIntercepting()
-        try? sut.insert(secondTrace)
-        
+        withFailingSave { try? sut.insert(secondTrace) }
+
         try expect(sut, toRetrieve: [firstTrace])
     }
     
@@ -144,11 +142,8 @@ struct SwiftDataTraceStoreTests {
     func insert_succeedsAfterPreviousInsertionError() throws {
         let firstTrace = anyLocalTrace()
         let secondTrace = anyLocalTrace()
-        var stub: NSManagedObjectContext.Stub? = NSManagedObjectContext.alwaysFailingSaveStub()
-        stub?.startIntercepting()
         let sut = try makeSUT()
-        try? sut.insert(firstTrace)
-        stub = nil
+        withFailingSave { try? sut.insert(firstTrace) }
 
         try sut.insert(secondTrace)
         
@@ -157,12 +152,9 @@ struct SwiftDataTraceStoreTests {
     
     @Test
     func insert_succeedsOnRetryAfterInsertionError() throws {
-        var stub: NSManagedObjectContext.Stub? = NSManagedObjectContext.alwaysFailingSaveStub()
-        stub?.startIntercepting()
         let sut = try makeSUT()
         let trace = anyLocalTrace()
-        try? sut.insert(trace)
-        stub = nil
+        withFailingSave { try? sut.insert(trace) }
 
         try sut.insert(trace)
 
@@ -240,11 +232,11 @@ struct SwiftDataTraceStoreTests {
         let sut = try makeSUT()
         let trace = anyLocalTrace()
         try sut.insert(trace)
-        let stub = NSManagedObjectContext.alwaysFailingSaveStub()
-        stub.startIntercepting()
 
-        #expect(throws: (any Error).self) {
-            try sut.delete(traceWith: trace.id)
+        withFailingSave {
+            #expect(throws: (any Error).self) {
+                try sut.delete(traceWith: trace.id)
+            }
         }
     }
 
@@ -253,10 +245,8 @@ struct SwiftDataTraceStoreTests {
         let sut = try makeSUT()
         let trace = anyLocalTrace()
         try sut.insert(trace)
-        let stub = NSManagedObjectContext.alwaysFailingSaveStub()
-        stub.startIntercepting()
 
-        try? sut.delete(traceWith: trace.id)
+        withFailingSave { try? sut.delete(traceWith: trace.id) }
 
         try expect(sut, toRetrieve: [trace])
     }
@@ -284,10 +274,7 @@ struct SwiftDataTraceStoreTests {
         let firstTrace = anyLocalTrace()
         let secondTrace = anyLocalTrace(data: Data([0x02]))
         try sut.insert(firstTrace)
-        var stub: NSManagedObjectContext.Stub? = NSManagedObjectContext.alwaysFailingSaveStub()
-        stub?.startIntercepting()
-        try? sut.delete(traceWith: firstTrace.id)
-        stub = nil
+        withFailingSave { try? sut.delete(traceWith: firstTrace.id) }
 
         try sut.insert(secondTrace)
         let retrieved = try sut.retrieve()
