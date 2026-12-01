@@ -165,7 +165,7 @@ struct SwiftDataTraceStoreTests {
         stub = nil
 
         try sut.insert(trace)
-        
+
         try expect(sut, toRetrieve: [trace])
     }
 
@@ -220,7 +220,8 @@ struct SwiftDataTraceStoreTests {
 
         try expect(sut, toRetrieve: [trace])
     }
-
+    
+    
     @Test
     func delete_deliversFailureOnFetchError() throws {
         let sut = try makeSUT()
@@ -273,6 +274,25 @@ struct SwiftDataTraceStoreTests {
         try sut.delete(traceWith: trace.id)
 
         try expect(sut, toRetrieve: [])
+    }
+
+    @Test
+    func delete_doesNotApplyFailedDeletionLater() throws {
+        let sut = try makeSUT()
+        let firstTrace = anyLocalTrace()
+        let secondTrace = anyLocalTrace(data: Data([0x02]))
+        try sut.insert(firstTrace)
+        var stub: NSManagedObjectContext.Stub? = NSManagedObjectContext.alwaysFailingSaveStub()
+        stub?.startIntercepting()
+        try? sut.delete(traceWith: firstTrace.id)
+        stub = nil
+
+        try sut.insert(secondTrace)
+        let retrieved = try sut.retrieve()
+
+        #expect(retrieved.count == 2)
+        #expect(retrieved.contains(firstTrace))
+        #expect(retrieved.contains(secondTrace))
     }
 
     //MARK: - Helpers
