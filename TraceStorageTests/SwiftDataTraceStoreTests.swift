@@ -247,6 +247,19 @@ struct SwiftDataTraceStoreTests {
         }
     }
 
+    @Test
+    func delete_hasNoSideEffectsOnDeletionError() throws {
+        let sut = try makeSUT()
+        let trace = anyLocalTrace()
+        try sut.insert(trace)
+        let stub = NSManagedObjectContext.alwaysFailingSaveStub()
+        stub.startIntercepting()
+
+        try? sut.delete(traceWith: trace.id)
+
+        try expect(sut, toRetrieve: [trace])
+    }
+
     //MARK: - Helpers
     
     private func makeSUT() throws -> TraceStore {
