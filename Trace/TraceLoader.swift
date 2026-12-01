@@ -5,6 +5,8 @@
 //  Created by Marija Zdravic on 22.11.2026..
 //
 
+import Foundation
+
 public final class TraceLoader {
     private let store: TraceStore
 
@@ -26,6 +28,10 @@ public final class TraceLoader {
     
     public func loadTraces() throws -> [Trace] {
         try store.retrieve().toModels()
+    }
+    
+    public func deleteTrace(with id: UUID) throws {
+        try store.delete(traceWith: id)
     }
     
     private func localTrace(trace: Trace) -> LocalTrace {

@@ -9,9 +9,13 @@ import Foundation
 import TraceCore
 
 func anyPhoto() -> Photo {
-    return Photo(data: anyData())!
+    Photo(data: anyData())!
 }
 
 func anyData() -> Data {
     Data("any".utf8)
+}
+
+func anyTrace() -> Trace {
+    Trace(id: UUID(), photo: anyPhoto())
 }

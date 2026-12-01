@@ -9,9 +9,11 @@ import Foundation
 import TraceCore
 
 final class TraceStoreSpy: TraceStore {
+    
     enum Message: Equatable {
         case insert(LocalTrace)
         case retrieve
+        case delete(UUID)
     }
     
     private var insertionError: Error?
@@ -31,6 +33,10 @@ final class TraceStoreSpy: TraceStore {
         receivedMessages.append(.retrieve)
         
        return try retrievalResult.get()
+    }
+    
+    func delete(traceWith id: UUID) throws {
+        receivedMessages.append(.delete(id))
     }
     
     func completeInsertion(with storeError: Error) {
