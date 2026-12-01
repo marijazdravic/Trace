@@ -139,6 +139,35 @@ struct SwiftDataTraceStoreTests {
         
         try expect(sut, toRetrieve: [firstTrace])
     }
+    
+    @Test
+    func insert_succeedsAfterPreviousInsertionError() throws {
+        let firstTrace = anyLocalTrace()
+        let secondTrace = anyLocalTrace()
+        var stub: NSManagedObjectContext.Stub? = NSManagedObjectContext.alwaysFailingSaveStub()
+        stub?.startIntercepting()
+        let sut = try makeSUT()
+        try? sut.insert(firstTrace)
+        stub = nil
+
+        try sut.insert(secondTrace)
+        
+        try expect(sut, toRetrieve: [secondTrace])
+    }
+    
+    @Test
+    func insert_succeedsOnRetryAfterInsertionError() throws {
+        var stub: NSManagedObjectContext.Stub? = NSManagedObjectContext.alwaysFailingSaveStub()
+        stub?.startIntercepting()
+        let sut = try makeSUT()
+        let trace = anyLocalTrace()
+        try? sut.insert(trace)
+        stub = nil
+
+        try sut.insert(trace)
+        
+        try expect(sut, toRetrieve: [trace])
+    }
 
     //MARK: - Helpers
     
