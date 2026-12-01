@@ -50,20 +50,16 @@ struct SwiftDataTraceStoreTests {
     
     @Test
     func retrieve_deliversFailureOnRetrievalError() throws {
-        let stub = NSManagedObjectContext.alwaysFailingFetchStub()
-        stub.startIntercepting()
         let sut = try makeSUT()
         
-        expectRetrievalFailure(sut)
+        withFailingFetch { expectRetrievalFailure(sut) }
     }
     
     @Test
     func retrieve_hasNoSideEffectsOnFailure() throws {
-        let stub = NSManagedObjectContext.alwaysFailingFetchStub()
-        stub.startIntercepting()
         let sut = try makeSUT()
         
-        expectRetrievalFailureTwice(sut)
+        withFailingFetch { expectRetrievalFailureTwice(sut) }
     }
     
     @Test
@@ -219,11 +215,11 @@ struct SwiftDataTraceStoreTests {
         let sut = try makeSUT()
         let trace = anyLocalTrace()
         try sut.insert(trace)
-        let stub = NSManagedObjectContext.alwaysFailingFetchStub()
-        stub.startIntercepting()
         
-        #expect(throws: (any Error).self) {
-            try sut.delete(traceWith: trace.id)
+        withFailingFetch {
+            #expect(throws: (any Error).self) {
+                try sut.delete(traceWith: trace.id)
+            }
         }
     }
 
@@ -313,7 +309,14 @@ struct SwiftDataTraceStoreTests {
     }
     
     private func withFailingSave(_ action: () throws -> Void) rethrows {
-        let stub = NSManagedObjectContext.alwaysFailingSaveStub()
+        try withStub(NSManagedObjectContext.alwaysFailingSaveStub(), action)
+    }
+    
+    private func withFailingFetch(_ action: () throws -> Void) rethrows {
+        try withStub(NSManagedObjectContext.alwaysFailingFetchStub(), action)
+    }
+    
+    private func withStub(_ stub: NSManagedObjectContext.Stub, _ action: () throws -> Void) rethrows {
         stub.startIntercepting()
         try withExtendedLifetime(stub) { try action() }
     }
