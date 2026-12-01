@@ -169,6 +169,15 @@ struct SwiftDataTraceStoreTests {
         try expect(sut, toRetrieve: [trace])
     }
 
+    @Test
+    func delete_deliversNoErrorOnEmptyStore() throws {
+        let sut = try makeSUT()
+
+        #expect(throws: Never.self) {
+            try sut.delete(traceWith: UUID())
+        }
+    }
+
     //MARK: - Helpers
     
     private func makeSUT() throws -> TraceStore {
