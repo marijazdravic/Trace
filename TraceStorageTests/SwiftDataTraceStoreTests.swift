@@ -266,10 +266,12 @@ struct SwiftDataTraceStoreTests {
         let sut = try makeSUT()
         let trace = anyLocalTrace()
         try sut.insert(trace)
-        var stub: NSManagedObjectContext.Stub? = NSManagedObjectContext.alwaysFailingSaveStub()
-        stub?.startIntercepting()
-        try? sut.delete(traceWith: trace.id)
-        stub = nil
+        
+        withFailingSave {
+            #expect(throws: (any Error).self) {
+                try sut.delete(traceWith: trace.id)
+            }
+        }
 
         try sut.delete(traceWith: trace.id)
 
@@ -323,6 +325,12 @@ struct SwiftDataTraceStoreTests {
         expectRetrievalFailure(sut, sourceLocation: sourceLocation)
     }
     
+    private func withFailingSave(_ action: () throws -> Void) rethrows {
+        let stub = NSManagedObjectContext.alwaysFailingSaveStub()
+        stub.startIntercepting()
+        try withExtendedLifetime(stub) { try action() }
+    }
+
     private func anyLocalTrace(id: UUID = UUID(), data: Data = Data([0x01])) -> LocalTrace {
         LocalTrace(id: id, photo: data)
     }
