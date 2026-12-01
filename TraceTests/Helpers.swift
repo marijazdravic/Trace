@@ -19,3 +19,7 @@ func anyData() -> Data {
 func anyTrace() -> Trace {
     Trace(id: UUID(), photo: anyPhoto())
 }
+
+func anyNSError() -> NSError {
+    NSError(domain: "Test", code: 0)
+}

@@ -22,7 +22,7 @@ struct LoadTracesUseCaseTests {
     @Test
     func load_failsOnRetrievalError() throws {
         let (sut, store) = makeSUT()
-        let error = NSError(domain: "Test", code: 0)
+        let error = anyNSError()
         store.completeRetrieval(with: error)
 
         #expect(throws: error) {
