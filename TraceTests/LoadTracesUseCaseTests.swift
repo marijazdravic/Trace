@@ -74,13 +74,13 @@ struct LoadTracesUseCaseTests {
 
     // - MARK: - Helpers
     
-    func makeSUT() -> (sut: TraceSaver, store: TraceStoreSpy) {
+    func makeSUT() -> (sut: TraceLoader, store: TraceStoreSpy) {
         let store = TraceStoreSpy()
-        let sut = TraceSaver(store: store)
+        let sut = TraceLoader(store: store)
         return (sut, store)
     }
     
-    private func expect(_ sut: TraceSaver, toLoad expectedTraces: [Trace],
+    private func expect(_ sut: TraceLoader, toLoad expectedTraces: [Trace],
                         sourceLocation: SourceLocation = #_sourceLocation) {
         do {
             let loadedTraces = try sut.loadTraces()

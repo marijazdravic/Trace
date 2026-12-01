@@ -1,11 +1,11 @@
 //
-//  TraceSaver.swift
+//  TraceLoader.swift
 //  Trace
 //
 //  Created by Marija Zdravic on 22.11.2026..
 //
 
-public final class TraceSaver {
+public final class TraceLoader {
     private let store: TraceStore
 
     public enum SaveError: Error {

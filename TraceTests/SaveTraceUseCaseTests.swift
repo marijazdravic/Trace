@@ -35,7 +35,7 @@ struct SaveTraceUseCaseTests {
         
         store.completeInsertion(with: error)
         
-        #expect(throws: TraceSaver.SaveError.failed) {
+        #expect(throws: TraceLoader.SaveError.failed) {
             try sut.saveTrace(trace: trace)
         }
     }
@@ -52,9 +52,9 @@ struct SaveTraceUseCaseTests {
 
     // - MARK: - Helpers
     
-    func makeSUT() -> (sut: TraceSaver, store: TraceStoreSpy) {
+    func makeSUT() -> (sut: TraceLoader, store: TraceStoreSpy) {
         let store = TraceStoreSpy()
-        let sut = TraceSaver(store: store)
+        let sut = TraceLoader(store: store)
         return (sut, store)
     }
 }
