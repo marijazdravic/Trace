@@ -21,26 +21,28 @@ public final class SwiftDataTraceStore: TraceStore {
         let context = ModelContext(modelContainer)
         return try context.fetch(FetchDescriptor<TraceRecord>())
             .map {
-                return LocalTrace(id: $0.id, photo: $0.photoData)
+                LocalTrace(id: $0.id, photo: $0.photoData)
             }
     }
 
     public func insert(_ trace: LocalTrace) throws {
         let context = ModelContext(modelContainer)
-        try checkIfIdExists(trace.id, in: context)
+        context.autosaveEnabled = false
+        try rejectDuplicateID(trace.id, in: context)
         context.insert(TraceRecord(id: trace.id, photoData: trace.photo))
         try context.save()
     }
-    
+
     public func delete(traceWith id: UUID) throws {
         let context = ModelContext(modelContainer)
+        context.autosaveEnabled = false
         let descriptor = FetchDescriptor<TraceRecord>(
             predicate: #Predicate { $0.id == id })
         try context.fetch(descriptor).forEach(context.delete)
         try context.save()
     }
     
-    private func checkIfIdExists(_ traceId: UUID, in context: ModelContext) throws {
+    private func rejectDuplicateID(_ traceId: UUID, in context: ModelContext) throws {
         let descriptor = FetchDescriptor<TraceRecord>(
             predicate: #Predicate { $0.id == traceId }
         )

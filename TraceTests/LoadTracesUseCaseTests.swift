@@ -1,5 +1,5 @@
 //
-//  LoadUseCaseTests.swift
+//  LoadTracesUseCaseTests.swift
 //  TraceCoreTests
 //
 //  Created by Marija Zdravic on 22.11.2026..

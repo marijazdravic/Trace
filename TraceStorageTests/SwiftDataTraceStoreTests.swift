@@ -1,5 +1,5 @@
 //
-//  TraceStorageTests.swift
+//  SwiftDataTraceStoreTests.swift
 //  TraceStorageTests
 //
 //  Created by Marija Zdravic on 22.11.2026..
