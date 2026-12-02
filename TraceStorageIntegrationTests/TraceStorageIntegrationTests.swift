@@ -84,6 +84,20 @@ final class TraceStorageIntegrationTests {
         #expect(try sutToLoad.loadTraces() == [trace])
     }
 
+    @Test
+    func delete_staysDeletedAfterAllInstancesWereReleased() throws {
+        let trace = anyTrace()
+        do {
+            let sutToDelete = try makeSUT()
+            try sutToDelete.saveTrace(trace: trace)
+            try sutToDelete.deleteTrace(with: trace.id)
+        }
+
+        let sutToLoad = try makeSUT()
+
+        #expect(try sutToLoad.loadTraces() == [])
+    }
+
     // MARK: - Helpers
 
     private func makeSUT() throws -> TraceLoader {
