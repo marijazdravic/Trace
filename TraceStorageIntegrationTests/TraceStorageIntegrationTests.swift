@@ -1,0 +1,36 @@
+//
+//  TraceStorageIntegrationTests.swift
+//  TraceStorageIntegrationTests
+//
+//  Created by Marija Zdravic on 01.12.2026..
+//
+
+import Testing
+import Foundation
+import SwiftData
+import TraceCore
+import TraceStorage
+
+final class TraceStorageIntegrationTests {
+    
+    private let directory = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+
+    init() throws {
+        try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
+    }
+
+    deinit {
+        try? FileManager.default.removeItem(at: directory)
+    }
+    
+    // MARK: - Helpers
+
+    private func makeSUT() throws -> TraceLoader {
+        let configuration = ModelConfiguration(url: directory.appendingPathComponent("trace.store"))
+        return TraceLoader(store: try SwiftDataTraceStore(configuration: configuration))
+    }
+
+    private func anyTrace(data: Data = Data([0x01])) -> Trace {
+        Trace(id: UUID(), photo: Photo(data: data)!)
+    }
+}

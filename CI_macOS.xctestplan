@@ -40,6 +40,13 @@
         "identifier" : "E3EB021930B3922B0085A1FF",
         "name" : "TraceStorageTests"
       }
+    },
+    {
+      "target" : {
+        "containerPath" : "container:TraceCore.xcodeproj",
+        "identifier" : "E3C9BE4030BF56B700EEC194",
+        "name" : "TraceStorageIntegrationTests"
+      }
     }
   ],
   "version" : 1
