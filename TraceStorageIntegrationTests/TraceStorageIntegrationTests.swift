@@ -98,6 +98,22 @@ final class TraceStorageIntegrationTests {
         #expect(try sutToLoad.loadTraces() == [])
     }
 
+    @Test
+    func save_deliversFailureForIDSavedOnASeparateInstance() throws {
+        let sutToSave = try makeSUT()
+        let sutToDuplicate = try makeSUT()
+        let sutToLoad = try makeSUT()
+        let trace = anyTrace()
+        let duplicate = Trace(id: trace.id, photo: Photo(data: Data([0x02]))!)
+        try sutToSave.saveTrace(trace: trace)
+
+        #expect(throws: TraceLoader.SaveError.failed) {
+            try sutToDuplicate.saveTrace(trace: duplicate)
+        }
+
+        #expect(try sutToLoad.loadTraces() == [trace])
+    }
+
     // MARK: - Helpers
 
     private func makeSUT() throws -> TraceLoader {
