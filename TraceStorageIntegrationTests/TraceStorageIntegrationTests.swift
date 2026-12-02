@@ -41,6 +41,23 @@ final class TraceStorageIntegrationTests {
         #expect(try sutToLoad.loadTraces() == [trace])
     }
 
+    @Test
+    func save_preservesTracesSavedOnASeparateInstance() throws {
+        let sutToSaveFirst = try makeSUT()
+        let sutToSaveSecond = try makeSUT()
+        let sutToLoad = try makeSUT()
+        let firstTrace = anyTrace()
+        let secondTrace = anyTrace(data: Data([0x02]))
+        try sutToSaveFirst.saveTrace(trace: firstTrace)
+
+        try sutToSaveSecond.saveTrace(trace: secondTrace)
+        let loaded = try sutToLoad.loadTraces()
+
+        #expect(loaded.count == 2)
+        #expect(loaded.contains(firstTrace))
+        #expect(loaded.contains(secondTrace))
+    }
+
     // MARK: - Helpers
 
     private func makeSUT() throws -> TraceLoader {
