@@ -16,8 +16,8 @@ func anyData() -> Data {
     Data("any".utf8)
 }
 
-func anyTrace() -> Trace {
-    Trace(id: UUID(), photo: anyPhoto())
+func anyTrace(data: Data = anyData()) -> Trace {
+    Trace(id: UUID(), photo: Photo(data: data)!)
 }
 
 func anyNSError() -> NSError {

@@ -96,6 +96,16 @@
 		E3EB021A30B3922B0085A1FF /* TraceStorageTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = TraceStorageTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
 
+/* Begin PBXFileSystemSynchronizedBuildFileExceptionSet section */
+		E3C9BE6B30C09B4100EEC194 /* Exceptions for "TraceTests" folder in "TraceStorageIntegrationTests" target */ = {
+			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
+			membershipExceptions = (
+				Helpers.swift,
+			);
+			target = E3C9BE4030BF56B700EEC194 /* TraceStorageIntegrationTests */;
+		};
+/* End PBXFileSystemSynchronizedBuildFileExceptionSet section */
+
 /* Begin PBXFileSystemSynchronizedRootGroup section */
 		E373A82730B2202100E192E1 /* Trace */ = {
 			isa = PBXFileSystemSynchronizedRootGroup;
@@ -104,6 +114,9 @@
 		};
 		E373A83230B2202200E192E1 /* TraceTests */ = {
 			isa = PBXFileSystemSynchronizedRootGroup;
+			exceptions = (
+				E3C9BE6B30C09B4100EEC194 /* Exceptions for "TraceTests" folder in "TraceStorageIntegrationTests" target */,
+			);
 			path = TraceTests;
 			sourceTree = "<group>";
 		};

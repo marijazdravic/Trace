@@ -77,8 +77,4 @@ final class TraceStorageIntegrationTests {
         let configuration = ModelConfiguration(url: directory.appendingPathComponent("trace.store"))
         return TraceLoader(store: try SwiftDataTraceStore(configuration: configuration))
     }
-
-    private func anyTrace(data: Data = Data([0x01])) -> Trace {
-        Trace(id: UUID(), photo: Photo(data: data)!)
-    }
 }
