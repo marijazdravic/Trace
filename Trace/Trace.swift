@@ -10,18 +10,8 @@ import Foundation
 public struct Trace: Equatable {
     public let id: UUID
     public let photo: Photo
-    
-    public init(id: UUID, photo: Photo) {
-        self.id = id
-        self.photo = photo
-    }
-}
 
-public struct LocalTrace: Equatable {
-    public let id: UUID
-    public let photo: Data
-    
-    public init(id: UUID, photo: Data) {
+    public init(id: UUID, photo: Photo) {
         self.id = id
         self.photo = photo
     }
