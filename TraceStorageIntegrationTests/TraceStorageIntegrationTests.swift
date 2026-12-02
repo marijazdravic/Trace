@@ -23,6 +23,13 @@ final class TraceStorageIntegrationTests {
         try? FileManager.default.removeItem(at: directory)
     }
     
+    @Test
+    func load_deliversNoTracesOnEmptyStore() throws {
+        let sut = try makeSUT()
+
+        #expect(try sut.loadTraces() == [])
+    }
+
     // MARK: - Helpers
 
     private func makeSUT() throws -> TraceLoader {
