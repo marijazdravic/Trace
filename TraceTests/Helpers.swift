@@ -8,16 +8,26 @@
 import Foundation
 import TraceCore
 
-func anyPhoto() -> Photo {
-    Photo(data: anyData())!
-}
-
 func anyData() -> Data {
     Data("any".utf8)
 }
 
-func anyTrace(data: Data = anyData()) -> Trace {
-    Trace(id: UUID(), photo: Photo(data: data)!)
+func anyTrace(id: UUID = UUID(), data: Data = anyData()) -> Trace {
+    Trace(id: id, photo: Photo(data: data)!)
+}
+
+func anyLocalTrace(id: UUID = UUID(), data: Data = anyData()) -> LocalTrace {
+    LocalTrace(id: id, photo: data)
+}
+
+func uniqueTrace() -> (trace: Trace, local: LocalTrace) {
+    let id = UUID()
+    let data = anyData()
+    return (anyTrace(id: id, data: data), anyLocalTrace(id: id, data: data))
+}
+
+func invalidLocalTrace() -> LocalTrace {
+    anyLocalTrace(data: Data())
 }
 
 func anyNSError() -> NSError {

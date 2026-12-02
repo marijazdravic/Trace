@@ -104,7 +104,7 @@ final class TraceStorageIntegrationTests {
         let sutToDuplicate = try makeSUT()
         let sutToLoad = try makeSUT()
         let trace = anyTrace()
-        let duplicate = Trace(id: trace.id, photo: Photo(data: Data([0x02]))!)
+        let duplicate = anyTrace(id: trace.id, data: Data([0x02]))
         try sutToSave.saveTrace(trace: trace)
 
         #expect(throws: TraceLoader.SaveError.failed) {
