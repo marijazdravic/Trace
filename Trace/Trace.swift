@@ -9,10 +9,12 @@ import Foundation
 
 public struct Trace: Equatable {
     public let id: UUID
-    public let photo: Photo
+    public let createdAt: Date
+    public let blocks: [Block]
 
-    public init(id: UUID, photo: Photo) {
+    public init(id: UUID, createdAt: Date, blocks: [Block]) {
         self.id = id
-        self.photo = photo
+        self.createdAt = createdAt
+        self.blocks = blocks
     }
 }
