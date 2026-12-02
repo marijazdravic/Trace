@@ -71,6 +71,19 @@ final class TraceStorageIntegrationTests {
         #expect(try sutToLoad.loadTraces() == [])
     }
 
+    @Test
+    func load_deliversTraceSavedBeforeAllInstancesWereReleased() throws {
+        let trace = anyTrace()
+        do {
+            let sutToSave = try makeSUT()
+            try sutToSave.saveTrace(trace: trace)
+        }
+
+        let sutToLoad = try makeSUT()
+
+        #expect(try sutToLoad.loadTraces() == [trace])
+    }
+
     // MARK: - Helpers
 
     private func makeSUT() throws -> TraceLoader {
