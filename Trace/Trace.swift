@@ -12,7 +12,8 @@ public struct Trace: Equatable {
     public let createdAt: Date
     public let blocks: [Block]
 
-    public init(id: UUID, createdAt: Date, blocks: [Block]) {
+    public init?(id: UUID, createdAt: Date, blocks: [Block]) {
+        guard !blocks.isEmpty else { return nil }
         self.id = id
         self.createdAt = createdAt
         self.blocks = blocks
