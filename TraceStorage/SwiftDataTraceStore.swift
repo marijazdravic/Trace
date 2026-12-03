@@ -14,14 +14,15 @@ public final class SwiftDataTraceStore: TraceStore {
     private let modelContainer: ModelContainer
 
     public init(configuration: ModelConfiguration) throws {
-        modelContainer = try ModelContainer(for: TraceRecord.self, configurations: configuration)
+        modelContainer = try ModelContainer(for: TraceRecord.self, BlockRecord.self, TextBlockRecord.self, PhotoBlockRecord.self, configurations: configuration)
     }
     
     public func retrieve() throws -> [LocalTrace] {
         let context = ModelContext(modelContainer)
         return try context.fetch(FetchDescriptor<TraceRecord>())
             .map {
-                LocalTrace(id: $0.id, photo: $0.photoData)
+                LocalTrace(id: $0.id, createdAt: $0.createdAt,
+                           blocks: $0.localBlocks)
             }
     }
 
@@ -29,7 +30,7 @@ public final class SwiftDataTraceStore: TraceStore {
         let context = ModelContext(modelContainer)
         context.autosaveEnabled = false
         try rejectDuplicateID(trace.id, in: context)
-        context.insert(TraceRecord(id: trace.id, photoData: trace.photo))
+        context.insert(TraceRecord(id: trace.id, createdAt: trace.createdAt, blocks: TraceRecord.blocksFrom(trace.blocks)))
         try context.save()
     }
 

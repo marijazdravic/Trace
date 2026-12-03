@@ -321,6 +321,5 @@ struct SwiftDataTraceStoreTests {
     }
 
     private func anyLocalTrace(id: UUID = UUID(), data: Data = Data([0x01])) -> LocalTrace {
-        LocalTrace(id: id, photo: data)
-    }
+        LocalTrace(id: id, createdAt: Date(), blocks: [])}
 }
