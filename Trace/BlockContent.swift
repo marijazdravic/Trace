@@ -18,6 +18,7 @@ public struct TextContent: Equatable {
     public let text: String
 
     public init?(_ text: String) {
+        guard !text.isEmpty else { return nil }
         self.text = text
     }
 }
