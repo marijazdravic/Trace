@@ -8,11 +8,11 @@
 import Foundation
 import TraceCore
 
-public func anyData() -> Data {
+func anyData() -> Data {
     Data("any".utf8)
 }
 
-public func anyDate() -> Date {
+func anyDate() -> Date {
     Date(timeIntervalSince1970: 1_700_000_000)
 }
 
@@ -24,7 +24,7 @@ func anyTextBlock(id: UUID = UUID(), text: String = "an idea") -> Block {
     Block(id: id, createdAt: anyDate(), content: .text(TextContent(text)!))
 }
 
-public func anyLocalPhotoBlock(id: UUID = UUID(), data: Data = anyData()) -> LocalBlock {
+func anyLocalPhotoBlock(id: UUID = UUID(), data: Data = anyData()) -> LocalBlock {
     LocalBlock(id: id, createdAt: anyDate(), content: .photo(data))
 }
 
@@ -36,7 +36,7 @@ func anyTrace(id: UUID = UUID(), data: Data = anyData()) -> Trace {
     Trace(id: id, createdAt: anyDate(), blocks: [anyPhotoBlock(data: data)])
 }
 
-public func anyLocalTrace(id: UUID = UUID(), createdAt: Date = anyDate(), blocks: [LocalBlock] = [anyLocalPhotoBlock(data: anyData())]) -> LocalTrace {
+func anyLocalTrace(id: UUID = UUID(), createdAt: Date = anyDate(), blocks: [LocalBlock] = [anyLocalPhotoBlock(data: anyData())]) -> LocalTrace {
     LocalTrace(id: id, createdAt: createdAt, blocks: blocks)
 }
 
@@ -65,6 +65,6 @@ func traceWithUnreadableBlock() -> Trace {
     return Trace(id: UUID(), createdAt: anyDate(), blocks: [block])
 }
 
-public func anyNSError() -> NSError {
+func anyNSError() -> NSError {
     NSError(domain: "Test", code: 0)
 }
