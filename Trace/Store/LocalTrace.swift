@@ -9,10 +9,12 @@ import Foundation
 
 public struct LocalTrace: Equatable {
     public let id: UUID
-    public let photo: Data
+    public let createdAt: Date
+    public let blocks: [LocalBlock]
 
-    public init(id: UUID, photo: Data) {
+    public init(id: UUID, createdAt: Date, blocks: [LocalBlock]) {
         self.id = id
-        self.photo = photo
+        self.createdAt = createdAt
+        self.blocks = blocks
     }
 }

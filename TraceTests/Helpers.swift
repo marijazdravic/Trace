@@ -12,22 +12,57 @@ func anyData() -> Data {
     Data("any".utf8)
 }
 
+func anyDate() -> Date {
+    Date(timeIntervalSince1970: 1_700_000_000)
+}
+
+func anyPhotoBlock(id: UUID = UUID(), data: Data = anyData()) -> Block {
+    Block(id: id, createdAt: anyDate(), content: .photo(Photo(data: data)!))
+}
+
+func anyTextBlock(id: UUID = UUID(), text: String = "an idea") -> Block {
+    Block(id: id, createdAt: anyDate(), content: .text(TextContent(text)!))
+}
+
+func anyLocalPhotoBlock(id: UUID = UUID(), data: Data = anyData()) -> LocalBlock {
+    LocalBlock(id: id, createdAt: anyDate(), content: .photo(data))
+}
+
+func anyLocalTextBlock(id: UUID = UUID(), text: String = "an idea") -> LocalBlock {
+    LocalBlock(id: id, createdAt: anyDate(), content: .text(text))
+}
+
 func anyTrace(id: UUID = UUID(), data: Data = anyData()) -> Trace {
-    Trace(id: id, photo: Photo(data: data)!)
+    Trace(id: id, createdAt: anyDate(), blocks: [anyPhotoBlock(data: data)])
 }
 
 func anyLocalTrace(id: UUID = UUID(), data: Data = anyData()) -> LocalTrace {
-    LocalTrace(id: id, photo: data)
+    LocalTrace(id: id, createdAt: anyDate(), blocks: [anyLocalPhotoBlock(data: data)])
 }
 
 func uniqueTrace() -> (trace: Trace, local: LocalTrace) {
     let id = UUID()
+    let photoBlockID = UUID()
+    let textBlockID = UUID()
     let data = anyData()
-    return (anyTrace(id: id, data: data), anyLocalTrace(id: id, data: data))
+    let trace = Trace(id: id, createdAt: anyDate(), blocks: [
+        anyPhotoBlock(id: photoBlockID, data: data),
+        anyTextBlock(id: textBlockID)
+    ])
+    let local = LocalTrace(id: id, createdAt: anyDate(), blocks: [
+        anyLocalPhotoBlock(id: photoBlockID, data: data),
+        anyLocalTextBlock(id: textBlockID)
+    ])
+    return (trace, local)
 }
 
 func invalidLocalTrace() -> LocalTrace {
     anyLocalTrace(data: Data())
+}
+
+func traceWithUnreadableBlock() -> Trace {
+    let block = Block(id: UUID(), createdAt: anyDate(), content: .unreadable(.photo))
+    return Trace(id: UUID(), createdAt: anyDate(), blocks: [block])
 }
 
 func anyNSError() -> NSError {
