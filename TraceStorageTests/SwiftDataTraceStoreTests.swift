@@ -48,6 +48,18 @@ struct SwiftDataTraceStoreTests {
     }
     
     @Test
+    func insert_hasNoSideEffectsOnRejectingTraceWithEmptyBlocks() throws {
+        let sut = try makeSUT()
+        let storedTrace = anyLocalTrace()
+        try sut.insert(storedTrace)
+        let emptyTrace = anyLocalTrace(blocks: [])
+
+        try? sut.insert(emptyTrace)
+
+        try expect(sut, toRetrieve: [storedTrace])
+    }
+    
+    @Test
     func retrieve_deliversFailureOnRetrievalError() throws {
         let sut = try makeSUT()
 
@@ -118,6 +130,15 @@ struct SwiftDataTraceStoreTests {
             #expect(throws: (any Error).self) {
                 try sut.insert(anyLocalTrace())
             }
+        }
+    }
+    
+    @Test
+    func insert_deliversErrorOnEmptyBlocks() throws {
+        let sut = try makeSUT()
+        
+        #expect(throws: SwiftDataTraceStore.Error.emptyTrace) {
+            try sut.insert(anyLocalTrace(blocks: []))
         }
     }
     
