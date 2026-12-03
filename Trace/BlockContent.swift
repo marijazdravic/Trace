@@ -18,8 +18,14 @@ public struct TextContent: Equatable {
     public let text: String
 
     public init?(_ text: String) {
-        guard !text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else { return nil }
+        guard !text.isBlank else { return nil }
         self.text = text
+    }
+}
+
+private extension String {
+    var isBlank: Bool {
+        trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
     }
 }
 
