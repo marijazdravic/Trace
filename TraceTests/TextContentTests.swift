@@ -16,6 +16,13 @@ struct TextContentTests {
         
         #expect(textContent == nil)
     }
+
+    @Test
+    func init_failsOnBlankText() {
+        let textContent = TextContent("  \n")
+
+        #expect(textContent == nil)
+    }
     
     
 
