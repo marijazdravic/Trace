@@ -55,7 +55,3 @@ extension NSManagedObjectContext {
         }
     }
 }
-
-public func anyNSError() -> NSError {
-    NSError(domain: "any error", code: 0)
-} 

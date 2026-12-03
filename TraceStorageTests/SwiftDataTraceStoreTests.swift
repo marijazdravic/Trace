@@ -75,7 +75,7 @@ struct SwiftDataTraceStoreTests {
     func insert_preservesPreviouslyStoredTraces() throws {
         let sut = try makeSUT()
         let firstTrace = anyLocalTrace()
-        let secondTrace = anyLocalTrace(data: Data([0x02]))
+        let secondTrace = anyLocalTrace(blocks: [anyLocalPhotoBlock(data: Data([0x02]))])
         try sut.insert(firstTrace)
 
         try sut.insert(secondTrace)
@@ -90,7 +90,7 @@ struct SwiftDataTraceStoreTests {
     func insert_deliversFailureOnDuplicateID() throws {
         let sut = try makeSUT()
         let firstTrace = anyLocalTrace()
-        let secondTrace = anyLocalTrace(id: firstTrace.id, data: Data([0x02]))
+        let secondTrace = anyLocalTrace(id: firstTrace.id, blocks: [anyLocalPhotoBlock(data: Data([0x02]))])
         try sut.insert(firstTrace)
         
         #expect(throws: (any Error).self) {
@@ -102,7 +102,7 @@ struct SwiftDataTraceStoreTests {
     func insert_hasNoSideEffectsOnDuplicateID() throws {
         let sut = try makeSUT()
         let firstTrace = anyLocalTrace()
-        let secondTrace = anyLocalTrace(id: firstTrace.id, data: Data([0x02]))
+        let secondTrace = anyLocalTrace(id: firstTrace.id, blocks: [anyLocalPhotoBlock(data: Data([0x02]))])
         try sut.insert(firstTrace)
         
         try? sut.insert(secondTrace)
@@ -178,7 +178,7 @@ struct SwiftDataTraceStoreTests {
     func delete_removesTraceWithExistingID() throws {
         let sut = try makeSUT()
         let firstTrace = anyLocalTrace()
-        let secondTrace = anyLocalTrace(data: Data([0x02]))
+        let secondTrace = anyLocalTrace(blocks: [anyLocalPhotoBlock(data: Data([0x02]))])
         try sut.insert(firstTrace)
         try sut.insert(secondTrace)
 
@@ -267,7 +267,7 @@ struct SwiftDataTraceStoreTests {
     func delete_doesNotApplyFailedDeletionLater() throws {
         let sut = try makeSUT()
         let firstTrace = anyLocalTrace()
-        let secondTrace = anyLocalTrace(data: Data([0x02]))
+        let secondTrace = anyLocalTrace(blocks: [anyLocalPhotoBlock(data: Data([0x02]))])
         try sut.insert(firstTrace)
         withFailingSave { try? sut.delete(traceWith: firstTrace.id) }
 
@@ -319,7 +319,4 @@ struct SwiftDataTraceStoreTests {
         stub.startIntercepting()
         try withExtendedLifetime(stub) { try action() }
     }
-
-    private func anyLocalTrace(id: UUID = UUID(), data: Data = Data([0x01])) -> LocalTrace {
-        LocalTrace(id: id, createdAt: Date(), blocks: [])}
 }

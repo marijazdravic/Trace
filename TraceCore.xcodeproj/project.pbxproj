@@ -104,6 +104,13 @@
 			);
 			target = E3C9BE4030BF56B700EEC194 /* TraceStorageIntegrationTests */;
 		};
+		E3C9BF0330C20FA400EEC194 /* Exceptions for "TraceTests" folder in "TraceStorageTests" target */ = {
+			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
+			membershipExceptions = (
+				Helpers.swift,
+			);
+			target = E3EB021930B3922B0085A1FF /* TraceStorageTests */;
+		};
 /* End PBXFileSystemSynchronizedBuildFileExceptionSet section */
 
 /* Begin PBXFileSystemSynchronizedRootGroup section */
@@ -115,6 +122,7 @@
 		E373A83230B2202200E192E1 /* TraceTests */ = {
 			isa = PBXFileSystemSynchronizedRootGroup;
 			exceptions = (
+				E3C9BF0330C20FA400EEC194 /* Exceptions for "TraceTests" folder in "TraceStorageTests" target */,
 				E3C9BE6B30C09B4100EEC194 /* Exceptions for "TraceTests" folder in "TraceStorageIntegrationTests" target */,
 			);
 			path = TraceTests;
