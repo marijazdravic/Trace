@@ -17,4 +17,14 @@ struct TraceModelTests {
 
         #expect(trace == nil)
     }
+
+    @Test
+    func init_failsOnDuplicateBlockIDs() {
+        let blockID = UUID()
+        let blocks = [anyPhotoBlock(id: blockID), anyTextBlock(id: blockID)]
+
+        let trace = Trace(id: UUID(), createdAt: anyDate(), blocks: blocks)
+
+        #expect(trace == nil)
+    }
 }
