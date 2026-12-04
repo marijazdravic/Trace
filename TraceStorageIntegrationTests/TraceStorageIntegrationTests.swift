@@ -100,7 +100,7 @@ final class TraceStorageIntegrationTests {
     }
 
     @Test
-    func load_deliversTraceSavedBeforeAllInstancesWereReleased() throws {
+    func load_deliversSavedTraceAfterReopeningStore() throws {
         let trace = anyTrace()
         do {
             let sutToSave = try makeSUT()
@@ -113,7 +113,7 @@ final class TraceStorageIntegrationTests {
     }
 
     @Test
-    func load_deliversMixedBlocksSavedBeforeAllInstancesWereReleased() throws {
+    func load_deliversSavedMixedBlocksAfterReopeningStore() throws {
         let trace = traceWithMixedBlocks()
         do {
             let sutToSave = try makeSUT()
@@ -126,7 +126,7 @@ final class TraceStorageIntegrationTests {
     }
 
     @Test
-    func delete_staysDeletedAfterAllInstancesWereReleased() throws {
+    func delete_persistsDeletionAfterReopeningStore() throws {
         let trace = anyTrace()
         do {
             let sutToDelete = try makeSUT()
@@ -140,7 +140,7 @@ final class TraceStorageIntegrationTests {
     }
 
     @Test
-    func save_deliversFailureForIDSavedOnASeparateInstance() throws {
+    func save_rejectsDuplicateIDSavedOnASeparateInstance() throws {
         let sutToSave = try makeSUT()
         let sutToDuplicate = try makeSUT()
         let sutToLoad = try makeSUT()
