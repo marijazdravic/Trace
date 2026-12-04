@@ -70,7 +70,7 @@ private extension Array where Element == LocalTrace {
     }
 }
 
-private extension LocalTrace {
+public extension LocalTrace {
     func toModel() -> Trace? {
         let models = blocks.compactMap { $0.toModel() }
         guard models.count == blocks.count else { return nil }
@@ -78,18 +78,20 @@ private extension LocalTrace {
     }
 }
 
-private extension LocalBlock {
+public extension LocalBlock {
     func toModel() -> Block? {
         guard let blockContent = content.toModel() else { return nil }
         return Block(id: id, createdAt: createdAt, content: blockContent)
     }
 }
 
-private extension LocalBlockContent {
+public extension LocalBlockContent {
     func toModel() -> BlockContent? {
         switch self {
-        case let .photo(data): return Photo(data: data).map(BlockContent.photo)
-        case let .text(text): return TextContent(text).map(BlockContent.text)
+        case let .photo(data):
+            return Photo(data: data).map(BlockContent.photo) ?? .unreadable(.photo)
+        case let .text(text):
+            return TextContent(text).map(BlockContent.text) ?? .unreadable(.text)
         }
     }
 }

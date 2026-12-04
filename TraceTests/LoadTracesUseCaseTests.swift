@@ -51,23 +51,46 @@ struct LoadTracesUseCaseTests {
     }
 
     @Test
-    func load_deliversNoTracesWhenAllStoredDataIsInvalid() throws {
+    func load_deliversTraceWithUnreadableBlocksWhenAllStoredBlocksAreInvalid() throws {
         let (sut, store) = makeSUT()
-        store.completeRetrieval(with: [invalidLocalTrace()])
+        let invalidPhotoBlockID = UUID()
+        let invalidTextBlockID = UUID()
+        let storedTrace = anyLocalTrace(blocks: [
+            anyInvalidLocalPhotoBlock(id: invalidPhotoBlockID),
+            anyLocalTextBlock(id: invalidTextBlockID, text: "")
+        ])
+        store.completeRetrieval(with: [storedTrace])
 
         let loaded = try sut.loadTraces()
 
-        #expect(loaded == [])
+        let expectedBlocks = [
+            Block(id: invalidPhotoBlockID, createdAt: anyDate(), content: .unreadable(.photo)),
+            Block(id: invalidTextBlockID, createdAt: anyDate(), content: .unreadable(.text))
+        ]
+        let expectedTrace = anyTrace(id: storedTrace.id, createdAt: storedTrace.createdAt, blocks: expectedBlocks)
+
+        #expect(loaded == [expectedTrace])
     }
     
     @Test
-    func load_deliversOnlyValidTraces() throws {
+    func load_deliversValidTracesWhenSomeStoredDataIsInvalid() throws {
         let (sut, store) = makeSUT()
-        let (traces, local) = uniqueTraces()
-        let invalid = [invalidLocalTrace()]
-        store.completeRetrieval(with: local + invalid)
+        let invalidBlockID = UUID()
+        let invalidBlockCreatedAt = Date()
+        let textBlockID = UUID()
+        let blocks = [anyLocalTextBlock(id: textBlockID), anyInvalidLocalPhotoBlock(id: invalidBlockID, createdAt: invalidBlockCreatedAt)]
+        let partiallyValidTrace = anyLocalTrace(blocks: blocks)
+        store.completeRetrieval(with: [partiallyValidTrace])
+
+        let loaded = try sut.loadTraces()
         
-        expect(sut, toLoad: traces)
+        let expectedBlocks = [
+            anyTextBlock(id: textBlockID),
+            Block(id: invalidBlockID, createdAt: invalidBlockCreatedAt, content: .unreadable(.photo))
+        ]
+        let expectedTrace = anyTrace(id: partiallyValidTrace.id, createdAt: partiallyValidTrace.createdAt, blocks: expectedBlocks)
+        
+        #expect(loaded == [expectedTrace])
     }
 
     // - MARK: - Helpers

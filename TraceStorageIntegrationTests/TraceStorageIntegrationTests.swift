@@ -47,7 +47,7 @@ final class TraceStorageIntegrationTests {
         let sutToSaveSecond = try makeSUT()
         let sutToLoad = try makeSUT()
         let firstTrace = anyTrace()
-        let secondTrace = anyTrace(data: Data([0x02]))
+        let secondTrace = anyTrace(blocks: [anyPhotoBlock(data: Data([0x02]))])
         try sutToSaveFirst.saveTrace(trace: firstTrace)
 
         try sutToSaveSecond.saveTrace(trace: secondTrace)
@@ -104,7 +104,7 @@ final class TraceStorageIntegrationTests {
         let sutToDuplicate = try makeSUT()
         let sutToLoad = try makeSUT()
         let trace = anyTrace()
-        let duplicate = anyTrace(id: trace.id, data: Data([0x02]))
+        let duplicate = anyTrace(id: trace.id, blocks: [anyPhotoBlock(data: Data([0x02]))])
         try sutToSave.saveTrace(trace: trace)
 
         #expect(throws: TraceLoader.SaveError.failed) {
@@ -120,7 +120,7 @@ final class TraceStorageIntegrationTests {
         let sutToDelete = try makeSUT()
         let sutToLoad = try makeSUT()
         let traceToDelete = anyTrace()
-        let traceToKeep = anyTrace(data: Data([0x02]))
+        let traceToKeep = anyTrace(blocks: [anyPhotoBlock(data: Data([0x02]))])
         try sutToSave.saveTrace(trace: traceToDelete)
         try sutToSave.saveTrace(trace: traceToKeep)
 
