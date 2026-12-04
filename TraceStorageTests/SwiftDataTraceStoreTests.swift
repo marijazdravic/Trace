@@ -33,6 +33,7 @@ struct SwiftDataTraceStoreTests {
     func retrieve_deliversStoredValuesAfterInsertion() throws {
         let sut = try makeSUT()
         let trace = anyLocalTrace()
+        
         try sut.insert(trace)
         
         try expect(sut, toRetrieve: [trace])
@@ -42,6 +43,7 @@ struct SwiftDataTraceStoreTests {
     func retrieve_hasNoSideEffectsOnNonEmptyStore() throws {
         let sut = try makeSUT()
         let trace = anyLocalTrace()
+        
         try sut.insert(trace)
         
         try expect(sut, toRetrieveTwice: [trace])
@@ -87,7 +89,7 @@ struct SwiftDataTraceStoreTests {
     func insert_preservesPreviouslyStoredTraces() throws {
         let sut = try makeSUT()
         let firstTrace = anyLocalTrace()
-        let secondTrace = anyLocalTrace(blocks: [anyLocalPhotoBlock(data: Data([0x02]))])
+        let secondTrace = anyLocalTrace()
         try sut.insert(firstTrace)
 
         try sut.insert(secondTrace)
@@ -199,7 +201,7 @@ struct SwiftDataTraceStoreTests {
     func delete_removesTraceWithExistingID() throws {
         let sut = try makeSUT()
         let firstTrace = anyLocalTrace()
-        let secondTrace = anyLocalTrace(blocks: [anyLocalPhotoBlock(data: Data([0x02]))])
+        let secondTrace = anyLocalTrace()
         try sut.insert(firstTrace)
         try sut.insert(secondTrace)
 
@@ -288,7 +290,7 @@ struct SwiftDataTraceStoreTests {
     func delete_doesNotApplyFailedDeletionLater() throws {
         let sut = try makeSUT()
         let firstTrace = anyLocalTrace()
-        let secondTrace = anyLocalTrace(blocks: [anyLocalPhotoBlock(data: Data([0x02]))])
+        let secondTrace = anyLocalTrace()
         try sut.insert(firstTrace)
         withFailingSave { try? sut.delete(traceWith: firstTrace.id) }
 

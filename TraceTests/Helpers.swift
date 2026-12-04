@@ -42,6 +42,14 @@ func anyTrace(id: UUID = UUID(),
     Trace(id: id, createdAt: createdAt, blocks: blocks)!
 }
 
+func anyTrace(matching local: LocalTrace, blocks: [Block]) -> Trace {
+    anyTrace(id: local.id, createdAt: local.createdAt, blocks: blocks)
+}
+
+func unreadableBlock(_ category: TraceCore.Category, from localBlock: LocalBlock) -> Block {
+    Block(id: localBlock.id, createdAt: localBlock.createdAt, content: .unreadable(category))
+}
+
 func anyLocalTrace(id: UUID = UUID(), createdAt: Date = anyDate(), blocks: [LocalBlock] = [anyLocalPhotoBlock(data: anyData())]) -> LocalTrace {
     LocalTrace(id: id, createdAt: createdAt, blocks: blocks)
 }
@@ -60,10 +68,6 @@ func uniqueTrace() -> (trace: Trace, local: LocalTrace) {
         anyLocalTextBlock(id: textBlockID)
     ])
     return (trace, local)
-}
-
-func invalidLocalTrace(blocks: [LocalBlock] = [anyInvalidLocalPhotoBlock()]) -> LocalTrace {
-    anyLocalTrace(blocks: blocks)
 }
 
 func traceWithUnreadableBlock() -> Trace {
