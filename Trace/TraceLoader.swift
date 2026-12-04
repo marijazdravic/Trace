@@ -70,21 +70,21 @@ private extension Array where Element == LocalTrace {
     }
 }
 
-public extension LocalTrace {
+private extension LocalTrace {
     func toModel() -> Trace? {
         let models = blocks.map { $0.toModel() }
         return Trace(id: id, createdAt: createdAt, blocks: models)
     }
 }
 
-public extension LocalBlock {
+private extension LocalBlock {
     func toModel() -> Block {
         let blockContent = content.toModel()
         return Block(id: id, createdAt: createdAt, content: blockContent)
     }
 }
 
-public extension LocalBlockContent {
+private extension LocalBlockContent {
     func toModel() -> BlockContent {
         switch self {
         case let .photo(data):
