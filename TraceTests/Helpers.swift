@@ -16,12 +16,12 @@ func anyDate() -> Date {
     Date(timeIntervalSince1970: 1_700_000_000)
 }
 
-func anyPhotoBlock(id: UUID = UUID(), data: Data = anyData()) -> Block {
-    Block(id: id, createdAt: anyDate(), content: .photo(Photo(data: data)!))
+func anyPhotoBlock(id: UUID = UUID(), data: Data = anyData(), createdAt: Date = anyDate()) -> Block {
+    Block(id: id, createdAt: createdAt, content: .photo(Photo(data: data)!))
 }
 
-func anyTextBlock(id: UUID = UUID(), text: String = "an idea") -> Block {
-    Block(id: id, createdAt: anyDate(), content: .text(TextContent(text)!))
+func anyTextBlock(id: UUID = UUID(), text: String = "an idea", createdAt: Date = anyDate()) -> Block {
+    Block(id: id, createdAt: createdAt, content: .text(TextContent(text)!))
 }
 
 func anyLocalPhotoBlock(id: UUID = UUID(), data: Data = anyData(), createdAt: Date = anyDate()) -> LocalBlock {
