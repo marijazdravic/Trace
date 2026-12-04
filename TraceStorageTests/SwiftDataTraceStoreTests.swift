@@ -85,8 +85,12 @@ struct SwiftDataTraceStoreTests {
     @Test
     func retrieve_hasNoSideEffectsOnFailure() throws {
         let sut = try makeSUT()
+        let trace = anyLocalTrace()
+        try sut.insert(trace)
 
         withFailingFetch { expectRetrievalFailureTwice(sut) }
+
+        expect(sut, toRetrieve: [trace])
     }
     
     @Test
