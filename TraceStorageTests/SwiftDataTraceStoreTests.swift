@@ -40,6 +40,21 @@ struct SwiftDataTraceStoreTests {
     }
     
     @Test
+    func retrieve_deliversMixedBlocksInStoredOrderAfterInsertion() throws {
+        let sut = try makeSUT()
+        let trace = anyLocalTrace(blocks: [
+            anyLocalTextBlock(text: "first idea", createdAt: Date(timeIntervalSince1970: 1_700_000_001)),
+            anyLocalPhotoBlock(data: Data([0x01]), createdAt: Date(timeIntervalSince1970: 1_700_000_002)),
+            anyLocalTextBlock(text: "second idea", createdAt: Date(timeIntervalSince1970: 1_700_000_003)),
+            anyLocalPhotoBlock(data: Data([0x02]), createdAt: Date(timeIntervalSince1970: 1_700_000_004))
+        ])
+
+        try sut.insert(trace)
+
+        expect(sut, toRetrieve: [trace])
+    }
+
+    @Test
     func retrieve_hasNoSideEffectsOnNonEmptyStore() throws {
         let sut = try makeSUT()
         let trace = anyLocalTrace()
