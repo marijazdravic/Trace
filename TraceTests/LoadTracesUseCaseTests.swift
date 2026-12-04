@@ -47,6 +47,18 @@ struct LoadTracesUseCaseTests {
     }
 
     @Test
+    func load_skipsTraceWithNoBlocks() {
+        let (sut, store) = makeSUT()
+        let invalidTrace = anyLocalTrace(blocks: [])
+        let (validTrace, validLocalTrace) = uniqueTrace()
+        store.completeRetrieval(with: [invalidTrace, validLocalTrace])
+
+        expect(sut, toLoad: [validTrace])
+
+        #expect(store.receivedMessages == [.retrieve])
+    }
+
+    @Test
     func load_deliversTraceWithUnreadableBlocksWhenAllStoredBlocksAreInvalid() {
         let (sut, store) = makeSUT()
         let invalidPhoto = anyInvalidLocalPhotoBlock()
