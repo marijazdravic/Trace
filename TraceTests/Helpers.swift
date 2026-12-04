@@ -52,10 +52,10 @@ func unreadableBlock(_ category: TraceCore.Category, from localBlock: LocalBlock
 
 func traceWithMixedBlocks() -> Trace {
     anyTrace(blocks: [
-        anyTextBlock(text: "first idea", createdAt: Date(timeIntervalSince1970: 1_700_000_001)),
-        anyPhotoBlock(data: Data([0x01]), createdAt: Date(timeIntervalSince1970: 1_700_000_002)),
-        anyTextBlock(text: "second idea", createdAt: Date(timeIntervalSince1970: 1_700_000_003)),
-        anyPhotoBlock(data: Data([0x02]), createdAt: Date(timeIntervalSince1970: 1_700_000_004))
+        anyTextBlock(text: "first idea", createdAt: Date(timeIntervalSince1970: 1_700_000_003)),
+        anyPhotoBlock(data: Data([0x01]), createdAt: Date(timeIntervalSince1970: 1_700_000_001)),
+        anyTextBlock(text: "second idea", createdAt: Date(timeIntervalSince1970: 1_700_000_004)),
+        anyPhotoBlock(data: Data([0x02]), createdAt: Date(timeIntervalSince1970: 1_700_000_002))
     ])
 }
 
