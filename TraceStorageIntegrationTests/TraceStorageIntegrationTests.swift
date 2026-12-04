@@ -9,7 +9,7 @@ import Testing
 import Foundation
 import SwiftData
 import TraceCore
-import TraceStorage
+@testable import TraceStorage
 
 final class TraceStorageIntegrationTests {
     
@@ -80,6 +80,23 @@ final class TraceStorageIntegrationTests {
         try sutToDelete.deleteTrace(with: trace.id)
 
         #expect(try sutToLoad.loadTraces() == [])
+    }
+
+    @Test
+    func delete_removesBlocksOfDeletedTrace() throws {
+        let sut = try makeSUT()
+        let trace = anyTrace(blocks: [anyPhotoBlock(), anyTextBlock()])
+        try sut.saveTrace(trace: trace)
+        let containerBeforeDeletion = try makeContainer()
+        let blocksBeforeDeletion = try ModelContext(containerBeforeDeletion).fetch(FetchDescriptor<BlockRecord>())
+        #expect(blocksBeforeDeletion.count == 2)
+
+        try sut.deleteTrace(with: trace.id)
+
+        let containerAfterDeletion = try makeContainer()
+        let contextAfterDeletion = ModelContext(containerAfterDeletion)
+        #expect(try contextAfterDeletion.fetch(FetchDescriptor<TraceRecord>()).isEmpty)
+        #expect(try contextAfterDeletion.fetch(FetchDescriptor<BlockRecord>()).isEmpty)
     }
 
     @Test
@@ -158,5 +175,13 @@ final class TraceStorageIntegrationTests {
     private func makeSUT() throws -> TraceLoader {
         let configuration = ModelConfiguration(url: directory.appendingPathComponent("trace.store"))
         return TraceLoader(store: try SwiftDataTraceStore(configuration: configuration))
+    }
+
+    private func makeContainer() throws -> ModelContainer {
+        let configuration = ModelConfiguration(url: directory.appendingPathComponent("trace.store"))
+        return try ModelContainer(
+            for: TraceRecord.self, BlockRecord.self, TextBlockRecord.self, PhotoBlockRecord.self,
+            configurations: configuration
+        )
     }
 }
