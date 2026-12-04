@@ -55,6 +55,17 @@ struct SwiftDataTraceStoreTests {
     }
 
     @Test
+    func retrieve_deliversCorruptedBlocksUnchanged() throws {
+        let sut = try makeSUT()
+        let corruptedPhotoBlock = anyLocalPhotoBlock(data: Data())
+        let corruptedTextBlock = anyLocalTextBlock(text: "")
+        let traceWithCorruptedBlocks = anyLocalTrace(blocks: [corruptedPhotoBlock, corruptedTextBlock])
+        try sut.insert(traceWithCorruptedBlocks)
+
+        expect(sut, toRetrieve: [traceWithCorruptedBlocks])
+    }
+
+    @Test
     func retrieve_hasNoSideEffectsOnNonEmptyStore() throws {
         let sut = try makeSUT()
         let trace = anyLocalTrace()
