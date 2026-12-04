@@ -24,16 +24,16 @@ func anyTextBlock(id: UUID = UUID(), text: String = "an idea") -> Block {
     Block(id: id, createdAt: anyDate(), content: .text(TextContent(text)!))
 }
 
-func anyLocalPhotoBlock(id: UUID = UUID(), data: Data = anyData()) -> LocalBlock {
-    LocalBlock(id: id, createdAt: anyDate(), content: .photo(data))
+func anyLocalPhotoBlock(id: UUID = UUID(), data: Data = anyData(), createdAt: Date = anyDate()) -> LocalBlock {
+    LocalBlock(id: id, createdAt: createdAt, content: .photo(data))
 }
 
 func anyInvalidLocalPhotoBlock(id: UUID = UUID(), data: Data = Data(), createdAt: Date = anyDate()) -> LocalBlock {
     LocalBlock(id: id, createdAt: createdAt, content: .photo(data))
 }
 
-func anyLocalTextBlock(id: UUID = UUID(), text: String = "an idea") -> LocalBlock {
-    LocalBlock(id: id, createdAt: anyDate(), content: .text(text))
+func anyLocalTextBlock(id: UUID = UUID(), text: String = "an idea", createdAt: Date = anyDate()) -> LocalBlock {
+    LocalBlock(id: id, createdAt: createdAt, content: .text(text))
 }
 
 func anyTrace(id: UUID = UUID(),
