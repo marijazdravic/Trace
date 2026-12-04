@@ -42,6 +42,17 @@ final class TraceStorageIntegrationTests {
     }
 
     @Test
+    func load_deliversMixedBlocksSavedOnASeparateInstance() throws {
+        let sutToSave = try makeSUT()
+        let sutToLoad = try makeSUT()
+        let trace = traceWithMixedBlocks()
+
+        try sutToSave.saveTrace(trace: trace)
+
+        #expect(try sutToLoad.loadTraces() == [trace])
+    }
+
+    @Test
     func save_preservesTracesSavedOnASeparateInstance() throws {
         let sutToSaveFirst = try makeSUT()
         let sutToSaveSecond = try makeSUT()
@@ -74,6 +85,19 @@ final class TraceStorageIntegrationTests {
     @Test
     func load_deliversTraceSavedBeforeAllInstancesWereReleased() throws {
         let trace = anyTrace()
+        do {
+            let sutToSave = try makeSUT()
+            try sutToSave.saveTrace(trace: trace)
+        }
+
+        let sutToLoad = try makeSUT()
+
+        #expect(try sutToLoad.loadTraces() == [trace])
+    }
+
+    @Test
+    func load_deliversMixedBlocksSavedBeforeAllInstancesWereReleased() throws {
+        let trace = traceWithMixedBlocks()
         do {
             let sutToSave = try makeSUT()
             try sutToSave.saveTrace(trace: trace)
