@@ -49,11 +49,11 @@ struct LoadTracesUseCaseTests {
     @Test
     func load_skipsTraceWithNoBlocks() {
         let (sut, store) = makeSUT()
-        let invalidTrace = anyLocalTrace(blocks: [])
-        let (validTrace, validLocalTrace) = uniqueTrace()
-        store.completeRetrieval(with: [invalidTrace, validLocalTrace])
+        let invalidLocalTrace = anyLocalTrace(blocks: [])
+        let (expectedTrace, validLocalTrace) = uniqueTrace()
+        store.completeRetrieval(with: [invalidLocalTrace, validLocalTrace])
 
-        expect(sut, toLoad: [validTrace])
+        expect(sut, toLoad: [expectedTrace])
 
         #expect(store.receivedMessages == [.retrieve])
     }
@@ -62,14 +62,14 @@ struct LoadTracesUseCaseTests {
     func load_skipsTraceWithDuplicateBlockIDs() {
         let (sut, store) = makeSUT()
         let duplicateID = UUID()
-        let invalidTrace = anyLocalTrace(blocks: [
+        let invalidLocalTrace = anyLocalTrace(blocks: [
             anyLocalPhotoBlock(id: duplicateID),
             anyLocalTextBlock(id: duplicateID)
         ])
-        let (validTrace, validLocalTrace) = uniqueTrace()
-        store.completeRetrieval(with: [invalidTrace, validLocalTrace])
+        let (expectedTrace, validLocalTrace) = uniqueTrace()
+        store.completeRetrieval(with: [invalidLocalTrace, validLocalTrace])
 
-        expect(sut, toLoad: [validTrace])
+        expect(sut, toLoad: [expectedTrace])
 
         #expect(store.receivedMessages == [.retrieve])
     }
