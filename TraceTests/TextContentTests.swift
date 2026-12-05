@@ -11,6 +11,15 @@ import TraceCore
 struct TextContentTests {
 
     @Test
+    func init_preservesOriginalTextIncludingWhitespace() {
+        let text = "  first idea\nsecond idea  "
+
+        let textContent = TextContent(text)
+
+        #expect(textContent?.text == text)
+    }
+
+    @Test
     func init_failsOnEmptyString() throws {
         let textContent = TextContent("")
         
