@@ -9,7 +9,7 @@ import Testing
 import Foundation
 import SwiftData
 import TraceCore
-import TraceStorage
+@testable import TraceStorage
 
 final class TraceStorageIntegrationTests {
     
@@ -42,12 +42,23 @@ final class TraceStorageIntegrationTests {
     }
 
     @Test
+    func load_deliversMixedBlocksSavedOnASeparateInstance() throws {
+        let sutToSave = try makeSUT()
+        let sutToLoad = try makeSUT()
+        let trace = traceWithMixedBlocks()
+
+        try sutToSave.saveTrace(trace: trace)
+
+        #expect(try sutToLoad.loadTraces() == [trace])
+    }
+
+    @Test
     func save_preservesTracesSavedOnASeparateInstance() throws {
         let sutToSaveFirst = try makeSUT()
         let sutToSaveSecond = try makeSUT()
         let sutToLoad = try makeSUT()
         let firstTrace = anyTrace()
-        let secondTrace = anyTrace(data: Data([0x02]))
+        let secondTrace = anyTrace()
         try sutToSaveFirst.saveTrace(trace: firstTrace)
 
         try sutToSaveSecond.saveTrace(trace: secondTrace)
@@ -72,7 +83,24 @@ final class TraceStorageIntegrationTests {
     }
 
     @Test
-    func load_deliversTraceSavedBeforeAllInstancesWereReleased() throws {
+    func delete_removesBlocksOfDeletedTrace() throws {
+        let sut = try makeSUT()
+        let trace = anyTrace(blocks: [anyPhotoBlock(), anyTextBlock()])
+        try sut.saveTrace(trace: trace)
+        let containerBeforeDeletion = try makeContainer()
+        let blocksBeforeDeletion = try ModelContext(containerBeforeDeletion).fetch(FetchDescriptor<BlockRecord>())
+        #expect(blocksBeforeDeletion.count == 2)
+
+        try sut.deleteTrace(with: trace.id)
+
+        let containerAfterDeletion = try makeContainer()
+        let contextAfterDeletion = ModelContext(containerAfterDeletion)
+        #expect(try contextAfterDeletion.fetch(FetchDescriptor<TraceRecord>()).isEmpty)
+        #expect(try contextAfterDeletion.fetch(FetchDescriptor<BlockRecord>()).isEmpty)
+    }
+
+    @Test
+    func load_deliversSavedTraceAfterReopeningStore() throws {
         let trace = anyTrace()
         do {
             let sutToSave = try makeSUT()
@@ -85,7 +113,20 @@ final class TraceStorageIntegrationTests {
     }
 
     @Test
-    func delete_staysDeletedAfterAllInstancesWereReleased() throws {
+    func load_deliversSavedMixedBlocksAfterReopeningStore() throws {
+        let trace = traceWithMixedBlocks()
+        do {
+            let sutToSave = try makeSUT()
+            try sutToSave.saveTrace(trace: trace)
+        }
+
+        let sutToLoad = try makeSUT()
+
+        #expect(try sutToLoad.loadTraces() == [trace])
+    }
+
+    @Test
+    func delete_persistsDeletionAfterReopeningStore() throws {
         let trace = anyTrace()
         do {
             let sutToDelete = try makeSUT()
@@ -99,12 +140,12 @@ final class TraceStorageIntegrationTests {
     }
 
     @Test
-    func save_deliversFailureForIDSavedOnASeparateInstance() throws {
+    func save_rejectsDuplicateIDSavedOnASeparateInstance() throws {
         let sutToSave = try makeSUT()
         let sutToDuplicate = try makeSUT()
         let sutToLoad = try makeSUT()
         let trace = anyTrace()
-        let duplicate = Trace(id: trace.id, photo: Photo(data: Data([0x02]))!)
+        let duplicate = anyTrace(id: trace.id, blocks: [anyPhotoBlock(data: Data([0x02]))])
         try sutToSave.saveTrace(trace: trace)
 
         #expect(throws: TraceLoader.SaveError.failed) {
@@ -120,7 +161,7 @@ final class TraceStorageIntegrationTests {
         let sutToDelete = try makeSUT()
         let sutToLoad = try makeSUT()
         let traceToDelete = anyTrace()
-        let traceToKeep = anyTrace(data: Data([0x02]))
+        let traceToKeep = anyTrace()
         try sutToSave.saveTrace(trace: traceToDelete)
         try sutToSave.saveTrace(trace: traceToKeep)
 
@@ -134,5 +175,13 @@ final class TraceStorageIntegrationTests {
     private func makeSUT() throws -> TraceLoader {
         let configuration = ModelConfiguration(url: directory.appendingPathComponent("trace.store"))
         return TraceLoader(store: try SwiftDataTraceStore(configuration: configuration))
+    }
+
+    private func makeContainer() throws -> ModelContainer {
+        let configuration = ModelConfiguration(url: directory.appendingPathComponent("trace.store"))
+        return try ModelContainer(
+            for: TraceRecord.self, BlockRecord.self, TextBlockRecord.self, PhotoBlockRecord.self,
+            configurations: configuration
+        )
     }
 }

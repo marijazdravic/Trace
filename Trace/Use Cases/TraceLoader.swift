@@ -19,31 +19,22 @@ public final class TraceLoader {
     }
 
     public func saveTrace(trace: Trace) throws {
+        guard let localTrace = trace.toLocal() else {
+            throw SaveError.failed
+        }
+
         do {
-            try store.insert(localTrace(trace: trace))
+            try store.insert(localTrace)
         } catch {
             throw SaveError.failed
         }
     }
-    
+
     public func loadTraces() throws -> [Trace] {
         try store.retrieve().toModels()
     }
-    
+
     public func deleteTrace(with id: UUID) throws {
         try store.delete(traceWith: id)
-    }
-    
-    private func localTrace(trace: Trace) -> LocalTrace {
-        return LocalTrace(id: trace.id, photo: trace.photo.data)
-    }
-}
-
-private extension Array where Element == LocalTrace {
-    func toModels() -> [Trace] {
-        compactMap { local in
-            guard let photo = Photo(data: local.photo) else { return nil }
-            return Trace(id: local.id, photo: photo)
-        }
     }
 }

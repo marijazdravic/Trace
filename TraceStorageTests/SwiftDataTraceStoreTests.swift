@@ -19,32 +19,60 @@ struct SwiftDataTraceStoreTests {
     func retrieve_deliversEmptyOnEmptyStore() throws {
         let sut = try makeSUT()
 
-        try expect(sut, toRetrieve: [])
+        expect(sut, toRetrieve: [])
     }
     
     @Test
     func retrieve_hasNoSideEffectsOnEmptyStore() throws {
         let sut = try makeSUT()
         
-        try expect(sut, toRetrieveTwice: [])
+        expect(sut, toRetrieveTwice: [])
     }
     
     @Test
     func retrieve_deliversStoredValuesAfterInsertion() throws {
         let sut = try makeSUT()
         let trace = anyLocalTrace()
+        
         try sut.insert(trace)
         
-        try expect(sut, toRetrieve: [trace])
+        expect(sut, toRetrieve: [trace])
     }
     
+    @Test
+    func retrieve_deliversMixedBlocksInStoredOrderAfterInsertion() throws {
+        let sut = try makeSUT()
+        let trace = anyLocalTrace(blocks: [
+            anyLocalTextBlock(text: "first idea", createdAt: Date(timeIntervalSince1970: 1_700_000_003)),
+            anyLocalPhotoBlock(data: Data([0x01]), createdAt: Date(timeIntervalSince1970: 1_700_000_001)),
+            anyLocalTextBlock(text: "second idea", createdAt: Date(timeIntervalSince1970: 1_700_000_004)),
+            anyLocalPhotoBlock(data: Data([0x02]), createdAt: Date(timeIntervalSince1970: 1_700_000_002))
+        ])
+
+        try sut.insert(trace)
+
+        expect(sut, toRetrieve: [trace])
+    }
+
+    @Test
+    func retrieve_deliversCorruptedBlocksUnchanged() throws {
+        let sut = try makeSUT()
+        let corruptedPhotoBlock = anyLocalPhotoBlock(data: Data())
+        let corruptedTextBlock = anyLocalTextBlock(text: "")
+        let traceWithCorruptedBlocks = anyLocalTrace(blocks: [corruptedPhotoBlock, corruptedTextBlock])
+        try sut.insert(traceWithCorruptedBlocks)
+
+        expect(sut, toRetrieve: [traceWithCorruptedBlocks])
+    }
+
     @Test
     func retrieve_hasNoSideEffectsOnNonEmptyStore() throws {
         let sut = try makeSUT()
         let trace = anyLocalTrace()
+        
         try sut.insert(trace)
         
-        try expect(sut, toRetrieveTwice: [trace])
+        expect(sut, toRetrieveTwice: [trace])
     }
     
     @Test
@@ -57,8 +85,12 @@ struct SwiftDataTraceStoreTests {
     @Test
     func retrieve_hasNoSideEffectsOnFailure() throws {
         let sut = try makeSUT()
+        let trace = anyLocalTrace()
+        try sut.insert(trace)
 
         withFailingFetch { expectRetrievalFailureTwice(sut) }
+
+        expect(sut, toRetrieve: [trace])
     }
     
     @Test
@@ -75,7 +107,7 @@ struct SwiftDataTraceStoreTests {
     func insert_preservesPreviouslyStoredTraces() throws {
         let sut = try makeSUT()
         let firstTrace = anyLocalTrace()
-        let secondTrace = anyLocalTrace(data: Data([0x02]))
+        let secondTrace = anyLocalTrace()
         try sut.insert(firstTrace)
 
         try sut.insert(secondTrace)
@@ -90,7 +122,7 @@ struct SwiftDataTraceStoreTests {
     func insert_deliversFailureOnDuplicateID() throws {
         let sut = try makeSUT()
         let firstTrace = anyLocalTrace()
-        let secondTrace = anyLocalTrace(id: firstTrace.id, data: Data([0x02]))
+        let secondTrace = anyLocalTrace(id: firstTrace.id, blocks: [anyLocalPhotoBlock(data: Data([0x02]))])
         try sut.insert(firstTrace)
         
         #expect(throws: (any Error).self) {
@@ -102,12 +134,24 @@ struct SwiftDataTraceStoreTests {
     func insert_hasNoSideEffectsOnDuplicateID() throws {
         let sut = try makeSUT()
         let firstTrace = anyLocalTrace()
-        let secondTrace = anyLocalTrace(id: firstTrace.id, data: Data([0x02]))
+        let secondTrace = anyLocalTrace(id: firstTrace.id, blocks: [anyLocalPhotoBlock(data: Data([0x02]))])
         try sut.insert(firstTrace)
         
         try? sut.insert(secondTrace)
         
-        try expect(sut, toRetrieve: [firstTrace])
+        expect(sut, toRetrieve: [firstTrace])
+    }
+    
+    @Test
+    func insert_hasNoSideEffectsOnRejectingTraceWithEmptyBlocks() throws {
+        let sut = try makeSUT()
+        let storedTrace = anyLocalTrace()
+        try sut.insert(storedTrace)
+        let emptyTrace = anyLocalTrace(blocks: [])
+
+        try? sut.insert(emptyTrace)
+
+        expect(sut, toRetrieve: [storedTrace])
     }
     
     @Test
@@ -122,6 +166,15 @@ struct SwiftDataTraceStoreTests {
     }
     
     @Test
+    func insert_deliversErrorOnEmptyBlocks() throws {
+        let sut = try makeSUT()
+        
+        #expect(throws: SwiftDataTraceStore.Error.emptyTrace) {
+            try sut.insert(anyLocalTrace(blocks: []))
+        }
+    }
+    
+    @Test
     func insert_hasNoSideEffectsOnInsertionError() throws {
         let sut = try makeSUT()
         let firstTrace = anyLocalTrace()
@@ -130,7 +183,7 @@ struct SwiftDataTraceStoreTests {
         
         withFailingSave { try? sut.insert(secondTrace) }
 
-        try expect(sut, toRetrieve: [firstTrace])
+        expect(sut, toRetrieve: [firstTrace])
     }
     
     @Test
@@ -142,7 +195,7 @@ struct SwiftDataTraceStoreTests {
 
         try sut.insert(secondTrace)
         
-        try expect(sut, toRetrieve: [secondTrace])
+        expect(sut, toRetrieve: [secondTrace])
     }
     
     @Test
@@ -153,7 +206,7 @@ struct SwiftDataTraceStoreTests {
 
         try sut.insert(trace)
 
-        try expect(sut, toRetrieve: [trace])
+        expect(sut, toRetrieve: [trace])
     }
 
     @Test
@@ -171,20 +224,20 @@ struct SwiftDataTraceStoreTests {
 
         try? sut.delete(traceWith: UUID())
 
-        try expect(sut, toRetrieve: [])
+        expect(sut, toRetrieve: [])
     }
 
     @Test
     func delete_removesTraceWithExistingID() throws {
         let sut = try makeSUT()
         let firstTrace = anyLocalTrace()
-        let secondTrace = anyLocalTrace(data: Data([0x02]))
+        let secondTrace = anyLocalTrace()
         try sut.insert(firstTrace)
         try sut.insert(secondTrace)
 
         try sut.delete(traceWith: firstTrace.id)
 
-        try expect(sut, toRetrieve: [secondTrace])
+        expect(sut, toRetrieve: [secondTrace])
     }
 
     @Test
@@ -205,7 +258,7 @@ struct SwiftDataTraceStoreTests {
 
         try? sut.delete(traceWith: UUID())
 
-        try expect(sut, toRetrieve: [trace])
+        expect(sut, toRetrieve: [trace])
     }
     
     
@@ -243,7 +296,7 @@ struct SwiftDataTraceStoreTests {
 
         withFailingSave { try? sut.delete(traceWith: trace.id) }
 
-        try expect(sut, toRetrieve: [trace])
+        expect(sut, toRetrieve: [trace])
     }
 
     @Test
@@ -260,14 +313,14 @@ struct SwiftDataTraceStoreTests {
 
         try sut.delete(traceWith: trace.id)
 
-        try expect(sut, toRetrieve: [])
+        expect(sut, toRetrieve: [])
     }
 
     @Test
     func delete_doesNotApplyFailedDeletionLater() throws {
         let sut = try makeSUT()
         let firstTrace = anyLocalTrace()
-        let secondTrace = anyLocalTrace(data: Data([0x02]))
+        let secondTrace = anyLocalTrace()
         try sut.insert(firstTrace)
         withFailingSave { try? sut.delete(traceWith: firstTrace.id) }
 
@@ -286,14 +339,52 @@ struct SwiftDataTraceStoreTests {
         return try SwiftDataTraceStore(configuration: configuration)
     }
     
-    private func expect(_ sut: TraceStore, toRetrieve expectedTraces: [LocalTrace], sourceLocation: SourceLocation = #_sourceLocation ) throws {
-        #expect(try sut.retrieve() == expectedTraces, sourceLocation: sourceLocation)
+    private func expect(_ sut: TraceStore, toRetrieve expectedTraces: [LocalTrace],
+                        sourceLocation: SourceLocation = #_sourceLocation) {
+        do {
+            let retrieved = try sut.retrieve()
+            #expect(retrieved.count == expectedTraces.count,
+                    "Number of Traces",
+                    sourceLocation: sourceLocation)
+
+            for (index, (retrievedTrace, expectedTrace)) in zip(retrieved, expectedTraces).enumerated() {
+                expect(retrievedTrace, toMatch: expectedTrace, at: index, sourceLocation: sourceLocation)
+            }
+        } catch {
+            Issue.record("Expected to retrieve \(expectedTraces.count) traces, got \(error) instead",
+                         sourceLocation: sourceLocation)
+        }
+    }
+
+    private func expect(_ retrievedTrace: LocalTrace, toMatch expectedTrace: LocalTrace, at index: Int,
+                        sourceLocation: SourceLocation) {
+        #expect(retrievedTrace.id == expectedTrace.id,
+                "Trace \(index): id",
+                sourceLocation: sourceLocation)
+        #expect(retrievedTrace.createdAt == expectedTrace.createdAt,
+                "Trace \(index): createdAt",
+                sourceLocation: sourceLocation)
+        #expect(retrievedTrace.blocks.count == expectedTrace.blocks.count,
+                "Trace \(index): number of blocks",
+                sourceLocation: sourceLocation)
+
+        for (blockIndex, (retrievedBlock, expectedBlock)) in zip(retrievedTrace.blocks, expectedTrace.blocks).enumerated() {
+            #expect(retrievedBlock.id == expectedBlock.id,
+                    "Trace \(index), block \(blockIndex): id",
+                    sourceLocation: sourceLocation)
+            #expect(retrievedBlock.createdAt == expectedBlock.createdAt,
+                    "Trace \(index), block \(blockIndex): createdAt",
+                    sourceLocation: sourceLocation)
+            #expect(retrievedBlock.content == expectedBlock.content,
+                    "Trace \(index), block \(blockIndex): content",
+                    sourceLocation: sourceLocation)
+        }
     }
     
     private func expect(_ sut: TraceStore, toRetrieveTwice expectedTraces: [LocalTrace],
-                        sourceLocation: SourceLocation = #_sourceLocation) throws {
-        try expect(sut, toRetrieve: expectedTraces, sourceLocation: sourceLocation)
-        try expect(sut, toRetrieve: expectedTraces, sourceLocation: sourceLocation)
+                        sourceLocation: SourceLocation = #_sourceLocation) {
+        expect(sut, toRetrieve: expectedTraces, sourceLocation: sourceLocation)
+        expect(sut, toRetrieve: expectedTraces, sourceLocation: sourceLocation)
     }
     
     private func expectRetrievalFailure(_ sut: TraceStore, sourceLocation: SourceLocation = #_sourceLocation) {
@@ -318,9 +409,5 @@ struct SwiftDataTraceStoreTests {
     private func withStub(_ stub: NSManagedObjectContext.Stub, _ action: () throws -> Void) rethrows {
         stub.startIntercepting()
         try withExtendedLifetime(stub) { try action() }
-    }
-
-    private func anyLocalTrace(id: UUID = UUID(), data: Data = Data([0x01])) -> LocalTrace {
-        LocalTrace(id: id, photo: data)
     }
 }

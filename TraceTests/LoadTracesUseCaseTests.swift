@@ -31,43 +31,79 @@ struct LoadTracesUseCaseTests {
     }
     
     @Test
-    func load_deliversNoTracesOnEmptyStore() throws {
+    func load_deliversNoTracesOnEmptyStore() {
         let (sut, _) = makeSUT()
 
-        let traces = try sut.loadTraces()
-
-        #expect(traces.isEmpty)
+        expect(sut, toLoad: [])
     }
 
     @Test
-    func load_deliversTracesOnNonEmptyStore() throws {
+    func load_deliversTracesOnNonEmptyStore() {
         let (sut, store) = makeSUT()
         let (traces, local) = uniqueTraces()
         store.completeRetrieval(with: local)
 
-        let loaded = try sut.loadTraces()
-
-        #expect(loaded == traces)
-    }
-
-    @Test
-    func load_deliversNoTracesWhenAllStoredDataIsInvalid() throws {
-        let (sut, store) = makeSUT()
-        store.completeRetrieval(with: [LocalTrace(id: UUID(), photo: Data())])
-
-        let loaded = try sut.loadTraces()
-
-        #expect(loaded == [])
-    }
-    
-    @Test
-    func load_deliversOnlyValidTraces() throws {
-        let (sut, store) = makeSUT()
-        let (traces, local) = uniqueTraces()
-        let invalid = [(LocalTrace(id: UUID(), photo: Data()))]
-        store.completeRetrieval(with: local + invalid)
-        
         expect(sut, toLoad: traces)
+    }
+
+    @Test
+    func load_skipsTraceWithNoBlocks() {
+        let (sut, store) = makeSUT()
+        let invalidLocalTrace = anyLocalTrace(blocks: [])
+        let (expectedTrace, validLocalTrace) = uniqueTrace()
+        store.completeRetrieval(with: [invalidLocalTrace, validLocalTrace])
+
+        expect(sut, toLoad: [expectedTrace])
+
+        #expect(store.receivedMessages == [.retrieve])
+    }
+
+    @Test
+    func load_skipsTraceWithDuplicateBlockIDs() {
+        let (sut, store) = makeSUT()
+        let duplicateID = UUID()
+        let invalidLocalTrace = anyLocalTrace(blocks: [
+            anyLocalPhotoBlock(id: duplicateID),
+            anyLocalTextBlock(id: duplicateID)
+        ])
+        let (expectedTrace, validLocalTrace) = uniqueTrace()
+        store.completeRetrieval(with: [invalidLocalTrace, validLocalTrace])
+
+        expect(sut, toLoad: [expectedTrace])
+
+        #expect(store.receivedMessages == [.retrieve])
+    }
+
+    @Test
+    func load_deliversTraceWithUnreadableBlocksWhenAllStoredBlocksAreInvalid() {
+        let (sut, store) = makeSUT()
+        let invalidPhoto = anyInvalidLocalPhotoBlock()
+        let invalidText = anyLocalTextBlock(text: "")
+        let storedTrace = anyLocalTrace(blocks: [invalidPhoto, invalidText])
+        store.completeRetrieval(with: [storedTrace])
+
+        let expectedTrace = anyTrace(matching: storedTrace, blocks: [
+            unreadableBlock(.photo, from: invalidPhoto),
+            unreadableBlock(.text, from: invalidText)
+        ])
+
+        expect(sut, toLoad: [expectedTrace])
+    }
+
+    @Test
+    func load_deliversValidTracesWhenSomeStoredBlocksAreInvalid() {
+        let (sut, store) = makeSUT()
+        let validText = anyLocalTextBlock()
+        let invalidPhoto = anyInvalidLocalPhotoBlock(createdAt: Date())
+        let partiallyValidTrace = anyLocalTrace(blocks: [validText, invalidPhoto])
+        store.completeRetrieval(with: [partiallyValidTrace])
+
+        let expectedTrace = anyTrace(matching: partiallyValidTrace, blocks: [
+            anyTextBlock(id: validText.id),
+            unreadableBlock(.photo, from: invalidPhoto)
+        ])
+
+        expect(sut, toLoad: [expectedTrace])
     }
 
     // - MARK: - Helpers
@@ -81,21 +117,43 @@ struct LoadTracesUseCaseTests {
     private func expect(_ sut: TraceLoader, toLoad expectedTraces: [Trace],
                         sourceLocation: SourceLocation = #_sourceLocation) {
         do {
-            let loadedTraces = try sut.loadTraces()
-            #expect(loadedTraces == expectedTraces,
-                    "Expected only the valid traces",
+            let loaded = try sut.loadTraces()
+            #expect(loaded.count == expectedTraces.count,
+                    "Number of Traces",
                     sourceLocation: sourceLocation)
+
+            for (index, (loadedTrace, expectedTrace)) in zip(loaded, expectedTraces).enumerated() {
+                #expect(loadedTrace.id == expectedTrace.id,
+                        "Trace \(index): id",
+                        sourceLocation: sourceLocation)
+                #expect(loadedTrace.createdAt == expectedTrace.createdAt,
+                        "Trace \(index): createdAt",
+                        sourceLocation: sourceLocation)
+                #expect(loadedTrace.blocks.count == expectedTrace.blocks.count,
+                        "Trace \(index): number of blocks",
+                        sourceLocation: sourceLocation)
+
+                for (blockIndex, (loadedBlock, expectedBlock)) in zip(loadedTrace.blocks, expectedTrace.blocks).enumerated() {
+                    #expect(loadedBlock.id == expectedBlock.id,
+                            "Trace \(index), block \(blockIndex): id",
+                            sourceLocation: sourceLocation)
+                    #expect(loadedBlock.createdAt == expectedBlock.createdAt,
+                            "Trace \(index), block \(blockIndex): createdAt",
+                            sourceLocation: sourceLocation)
+                    #expect(loadedBlock.content == expectedBlock.content,
+                            "Trace \(index), block \(blockIndex): content",
+                            sourceLocation: sourceLocation)
+                }
+            }
         } catch {
-            Issue.record("Expected to load the valid traces, got \(error) instead",
+            Issue.record("Expected to load \(expectedTraces.count) traces, got \(error) instead",
                          sourceLocation: sourceLocation)
         }
     }
-    
+
     private func uniqueTraces() -> (traces: [Trace], local: [LocalTrace]){
-        let trace1 = Trace(id: UUID(), photo: anyPhoto())
-        let trace2 = Trace(id: UUID(), photo: anyPhoto())
-        let local1 = LocalTrace(id: trace1.id, photo: trace1.photo.data)
-        let local2 = LocalTrace(id: trace2.id, photo: trace2.photo.data)
+        let (trace1, local1) = uniqueTrace()
+        let (trace2, local2) = uniqueTrace()
         let traces = [trace1, trace2]
         let localTraces = [local1, local2]
         

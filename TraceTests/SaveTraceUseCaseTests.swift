@@ -19,17 +19,17 @@ struct SaveTraceUseCaseTests {
     
     @Test
     func saveTrace_requestsTraceInsertion() {
-        let trace = Trace(id: UUID(), photo: anyPhoto())
+        let (trace, local) = uniqueTrace()
         let (sut, store) = makeSUT()
         
         try? sut.saveTrace(trace: trace)
         
-        #expect(store.receivedMessages == [.insert(LocalTrace(id: trace.id, photo: trace.photo.data))])
+        #expect(store.receivedMessages == [.insert(local)])
     }
     
     @Test
     func saveTrace_failsOnStoreInsertionError() throws {
-        let trace = Trace(id: UUID(), photo: anyPhoto())
+        let trace = anyTrace()
         let (sut, store) = makeSUT()
         let error = NSError(domain: "Test", code: 0)
         store.completeInsertion(with: error)
@@ -41,12 +41,24 @@ struct SaveTraceUseCaseTests {
     
     @Test
     func saveTrace_succeedsOnStoreInsertionSuccess() throws {
-        let trace = Trace(id: UUID(), photo: anyPhoto())
+        let trace = anyTrace()
         let (sut, _) = makeSUT()
         
         #expect(throws: Never.self) {
             try sut.saveTrace(trace: trace)
         }
+    }
+
+    @Test
+    func saveTrace_failsWithoutRequestingInsertionOnUnreadableBlock() {
+        let trace = traceWithUnreadableBlock()
+        let (sut, store) = makeSUT()
+
+        #expect(throws: TraceLoader.SaveError.failed) {
+            try sut.saveTrace(trace: trace)
+        }
+
+        #expect(store.receivedMessages.isEmpty)
     }
 
     // - MARK: - Helpers
