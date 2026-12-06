@@ -11,6 +11,7 @@
 		E3C9BE4530BF56B800EEC194 /* TraceStorage.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = E3EB021230B3922B0085A1FF /* TraceStorage.framework */; };
 		E3C9BE5030BF56B800EEC194 /* TraceCore.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = E373A82530B2202100E192E1 /* TraceCore.framework */; };
 		E3C9BF2F30C4B09000EEC194 /* TraceiOS.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = E3C9BF2630C4B08F00EEC194 /* TraceiOS.framework */; };
+		E3C9BFBC30C5F46D00EEC194 /* ViewInspector in Frameworks */ = {isa = PBXBuildFile; productRef = E3C9BFBB30C5F46D00EEC194 /* ViewInspector */; };
 		E3EB021B30B3922B0085A1FF /* TraceStorage.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = E3EB021230B3922B0085A1FF /* TraceStorage.framework */; };
 		E3EB022830B393DA0085A1FF /* TraceCore.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = E373A82530B2202100E192E1 /* TraceCore.framework */; };
 		E3EB022930B393DA0085A1FF /* TraceCore.framework in Embed Frameworks */ = {isa = PBXBuildFile; fileRef = E373A82530B2202100E192E1 /* TraceCore.framework */; settings = {ATTRIBUTES = (CodeSignOnCopy, RemoveHeadersOnCopy, ); }; };
@@ -202,6 +203,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				E3C9BF2F30C4B09000EEC194 /* TraceiOS.framework in Frameworks */,
+				E3C9BFBC30C5F46D00EEC194 /* ViewInspector in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -400,6 +402,7 @@
 			);
 			name = TraceiOSTests;
 			packageProductDependencies = (
+				E3C9BFBB30C5F46D00EEC194 /* ViewInspector */,
 			);
 			productName = TraceiOSTests;
 			productReference = E3C9BF2E30C4B09000EEC194 /* TraceiOSTests.xctest */;
@@ -497,6 +500,9 @@
 			);
 			mainGroup = E373A81B30B2202100E192E1;
 			minimizedProjectReferenceProxies = 1;
+			packageReferences = (
+				E3C9BFB530C5EEBF00EEC194 /* XCRemoteSwiftPackageReference "ViewInspector" */,
+			);
 			preferredProjectObjectVersion = 77;
 			productRefGroup = E373A82630B2202100E192E1 /* Products */;
 			projectDirPath = "";
@@ -1239,6 +1245,25 @@
 			defaultConfigurationName = Release;
 		};
 /* End XCConfigurationList section */
+
+/* Begin XCRemoteSwiftPackageReference section */
+		E3C9BFB530C5EEBF00EEC194 /* XCRemoteSwiftPackageReference "ViewInspector" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/nalexn/ViewInspector";
+			requirement = {
+				kind = upToNextMajorVersion;
+				minimumVersion = 0.10.5;
+			};
+		};
+/* End XCRemoteSwiftPackageReference section */
+
+/* Begin XCSwiftPackageProductDependency section */
+		E3C9BFBB30C5F46D00EEC194 /* ViewInspector */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = E3C9BFB530C5EEBF00EEC194 /* XCRemoteSwiftPackageReference "ViewInspector" */;
+			productName = ViewInspector;
+		};
+/* End XCSwiftPackageProductDependency section */
 	};
 	rootObject = E373A81C30B2202100E192E1 /* Project object */;
 }
