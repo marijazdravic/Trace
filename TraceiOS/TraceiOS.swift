@@ -11,12 +11,15 @@ import SwiftUI
 public struct CaptureView: View {
     private let onTextTap: () -> Void
     private let onPhotoTap: () -> Void
+    private let onCollectionTap: () -> Void
     
     public init(onTextTap: @escaping () -> Void,
-                onPhotoTap: @escaping () -> Void
+                onPhotoTap: @escaping () -> Void,
+                onCollectionTap: @escaping () -> Void
     ) {
         self.onTextTap = onTextTap
         self.onPhotoTap = onPhotoTap
+        self.onCollectionTap = onCollectionTap
     }
     
     public var body: some View {
@@ -33,7 +36,7 @@ public struct CaptureView: View {
         }
         .accessibilityIdentifier("textOption")
         Button {
-            
+            onCollectionTap()
         } label: {
             Text("Collection")
         }
