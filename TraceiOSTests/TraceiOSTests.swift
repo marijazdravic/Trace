@@ -6,14 +6,13 @@
 //
 
 import Testing
-@testable import TraceiOS
+import TraceiOS
 
-struct TraceiOSTests {
+struct CaptureViewTests {
 
-    @Test func example() async throws {
-        // Write your test here and use APIs like `#expect(...)` to check expected conditions.
-        // Swift Testing Documentation
-        // https://developer.apple.com/documentation/testing
+    @Test
+    func init_showsCaptureOptions() throws {
+        let sut = CaptureView()
     }
 
 }
