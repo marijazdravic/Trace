@@ -6,7 +6,28 @@
 //
 
 import Foundation
+import SwiftUI
 
-public struct CaptureView {
-    public init (){}
+public struct CaptureView: View {
+    public init() {}
+    public var body: some View {
+        Button {
+            
+        } label: {
+            Image(systemName: "camera")
+        }
+        .accessibilityIdentifier("photoOption")
+        Button {
+            
+        } label: {
+            Image(systemName: "pencil")
+        }
+        .accessibilityIdentifier("textOption")
+        Button {
+            
+        } label: {
+            Text("Collection")
+        }
+        .accessibilityIdentifier("collectionOption")
+    }
 }
