@@ -30,10 +30,23 @@ struct CaptureViewTests {
         #expect(tapCaptureRequest == 1)
     }
     
+    @Test
+    func tapPhoto_requestsPhotoCapture() throws {
+        var photoCaptureRequests = 0
+        let sut = makeSUT(onPhotoTap: { photoCaptureRequests += 1 })
+
+        try sut.inspect().find(viewWithAccessibilityIdentifier: "photoOption").button().tap()
+
+        #expect(photoCaptureRequests == 1)
+    }
+    
     // - MARK: - Helpers
     
-    private func makeSUT(onTapAction: @escaping () -> Void = {}) -> CaptureView {
-        return CaptureView(onTextTap: onTapAction)
+    private func makeSUT(onTapAction: @escaping () -> Void = {},
+                         onPhotoTap: @escaping () -> Void = {}
+    ) -> CaptureView {
+        return CaptureView(onTextTap: onTapAction,
+                           onPhotoTap: onPhotoTap)
     }
     
     private func expectOption(

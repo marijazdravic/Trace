@@ -10,13 +10,18 @@ import SwiftUI
 
 public struct CaptureView: View {
     private let onTextTap: () -> Void
+    private let onPhotoTap: () -> Void
     
-    public init(onTextTap: @escaping () -> Void) {
+    public init(onTextTap: @escaping () -> Void,
+                onPhotoTap: @escaping () -> Void
+    ) {
         self.onTextTap = onTextTap
+        self.onPhotoTap = onPhotoTap
     }
+    
     public var body: some View {
         Button {
-            
+            onPhotoTap()
         } label: {
             Image(systemName: "camera")
         }
