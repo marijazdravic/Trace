@@ -9,7 +9,11 @@ import Foundation
 import SwiftUI
 
 public struct CaptureView: View {
-    public init() {}
+    private let onTextTap: () -> Void
+    
+    public init(onTextTap: @escaping () -> Void) {
+        self.onTextTap = onTextTap
+    }
     public var body: some View {
         Button {
             
@@ -18,7 +22,7 @@ public struct CaptureView: View {
         }
         .accessibilityIdentifier("photoOption")
         Button {
-            
+            onTextTap()
         } label: {
             Image(systemName: "pencil")
         }
