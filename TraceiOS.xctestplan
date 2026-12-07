@@ -1,0 +1,25 @@
+{
+  "configurations" : [
+    {
+      "id" : "F3A0CCE1-9C95-416F-83EB-75F8F0B1BC00",
+      "name" : "Test Scheme Action",
+      "options" : {
+
+      }
+    }
+  ],
+  "defaultOptions" : {
+    "performanceAntipatternCheckerEnabled" : true
+  },
+  "testTargets" : [
+    {
+      "parallelizable" : true,
+      "target" : {
+        "containerPath" : "container:TraceCore.xcodeproj",
+        "identifier" : "E3C9BF2D30C4B09000EEC194",
+        "name" : "TraceiOSTests"
+      }
+    }
+  ],
+  "version" : 1
+}

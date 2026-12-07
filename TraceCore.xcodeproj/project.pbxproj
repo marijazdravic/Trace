@@ -103,6 +103,7 @@
 		E3C9BE4130BF56B800EEC194 /* TraceStorageIntegrationTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = TraceStorageIntegrationTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		E3C9BF2630C4B08F00EEC194 /* TraceiOS.framework */ = {isa = PBXFileReference; explicitFileType = wrapper.framework; includeInIndex = 0; path = TraceiOS.framework; sourceTree = BUILT_PRODUCTS_DIR; };
 		E3C9BF2E30C4B09000EEC194 /* TraceiOSTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = TraceiOSTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		E3C9BFBD30C60A5C00EEC194 /* TraceiOS.xctestplan */ = {isa = PBXFileReference; lastKnownFileType = text; path = TraceiOS.xctestplan; sourceTree = "<group>"; };
 		E3EB021230B3922B0085A1FF /* TraceStorage.framework */ = {isa = PBXFileReference; explicitFileType = wrapper.framework; includeInIndex = 0; path = TraceStorage.framework; sourceTree = BUILT_PRODUCTS_DIR; };
 		E3EB021A30B3922B0085A1FF /* TraceStorageTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = TraceStorageTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
@@ -230,6 +231,7 @@
 		E373A81B30B2202100E192E1 = {
 			isa = PBXGroup;
 			children = (
+				E3C9BFBD30C60A5C00EEC194 /* TraceiOS.xctestplan */,
 				E3C9BE3630BDDE9D00EEC194 /* CI_macOS.xctestplan */,
 				E373A82730B2202100E192E1 /* Trace */,
 				E373A83230B2202200E192E1 /* TraceTests */,
