@@ -8,12 +8,17 @@
 import SwiftUI
 
 public struct TextCaptureView: View {
-    public init() {}
+    public var onSave: (String) -> Void
+    
+    public init(onSave: @escaping (String) -> Void) {
+        self.onSave = onSave
+    }
+    
     public var body: some View {
         
     }
 }
 
 #Preview {
-    TextCaptureView()
+    TextCaptureView(onSave: { _ in })
 }

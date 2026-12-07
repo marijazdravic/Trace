@@ -13,6 +13,10 @@ struct TextCaptureViewTests {
     
     @Test
     func init_doesNotRequestSave() throws {
-       let sut = TextCaptureView()
+        var savedTexts = [String]()
+        
+        _ = TextCaptureView(onSave: { savedTexts.append($0)})
+        
+        #expect(savedTexts.isEmpty)
     }
 }
