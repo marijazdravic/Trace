@@ -14,10 +14,14 @@ import SwiftUI
 
 public struct TextCaptureView: View {
     public var onSave: (String) -> Void
+    public var onClose: () -> Void
     @State private var model = TextCaptureModel()
     
-    public init(onSave: @escaping (String) -> Void) {
+    public init(onSave: @escaping (String) -> Void,
+                onClose: @escaping () -> Void
+    ) {
         self.onSave = onSave
+        self.onClose = onClose
     }
     
     public var body: some View {
@@ -25,6 +29,7 @@ public struct TextCaptureView: View {
             .accessibilityIdentifier("textEditor")
         Button("Done") {
             onSave(model.text)
+            onClose()
         }
         .accessibilityIdentifier("doneButton")
         .disabled(model.text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
@@ -32,5 +37,5 @@ public struct TextCaptureView: View {
 }
 
 #Preview {
-    TextCaptureView(onSave: { _ in })
+    TextCaptureView(onSave: { _ in }, onClose: {})
 }

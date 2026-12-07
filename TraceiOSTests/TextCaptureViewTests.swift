@@ -16,7 +16,7 @@ struct TextCaptureViewTests {
     func init_doesNotRequestSave() throws {
         var savedTexts = [String]()
         
-        _ = TextCaptureView(onSave: { savedTexts.append($0)})
+        _ = TextCaptureView(onSave: { savedTexts.append($0)}, onClose: {})
         
         #expect(savedTexts.isEmpty)
     }
@@ -25,7 +25,7 @@ struct TextCaptureViewTests {
     func done_savesTypedText() throws {
         var savedTexts = [String]()
         
-        let sut = TextCaptureView(onSave: { savedTexts.append($0)})
+        let sut = TextCaptureView(onSave: { savedTexts.append($0)}, onClose: {})
         
         try sut.textEditorAddText("an idea")
         try sut.doneButton().tap()
@@ -35,7 +35,7 @@ struct TextCaptureViewTests {
     
     @Test
     func done_isDisabledForBlankText() throws {
-        let sut = TextCaptureView(onSave: { _ in })
+        let sut = TextCaptureView(onSave: { _ in }, onClose: {})
         
         try sut.textEditorAddText("  \n ")
         
@@ -43,10 +43,27 @@ struct TextCaptureViewTests {
         #expect(doneButton.isDisabled())
     }
     
+    @Test
+    func done_requestsCloseAfterSaving() throws {
+        var messages = [String]()
+        
+        let sut = makeSUT(
+            onSave: { _ in messages.append("save")},
+            onClose: { messages.append("close")})
+        
+        try sut.textEditorAddText("an idea")
+        try sut.doneButton().tap()
+        
+        #expect(messages == ["save", "close"])
+    }
+    
     // MARK: - Helpers
     
-    private func findViewIn(_ sut: TextCaptureView, with identifier: String) throws -> InspectableView<ViewType.ClassifiedView> {
-        try sut.inspect().find(viewWithAccessibilityIdentifier: identifier)
+    private func makeSUT(
+        onSave: @escaping (String) -> Void = { _ in },
+        onClose: @escaping () -> Void = {}
+    ) -> TextCaptureView {
+        TextCaptureView(onSave: onSave, onClose: onClose)
     }
 }
 
