@@ -23,14 +23,13 @@ struct TextCaptureViewTests {
 
     @Test
     func done_savesTypedText() throws {
-        let text = "an idea"
         var savedTexts = [String]()
         let sut = makeSUT(onSave: { savedTexts.append($0) })
-        try sut.textEditorAddText(text)
+        try sut.textEditorAddText(anyText())
 
         try sut.tapDone()
 
-        #expect(savedTexts == [text])
+        #expect(savedTexts == [anyText()])
     }
 
     @Test
@@ -49,7 +48,7 @@ struct TextCaptureViewTests {
         let sut = makeSUT(
             onSave: { _ in messages.append("save") },
             onClose: { messages.append("close") })
-        try sut.textEditorAddText("an idea")
+        try sut.textEditorAddText(anyText())
 
         try sut.tapDone()
 
@@ -59,11 +58,10 @@ struct TextCaptureViewTests {
     @Test
     func done_doesNotRequestCloseOnSaveFailure() throws {
         var closeRequests = 0
-        let error = anyNSError()
         let sut = makeSUT(
-            onSave: { _ in throw error },
+            onSave: { _ in throw anyNSError() },
             onClose: { closeRequests += 1 })
-        try sut.textEditorAddText("an idea")
+        try sut.textEditorAddText(anyText())
 
         try sut.tapDone()
 
@@ -72,9 +70,8 @@ struct TextCaptureViewTests {
 
     @Test
     func done_showsErrorMessageOnSaveFailure() throws {
-        let error = anyNSError()
-        let sut = makeSUT(onSave: { _ in throw error })
-        try sut.textEditorAddText("an unfinished idea")
+        let sut = makeSUT(onSave: { _ in throw anyNSError() })
+        try sut.textEditorAddText(anyText())
         #expect(sut.errorMessage() == nil)
 
         try sut.tapDone()
@@ -84,15 +81,13 @@ struct TextCaptureViewTests {
 
     @Test
     func done_keepsTypedTextOnSaveFailure() throws {
-        let text = "an unfinished idea"
-        let error = anyNSError()
-        let sut = makeSUT(onSave: { _ in throw error })
-        try sut.textEditorAddText(text)
+        let sut = makeSUT(onSave: { _ in throw anyNSError() })
+        try sut.textEditorAddText(anyText())
 
         try sut.tapDone()
 
         let typedText = try sut.typedText()
-        #expect(typedText == text)
+        #expect(typedText == anyText())
     }
 
     // MARK: - Helpers
@@ -106,6 +101,10 @@ struct TextCaptureViewTests {
 
     private func anyNSError() -> NSError {
         NSError(domain: "any error", code: 0)
+    }
+    
+    private func anyText() -> String {
+        "any text"
     }
 }
 
