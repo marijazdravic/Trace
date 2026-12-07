@@ -62,11 +62,24 @@ struct TextCaptureViewTests {
         let sut = makeSUT(
             onSave: { _ in throw anyNSError },
             onClose: { closeRequests += 1})
+    
         try sut.textEditorAddText("an idea")
-        
         try sut.doneButton().tap()
         
         #expect(closeRequests == 0)
+    }
+    
+    @Test
+    func done_showsErrorMessageOnSaveFailure() throws {
+        let error = NSError(domain: "any error", code: 0)
+        let errorMessage = "Could not save. Try again."
+        let sut = makeSUT(onSave: { _ in throw error})
+        try sut.textEditorAddText("an unfinished idea")
+        #expect(sut.errorMessage() == nil)
+
+        try sut.doneButton().tap()
+
+        #expect(sut.errorMessage() == errorMessage)
     }
     
     // MARK: - Helpers
@@ -93,5 +106,9 @@ private extension TextCaptureView {
     
     func doneButton() throws -> InspectableView<ViewType.Button> {
         try view(ViewType.Button.self, withId: "doneButton")
+    }
+    
+    func errorMessage() -> String? {
+        try? view(ViewType.Text.self, withId: "errorMessage").string()
     }
 }

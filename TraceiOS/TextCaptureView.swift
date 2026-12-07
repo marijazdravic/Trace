@@ -8,6 +8,7 @@
 @Observable
 final class TextCaptureModel {
     var text = ""
+    var errorMessage: String?
 }
 
 import SwiftUI
@@ -31,13 +32,22 @@ public struct TextCaptureView: View {
             do {
                 try onSave(model.text)
                 onClose()
-            } catch {}
+            } catch {
+                model.errorMessage = "Could not save. Try again."
+            }
         }
         .accessibilityIdentifier("doneButton")
         .disabled(model.text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
+
+        if let errorMessage = model.errorMessage {
+            Text(errorMessage)
+                .accessibilityIdentifier("errorMessage")
+        }
     }
 }
 
 #Preview {
     TextCaptureView(onSave: { _ in }, onClose: {})
 }
+
+
