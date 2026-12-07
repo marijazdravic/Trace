@@ -81,7 +81,19 @@ struct TextCaptureViewTests {
 
         #expect(sut.errorMessage() == expectedMessage)
     }
-    
+
+    @Test
+    func done_keepsTypedTextOnSaveFailure() throws {
+        let error = NSError(domain: "any error", code: 0)
+        let sut = makeSUT(onSave: { _ in throw error })
+        try sut.textEditorAddText("an unfinished idea")
+
+        try sut.doneButton().tap()
+
+        let typedText = try sut.typedText()
+        #expect(typedText == "an unfinished idea")
+    }
+
     // MARK: - Helpers
     
     private func makeSUT(
@@ -108,6 +120,10 @@ private extension TextCaptureView {
         try view(ViewType.Button.self, withId: "doneButton")
     }
     
+    func typedText() throws -> String {
+        try view(ViewType.TextEditor.self, withId: "textEditor").input()
+    }
+
     func errorMessage() -> String? {
         try? view(ViewType.Text.self, withId: "errorMessage").string()
     }
