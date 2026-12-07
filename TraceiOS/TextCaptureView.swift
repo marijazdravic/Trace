@@ -27,6 +27,7 @@ public struct TextCaptureView: View {
             onSave(model.text)
         }
         .accessibilityIdentifier("doneButton")
+        .disabled(model.text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
     }
 }
 
