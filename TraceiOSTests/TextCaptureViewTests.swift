@@ -26,9 +26,24 @@ struct TextCaptureViewTests {
         var savedTexts = [String]()
         
         let sut = TextCaptureView(onSave: { savedTexts.append($0)})
-        try sut.inspect().find(viewWithAccessibilityIdentifier: "textEditor").textEditor().setInput("an idea")
-        try sut.inspect().find(viewWithAccessibilityIdentifier: "doneButton").button().tap()
+        
+        try sut.addText("an idea")
+        try sut.doneButtonAction()
         
         #expect(savedTexts == ["an idea"])
+    }
+private extension TextCaptureView {
+    func view<T: BaseViewType>(_ type: T.Type, with identifier: String) throws -> InspectableView<T> {
+        try inspect().find(type, where: {
+            try $0.accessibilityIdentifier() == identifier
+        })
+        }
+    
+    func addText(_ text: String) throws {
+        try view(ViewType.TextEditor.self, with: "textEditor").setInput(text)
+    }
+
+    func doneButtonAction() throws {
+        try view(ViewType.Button.self, with: "doneButton").tap()
     }
 }
