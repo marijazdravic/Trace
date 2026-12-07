@@ -24,7 +24,6 @@ struct TextCaptureViewTests {
     @Test
     func done_savesTypedText() throws {
         var savedTexts = [String]()
-        
         let sut = TextCaptureView(onSave: { savedTexts.append($0)}, onClose: {})
         
         try sut.textEditorAddText("an idea")
@@ -46,21 +45,34 @@ struct TextCaptureViewTests {
     @Test
     func done_requestsCloseAfterSaving() throws {
         var messages = [String]()
-        
         let sut = makeSUT(
             onSave: { _ in messages.append("save")},
             onClose: { messages.append("close")})
-        
         try sut.textEditorAddText("an idea")
+        
         try sut.doneButton().tap()
         
         #expect(messages == ["save", "close"])
     }
     
+    @Test
+    func done_doesNotRequestCloseOnSaveFailure() throws {
+        var closeRequests = 0
+        let anyNSError = NSError(domain: "any", code: 0)
+        let sut = makeSUT(
+            onSave: { _ in throw anyNSError },
+            onClose: { closeRequests += 1})
+        try sut.textEditorAddText("an idea")
+        
+        try sut.doneButton().tap()
+        
+        #expect(closeRequests == 0)
+    }
+    
     // MARK: - Helpers
     
     private func makeSUT(
-        onSave: @escaping (String) -> Void = { _ in },
+        onSave: @escaping (String) throws -> Void = { _ in },
         onClose: @escaping () -> Void = {}
     ) -> TextCaptureView {
         TextCaptureView(onSave: onSave, onClose: onClose)
