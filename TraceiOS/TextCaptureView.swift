@@ -14,6 +14,8 @@ final class TextCaptureModel {
 import SwiftUI
 
 public struct TextCaptureView: View {
+    public static let saveErrorMessage = "Could not save. Try again."
+
     public var onSave: (String) throws -> Void
     public var onClose: () -> Void
     @State private var model = TextCaptureModel()
@@ -33,7 +35,7 @@ public struct TextCaptureView: View {
                 try onSave(model.text)
                 onClose()
             } catch {
-                model.errorMessage = "Could not save. Try again."
+                model.errorMessage = Self.saveErrorMessage
             }
         }
         .accessibilityIdentifier("doneButton")

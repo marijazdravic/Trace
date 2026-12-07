@@ -72,14 +72,14 @@ struct TextCaptureViewTests {
     @Test
     func done_showsErrorMessageOnSaveFailure() throws {
         let error = NSError(domain: "any error", code: 0)
-        let errorMessage = "Could not save. Try again."
+        let expectedMessage = TextCaptureView.saveErrorMessage
         let sut = makeSUT(onSave: { _ in throw error})
         try sut.textEditorAddText("an unfinished idea")
         #expect(sut.errorMessage() == nil)
 
         try sut.doneButton().tap()
 
-        #expect(sut.errorMessage() == errorMessage)
+        #expect(sut.errorMessage() == expectedMessage)
     }
     
     // MARK: - Helpers
