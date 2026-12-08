@@ -9,11 +9,10 @@ import Foundation
 public final class TextCaptureUIComposer {
     public static func composeTextCaptureView(
     save: @escaping (Trace) throws -> Void,
-    onClose: @escaping () -> Void) -> TextCaptureView {
-        let traceID = UUID()
-        let blockID = UUID()
-        let createdAt = Date()
-
+    onClose: @escaping () -> Void,
+    traceID: UUID = UUID(),
+    blockID: UUID = UUID(),
+    createdAt: Date = Date()) -> TextCaptureView {
         let viewModel = TextCaptureViewModel(onSave: { text in
             guard let content = TextContent(text) else { return }
             let block = Block(id: blockID, createdAt: createdAt, content: .text(content))

@@ -115,12 +115,37 @@ struct TextCaptureViewTests {
         #expect(spy.receivedTraces.count == 2)
         #expect(spy.receivedTraces.first == spy.receivedTraces.last)
     }
+    
+    @Test
+    func done_savesTraceWithGivenIdentityAndDate() throws {
+        let traceID = UUID()
+        let blockID = UUID()
+        let createdAt = Date()
+        let (sut, spy) = makeSUT(traceID: traceID, blockID: blockID, createdAt: createdAt)
+        try sut.textEditorAddText(anyText())
+
+        try sut.tapDone()
+
+        let content = try #require(TextContent(anyText()))
+        let block = Block(id: blockID, createdAt: createdAt, content: .text(content))
+        let expected = try #require(Trace(id: traceID, createdAt: createdAt, blocks: [block]))
+        #expect(spy.receivedTraces == [expected])
+    }
 
     // MARK: - Helpers
 
-    private func makeSUT() -> (sut: TextCaptureView, spy: TextCaptureSpy) {
+    private func makeSUT(traceID: UUID = UUID(), blockID: UUID = UUID(), createdAt: Date = Date()) -> (
+        sut: TextCaptureView,
+        spy: TextCaptureSpy
+    ) {
         let spy = TextCaptureSpy()
-        let sut = TextCaptureUIComposer.composeTextCaptureView(save: spy.save, onClose: spy.close)
+        let sut = TextCaptureUIComposer.composeTextCaptureView(
+            save: spy.save,
+            onClose: spy.close,
+            traceID: traceID,
+            blockID: blockID,
+            createdAt: createdAt
+        )
         return (sut, spy)
     }
 
