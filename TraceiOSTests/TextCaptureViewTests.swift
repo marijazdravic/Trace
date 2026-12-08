@@ -50,8 +50,8 @@ struct TextCaptureViewTests {
     func done_requestsCloseAfterSaving() throws {
         var messages = [String]()
         let sut = makeSUT(
-            onSave: { _ in messages.append("save") },
-            onClose: { messages.append("close") })
+            onClose: { messages.append("close") },
+            save: { _ in messages.append("save") })
         try sut.textEditorAddText(anyText())
 
         try sut.tapDone()
