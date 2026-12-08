@@ -11,7 +11,7 @@ import Foundation
 @Observable
 public final class TextCaptureViewModel {
     var text = ""
-    var errorMessage: String?
+    private(set) var errorMessage: String?
     
     public static let saveErrorMessage = "Could not save. Try again."
     
