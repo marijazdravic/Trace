@@ -63,8 +63,8 @@ struct TextCaptureViewTests {
     func done_doesNotRequestCloseOnSaveFailure() throws {
         var closeRequests = 0
         let sut = makeSUT(
-            onSave: { _ in throw anyNSError() },
-            onClose: { closeRequests += 1 })
+            onClose: { closeRequests += 1 },
+            save: { _ in throw anyNSError() })
         try sut.textEditorAddText(anyText())
 
         try sut.tapDone()
