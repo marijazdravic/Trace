@@ -10,7 +10,7 @@ import SwiftUI
 public struct TextCaptureView: View {
     @Bindable private var model: TextCaptureViewModel
      
-    public init(model: TextCaptureViewModel) {
+    init(model: TextCaptureViewModel) {
         self.model = model
     }
 

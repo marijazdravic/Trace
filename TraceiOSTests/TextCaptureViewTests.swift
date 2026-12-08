@@ -66,7 +66,7 @@ struct TextCaptureViewTests {
 
         try sut.tapDone()
 
-        #expect(sut.errorMessage() == TextCaptureViewModel.saveErrorMessage)
+        #expect(sut.errorMessage() == "Could not save. Try again.")
     }
 
     @Test

@@ -9,11 +9,11 @@ import Foundation
 
 @MainActor
 @Observable
-public final class TextCaptureViewModel {
+final class TextCaptureViewModel {
     var text = ""
     private(set) var errorMessage: String?
-    
-    public static let saveErrorMessage = "Could not save. Try again."
+
+    private static let saveErrorMessage = "Could not save. Try again."
     
     private let onSave: (String) throws -> Void
     private let onClose: () -> Void
@@ -22,7 +22,7 @@ public final class TextCaptureViewModel {
         !text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
     }
     
-    public init(onSave: @escaping (String) throws -> Void, onClose: @escaping () -> Void) {
+    init(onSave: @escaping (String) throws -> Void, onClose: @escaping () -> Void) {
         self.onSave = onSave
         self.onClose = onClose
     }
