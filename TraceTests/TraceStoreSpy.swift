@@ -21,7 +21,7 @@ final class TraceStoreSpy: TraceStore {
     
     private var retrievalResult: Result<[LocalTrace], Error> = .success([])
     
-    var receivedMessages = [Message]()
+    private(set) var receivedMessages = [Message]()
     
     func insert(_ trace: LocalTrace) throws {
         receivedMessages.append(.insert(trace))
