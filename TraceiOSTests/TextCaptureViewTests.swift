@@ -9,6 +9,7 @@ import Foundation
 import Testing
 import TraceiOS
 import ViewInspector
+import TraceCore
 
 struct TextCaptureViewTests {
 
@@ -106,13 +107,29 @@ struct TextCaptureViewTests {
         #expect(saveRequests == [text, text])
     }
     
+    @Test
+    func done_savesTraceWithTypedText() throws {
+        var savedTraces = [Trace]()
+        let sut = makeSUT(onSave: { _ in},
+            onClose: {},
+            save: { savedTraces.append($0) }
+           )
+        try sut.textEditorAddText(anyText())
+    
+        try sut.tapDone()
+
+        #expect(savedTraces.count == 1)
+    }
+    
     // MARK: - Helpers
 
     private func makeSUT(
-        onSave: @escaping (String) throws -> Void = { _ in },
-        onClose: @escaping () -> Void = {}
+        onSave : @escaping (String) throws -> Void = { _ in },
+        onClose: @escaping () -> Void = {},
+        save: @escaping (Trace) throws -> Void = { _ in }
     ) -> TextCaptureView {
-        TextCaptureUIComposer.composeTextCaptureView(onSave: onSave, onClose: onClose)
+        TextCaptureUIComposer
+            .composeTextCaptureView(onSave: onSave, save: save, onClose: onClose)
     }
 
     private func anyNSError() -> NSError {
