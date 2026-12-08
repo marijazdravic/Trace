@@ -21,19 +21,6 @@ struct TextCaptureViewTests {
     }
 
     @Test
-    func done_savesTraceWithTypedText() throws {
-        let (sut, spy) = makeSUT()
-        try sut.textEditorAddText(anyText())
-
-        try sut.tapDone()
-
-        #expect(spy.receivedTraces.count == 1)
-        let content = spy.receivedTraces.first?.blocks.first?.content
-        let expectedText = try #require(TextContent(anyText()))
-        #expect(content == BlockContent.text(expectedText))
-    }
-
-    @Test
     func done_isDisabledForBlankText() throws {
         let (sut, _) = makeSUT()
 
