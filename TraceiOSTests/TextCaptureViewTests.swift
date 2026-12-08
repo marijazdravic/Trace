@@ -15,22 +15,25 @@ struct TextCaptureViewTests {
 
     @Test
     func init_doesNotRequestSave() throws {
-        var savedTexts = [String]()
+        var savedTrace = [Trace]()
 
-        _ = makeSUT(onSave: { savedTexts.append($0) })
+        _ = makeSUT(save: { savedTrace.append($0) })
 
-        #expect(savedTexts.isEmpty)
+        #expect(savedTrace.isEmpty)
     }
 
     @Test
-    func done_savesTypedText() throws {
-        var savedTexts = [String]()
-        let sut = makeSUT(onSave: { savedTexts.append($0) })
+    func done_savesTraceWithTypedText() throws {
+        var savedTrace = [Trace]()
+        let sut = makeSUT(save: { savedTrace.append($0) })
         try sut.textEditorAddText(anyText())
 
         try sut.tapDone()
 
-        #expect(savedTexts == [anyText()])
+        #expect(savedTrace.count == 1)
+        let content = savedTrace.first?.blocks.first?.content
+        let expectedText = try #require(TextContent(anyText()))
+        #expect(content == BlockContent.text(expectedText))
     }
 
     @Test
@@ -106,21 +109,6 @@ struct TextCaptureViewTests {
         try sut.tapDone()
         #expect(saveRequests == [text, text])
     }
-    
-    @Test
-    func done_savesTraceWithTypedText() throws {
-        var savedTraces = [Trace]()
-        let sut = makeSUT(onSave: { _ in},
-            onClose: {},
-            save: { savedTraces.append($0) }
-           )
-        try sut.textEditorAddText(anyText())
-    
-        try sut.tapDone()
-
-        #expect(savedTraces.count == 1)
-    }
-    
     // MARK: - Helpers
 
     private func makeSUT(
