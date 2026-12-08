@@ -27,8 +27,8 @@ struct TextCaptureViewTests {
 
         try sut.tapDone()
 
-        #expect(spy.requests.count == 1)
-        let content = spy.requests.first?.blocks.first?.content
+        #expect(spy.receivedTraces.count == 1)
+        let content = spy.receivedTraces.first?.blocks.first?.content
         let expectedText = try #require(TextContent(anyText()))
         #expect(content == BlockContent.text(expectedText))
     }
@@ -117,12 +117,12 @@ struct TextCaptureViewTests {
         }
 
         private(set) var messages = [Message]()
-        private(set) var requests = [Trace]()
+        private(set) var receivedTraces = [Trace]()
         
         var saveError: Error?
 
         var savedTexts: [String] {
-            requests.flatMap(\.blocks).compactMap { block -> String? in
+            receivedTraces.flatMap(\.blocks).compactMap { block -> String? in
                 guard case let .text(content) = block.content else { return nil }
                 return content.text
             }
@@ -130,7 +130,7 @@ struct TextCaptureViewTests {
 
         func save(_ trace: Trace) throws {
             messages.append(.save)
-            requests.append(trace)
+            receivedTraces.append(trace)
             if let saveError { throw saveError }
         }
 
