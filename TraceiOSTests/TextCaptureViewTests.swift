@@ -112,7 +112,7 @@ struct TextCaptureViewTests {
         onSave: @escaping (String) throws -> Void = { _ in },
         onClose: @escaping () -> Void = {}
     ) -> TextCaptureView {
-        TextCaptureView(model: TextCaptureViewModel(onSave: onSave, onClose: onClose))
+        TextCaptureUIComposer.composeTextCaptureView(onSave: onSave, onClose: onClose)
     }
 
     private func anyNSError() -> NSError {
