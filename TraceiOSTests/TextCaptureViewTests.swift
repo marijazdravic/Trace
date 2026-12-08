@@ -89,7 +89,23 @@ struct TextCaptureViewTests {
         let typedText = try sut.typedText()
         #expect(typedText == anyText())
     }
+    @Test
+    func done_retriesSavingSameTextAfterFailure() throws {
+        let text = anyText()
+        var saveRequests = [String]()
+        let sut = makeSUT(onSave: {
+            saveRequests.append($0)
+            if saveRequests.count == 1 { throw anyNSError() }
+        })
+        try sut.textEditorAddText(text)
 
+        try sut.tapDone()
+        #expect(saveRequests == [text])
+
+        try sut.tapDone()
+        #expect(saveRequests == [text, text])
+    }
+    
     // MARK: - Helpers
 
     private func makeSUT(
