@@ -102,7 +102,24 @@ struct TextCaptureViewTests {
         #expect(spy.receivedTraces.count == 2)
         #expect(spy.receivedTraces.first == spy.receivedTraces.last)
     }
-    
+
+    @Test
+    func done_savesEditedTextWithSameIdentityOnRetry() throws {
+        let (sut, spy) = makeSUT()
+        spy.saveError = anyNSError()
+        try sut.textEditorAddText("a first version")
+        try sut.tapDone()
+
+        spy.saveError = nil
+        try sut.textEditorAddText("an edited version")
+        try sut.tapDone()
+
+        #expect(spy.savedTexts == ["a first version", "an edited version"])
+        #expect(spy.receivedTraces.first?.id == spy.receivedTraces.last?.id)
+        #expect(spy.receivedTraces.first?.createdAt == spy.receivedTraces.last?.createdAt)
+        #expect(spy.messages == [.save, .save, .close])
+    }
+
     @Test
     func done_savesTraceWithGivenIdentityAndDate() throws {
         let traceID = UUID()
