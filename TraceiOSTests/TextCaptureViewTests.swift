@@ -15,30 +15,27 @@ struct TextCaptureViewTests {
 
     @Test
     func init_doesNotRequestSave() throws {
-        var savedTraces = [Trace]()
+        let (_, spy) = makeSUT()
 
-        _ = makeSUT(save: { savedTraces.append($0) })
-
-        #expect(savedTraces.isEmpty)
+        #expect(spy.messages.isEmpty)
     }
 
     @Test
     func done_savesTraceWithTypedText() throws {
-        var savedTraces = [Trace]()
-        let sut = makeSUT(save: { savedTraces.append($0) })
+        let (sut, spy) = makeSUT()
         try sut.textEditorAddText(anyText())
 
         try sut.tapDone()
 
-        #expect(savedTraces.count == 1)
-        let content = savedTraces.first?.blocks.first?.content
+        #expect(spy.requests.count == 1)
+        let content = spy.requests.first?.blocks.first?.content
         let expectedText = try #require(TextContent(anyText()))
         #expect(content == BlockContent.text(expectedText))
     }
 
     @Test
     func done_isDisabledForBlankText() throws {
-        let sut = makeSUT()
+        let (sut, _) = makeSUT()
 
         try sut.textEditorAddText("  \n ")
 
@@ -48,33 +45,29 @@ struct TextCaptureViewTests {
 
     @Test
     func done_requestsCloseAfterSaving() throws {
-        var messages = [String]()
-        let sut = makeSUT(
-            onClose: { messages.append("close") },
-            save: { _ in messages.append("save") })
+        let (sut, spy) = makeSUT()
         try sut.textEditorAddText(anyText())
 
         try sut.tapDone()
 
-        #expect(messages == ["save", "close"])
+        #expect(spy.messages == [.save, .close])
     }
 
     @Test
     func done_doesNotRequestCloseOnSaveFailure() throws {
-        var closeRequests = 0
-        let sut = makeSUT(
-            onClose: { closeRequests += 1 },
-            save: { _ in throw anyNSError() })
+        let (sut, spy) = makeSUT()
+        spy.saveError = anyNSError()
         try sut.textEditorAddText(anyText())
 
         try sut.tapDone()
 
-        #expect(closeRequests == 0)
+        #expect(spy.messages == [.save])
     }
 
     @Test
     func done_showsErrorMessageOnSaveFailure() throws {
-        let sut = makeSUT(save: { _ in throw anyNSError() })
+        let (sut, spy) = makeSUT()
+        spy.saveError = anyNSError()
         try sut.textEditorAddText(anyText())
         #expect(sut.errorMessage() == nil)
 
@@ -85,7 +78,8 @@ struct TextCaptureViewTests {
 
     @Test
     func done_keepsTypedTextOnSaveFailure() throws {
-        let sut = makeSUT(save: { _ in throw anyNSError() })
+        let (sut, spy) = makeSUT()
+        spy.saveError = anyNSError()
         try sut.textEditorAddText(anyText())
 
         try sut.tapDone()
@@ -93,38 +87,62 @@ struct TextCaptureViewTests {
         let typedText = try sut.typedText()
         #expect(typedText == anyText())
     }
+
     @Test
     func done_retriesSavingSameTextAfterFailure() throws {
-        var savedContents = [BlockContent?]()
-        let sut = makeSUT(save: {
-            savedContents.append($0.blocks.first?.content)
-            if savedContents.count == 1 { throw anyNSError() }
-        })
+        let (sut, spy) = makeSUT()
+        spy.saveError = anyNSError()
         try sut.textEditorAddText(anyText())
-        let expectedText = try #require(TextContent(anyText()))
-        let expected = BlockContent.text(expectedText)
 
         try sut.tapDone()
-        #expect(savedContents == [expected])
+        #expect(spy.savedTexts == [anyText()])
 
+        spy.saveError = nil
         try sut.tapDone()
-        #expect(savedContents == [expected, expected])
+        #expect(spy.savedTexts == [anyText(), anyText()])
     }
+
     // MARK: - Helpers
 
-    private func makeSUT(
-        onSave : @escaping (String) throws -> Void = { _ in },
-        onClose: @escaping () -> Void = {},
-        save: @escaping (Trace) throws -> Void = { _ in }
-    ) -> TextCaptureView {
-        TextCaptureUIComposer
-            .composeTextCaptureView(onSave: onSave, save: save, onClose: onClose)
+    private func makeSUT() -> (sut: TextCaptureView, spy: TextCaptureSpy) {
+        let spy = TextCaptureSpy()
+        let sut = TextCaptureUIComposer.composeTextCaptureView(save: spy.save, onClose: spy.close)
+        return (sut, spy)
+    }
+
+    private final class TextCaptureSpy {
+        enum Message: Equatable {
+            case save
+            case close
+        }
+
+        private(set) var messages = [Message]()
+        private(set) var requests = [Trace]()
+        
+        var saveError: Error?
+
+        var savedTexts: [String] {
+            requests.flatMap(\.blocks).compactMap { block -> String? in
+                guard case let .text(content) = block.content else { return nil }
+                return content.text
+            }
+        }
+
+        func save(_ trace: Trace) throws {
+            messages.append(.save)
+            requests.append(trace)
+            if let saveError { throw saveError }
+        }
+
+        func close() {
+            messages.append(.close)
+        }
     }
 
     private func anyNSError() -> NSError {
         NSError(domain: "any error", code: 0)
     }
-    
+
     private func anyText() -> String {
         "any text"
     }
