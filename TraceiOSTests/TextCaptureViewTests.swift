@@ -15,23 +15,23 @@ struct TextCaptureViewTests {
 
     @Test
     func init_doesNotRequestSave() throws {
-        var savedTrace = [Trace]()
+        var savedTraces = [Trace]()
 
-        _ = makeSUT(save: { savedTrace.append($0) })
+        _ = makeSUT(save: { savedTraces.append($0) })
 
-        #expect(savedTrace.isEmpty)
+        #expect(savedTraces.isEmpty)
     }
 
     @Test
     func done_savesTraceWithTypedText() throws {
-        var savedTrace = [Trace]()
-        let sut = makeSUT(save: { savedTrace.append($0) })
+        var savedTraces = [Trace]()
+        let sut = makeSUT(save: { savedTraces.append($0) })
         try sut.textEditorAddText(anyText())
 
         try sut.tapDone()
 
-        #expect(savedTrace.count == 1)
-        let content = savedTrace.first?.blocks.first?.content
+        #expect(savedTraces.count == 1)
+        let content = savedTraces.first?.blocks.first?.content
         let expectedText = try #require(TextContent(anyText()))
         #expect(content == BlockContent.text(expectedText))
     }
@@ -85,7 +85,7 @@ struct TextCaptureViewTests {
 
     @Test
     func done_keepsTypedTextOnSaveFailure() throws {
-        let sut = makeSUT(onSave: { _ in throw anyNSError() })
+        let sut = makeSUT(save: { _ in throw anyNSError() })
         try sut.textEditorAddText(anyText())
 
         try sut.tapDone()
@@ -95,19 +95,20 @@ struct TextCaptureViewTests {
     }
     @Test
     func done_retriesSavingSameTextAfterFailure() throws {
-        let text = anyText()
-        var saveRequests = [String]()
-        let sut = makeSUT(onSave: {
-            saveRequests.append($0)
-            if saveRequests.count == 1 { throw anyNSError() }
+        var savedContents = [BlockContent?]()
+        let sut = makeSUT(save: {
+            savedContents.append($0.blocks.first?.content)
+            if savedContents.count == 1 { throw anyNSError() }
         })
-        try sut.textEditorAddText(text)
+        try sut.textEditorAddText(anyText())
+        let expectedText = try #require(TextContent(anyText()))
+        let expected = BlockContent.text(expectedText)
 
         try sut.tapDone()
-        #expect(saveRequests == [text])
+        #expect(savedContents == [expected])
 
         try sut.tapDone()
-        #expect(saveRequests == [text, text])
+        #expect(savedContents == [expected, expected])
     }
     // MARK: - Helpers
 
