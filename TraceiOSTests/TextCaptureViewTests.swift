@@ -76,7 +76,7 @@ struct TextCaptureViewTests {
 
         try sut.tapDone()
 
-        #expect(sut.errorMessage() == TextCaptureView.saveErrorMessage)
+        #expect(sut.errorMessage() == TextCaptureViewModel.saveErrorMessage)
     }
 
     @Test
@@ -112,7 +112,7 @@ struct TextCaptureViewTests {
         onSave: @escaping (String) throws -> Void = { _ in },
         onClose: @escaping () -> Void = {}
     ) -> TextCaptureView {
-        TextCaptureView(onSave: onSave, onClose: onClose)
+        TextCaptureView(model: TextCaptureViewModel(onSave: onSave, onClose: onClose))
     }
 
     private func anyNSError() -> NSError {
