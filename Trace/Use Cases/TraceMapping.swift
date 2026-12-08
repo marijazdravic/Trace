@@ -16,14 +16,14 @@ extension Trace {
 }
 
 extension Block {
-    func toLocal() -> LocalBlock? {
+    fileprivate func toLocal() -> LocalBlock? {
         guard let localContent = content.toLocal() else { return nil }
         return LocalBlock(id: id, createdAt: createdAt, content: localContent)
     }
 }
 
 extension BlockContent {
-    func toLocal() -> LocalBlockContent? {
+    fileprivate func toLocal() -> LocalBlockContent? {
         switch self {
         case let .photo(photo): return .photo(photo.data)
         case let .text(textContent): return .text(textContent.text)
@@ -39,21 +39,21 @@ extension Array where Element == LocalTrace {
 }
 
 extension LocalTrace {
-    func toModel() -> Trace? {
+    fileprivate func toModel() -> Trace? {
         let models = blocks.map { $0.toModel() }
         return Trace(id: id, createdAt: createdAt, blocks: models)
     }
 }
 
 extension LocalBlock {
-    func toModel() -> Block {
+    fileprivate func toModel() -> Block {
         let blockContent = content.toModel()
         return Block(id: id, createdAt: createdAt, content: blockContent)
     }
 }
 
 extension LocalBlockContent {
-    func toModel() -> BlockContent {
+    fileprivate func toModel() -> BlockContent {
         switch self {
         case let .photo(data):
             return Photo(data: data).map(BlockContent.photo) ?? .unreadable(.photo)
