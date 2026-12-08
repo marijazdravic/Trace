@@ -74,7 +74,7 @@ struct TextCaptureViewTests {
 
     @Test
     func done_showsErrorMessageOnSaveFailure() throws {
-        let sut = makeSUT(onSave: { _ in throw anyNSError() })
+        let sut = makeSUT(save: { _ in throw anyNSError() })
         try sut.textEditorAddText(anyText())
         #expect(sut.errorMessage() == nil)
 
