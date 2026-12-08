@@ -1,0 +1,63 @@
+{
+  "configurations" : [
+    {
+      "id" : "E163ABCA-F933-44E5-92D2-B014B962C51E",
+      "name" : "Test Scheme Action",
+      "options" : {}
+    }
+  ],
+  "defaultOptions" : {
+    "codeCoverage" : {
+      "targets" : [
+        {
+          "containerPath" : "container:TraceCore.xcodeproj",
+          "identifier" : "E373A82430B2202100E192E1",
+          "name" : "TraceCore"
+        },
+        {
+          "containerPath" : "container:TraceCore.xcodeproj",
+          "identifier" : "E3EB021130B3922B0085A1FF",
+          "name" : "TraceStorage"
+        },
+        {
+          "containerPath" : "container:TraceCore.xcodeproj",
+          "identifier" : "E3C9BF2530C4B08F00EEC194",
+          "name" : "TraceiOS"
+        }
+      ]
+    },
+    "performanceAntipatternCheckerEnabled" : true,
+    "testExecutionOrdering" : "random"
+  },
+  "testTargets" : [
+    {
+      "target" : {
+        "containerPath" : "container:TraceCore.xcodeproj",
+        "identifier" : "E373A82D30B2202200E192E1",
+        "name" : "TraceCoreTests"
+      }
+    },
+    {
+      "target" : {
+        "containerPath" : "container:TraceCore.xcodeproj",
+        "identifier" : "E3EB021930B3922B0085A1FF",
+        "name" : "TraceStorageTests"
+      }
+    },
+    {
+      "target" : {
+        "containerPath" : "container:TraceCore.xcodeproj",
+        "identifier" : "E3C9BE4030BF56B700EEC194",
+        "name" : "TraceStorageIntegrationTests"
+      }
+    },
+    {
+      "target" : {
+        "containerPath" : "container:TraceCore.xcodeproj",
+        "identifier" : "E3C9BF2D30C4B09000EEC194",
+        "name" : "TraceiOSTests"
+      }
+    }
+  ],
+  "version" : 1
+}
