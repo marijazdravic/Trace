@@ -101,6 +101,20 @@ struct TextCaptureViewTests {
         try sut.tapDone()
         #expect(spy.savedTexts == [anyText(), anyText()])
     }
+    
+    @Test
+    func done_savesSameTraceOnRetry() throws {
+        let (sut, spy) = makeSUT()
+        spy.saveError = anyNSError()
+        try sut.textEditorAddText(anyText())
+        try sut.tapDone()
+
+        spy.saveError = nil
+        try sut.tapDone()
+
+        #expect(spy.receivedTraces.count == 2)
+        #expect(spy.receivedTraces.first == spy.receivedTraces.last)
+    }
 
     // MARK: - Helpers
 
