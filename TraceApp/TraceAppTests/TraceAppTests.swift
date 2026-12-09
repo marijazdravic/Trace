@@ -6,14 +6,27 @@
 //
 
 import Testing
+import TraceApp
+import TraceiOS
+import SwiftUI
+import ViewInspector
 @testable import TraceApp
+
 
 struct TraceAppTests {
 
-    @Test func example() async throws {
-        // Write your test here and use APIs like `#expect(...)` to check expected conditions.
-        // Swift Testing Documentation
-        // https://developer.apple.com/documentation/testing
-    }
+    @Test
+    func tapText_showsTextCaptureScreen() throws {
+        let view = CaptureViewComposer.composeCaptureView()
+       
+        #expect(throws: (any Error).self) {
+            try view.inspect().find(TextCaptureView.self)
+        }
 
+        try view.inspect().find(viewWithAccessibilityIdentifier: "textOption").button().tap()
+        
+        #expect(throws: Never.self) {
+            try view.inspect().find(TextCaptureView.self)
+        }
+    }
 }
