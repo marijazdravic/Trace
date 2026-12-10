@@ -20,19 +20,25 @@ struct TraceApp: App {
 struct CaptureRootView: View {
     @Bindable var navigation: CaptureNavigation
     let capture: CaptureView
-    
+
     var body: some View {
         capture.sheet(item: $navigation.route) { route in
-            TextCaptureUIComposer.composeTextCaptureView { _ in } onClose: {
-                navigation.route = nil
+            switch route {
+            case .text(let viewModel):
+                TextCaptureView(model: viewModel)
             }
         }
     }
 }
 
 enum CaptureRoute: Identifiable {
-    case text
-    var id: Self { self }
+    case text(TextCaptureViewModel)
+
+    var id: String {
+        switch self {
+        case .text: "text"
+        }
+    }
 }
 
 @Observable
@@ -44,10 +50,16 @@ final class CaptureNavigation {
 final class CaptureViewComposer {
     static func composeCaptureView() -> some View {
         let navigation = CaptureNavigation()
-        let capture = CaptureView(onTextTap: { navigation.route = .text },
-                           onPhotoTap: {},
-                           onCollectionTap: {})
-        
+        let capture = CaptureView(
+            onTextTap: {
+                let viewModel = TextCaptureUIComposer.composeTextCaptureViewModel(
+                    save: { _ in },
+                    onClose: { navigation.route = nil })
+                navigation.route = .text(viewModel)
+            },
+            onPhotoTap: {},
+            onCollectionTap: {})
+
         return CaptureRootView(navigation: navigation, capture: capture)
     }
 }

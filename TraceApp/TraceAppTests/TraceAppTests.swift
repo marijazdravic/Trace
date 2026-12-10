@@ -29,4 +29,25 @@ struct TraceAppTests {
             try view.inspect().find(TextCaptureView.self)
         }
     }
+    
+    @Test
+    func done_dismissesTextCaptureScreen() throws {
+        let view = CaptureViewComposer.composeCaptureView()
+       
+        #expect(throws: (any Error).self) {
+            try view.inspect().find(TextCaptureView.self)
+        }
+        
+        try view.inspect().find(viewWithAccessibilityIdentifier: "textOption").button().tap()
+        
+        try view.inspect().find(ViewType.TextEditor.self, where: {
+            try $0.accessibilityIdentifier() == "textEditor"
+        }).setInput("any text")
+
+        try view.inspect().find(viewWithAccessibilityIdentifier: "doneButton").button().tap()
+        
+        #expect(throws: (any Error).self) {
+            try view.inspect().find(TextCaptureView.self)
+        }
+    }
 }
