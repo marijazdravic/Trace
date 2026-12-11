@@ -9,7 +9,7 @@ import Foundation
 
 @MainActor
 @Observable
-final class TextCaptureViewModel {
+public final class TextCaptureViewModel {
     var text = ""
     private(set) var errorMessage: String?
 

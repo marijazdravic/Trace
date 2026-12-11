@@ -1,0 +1,13 @@
+//
+//  AccessibilityID.swift
+//  TraceiOS
+//
+
+public enum AccessibilityID {
+    public static let photoOption = "photoOption"
+    public static let textOption = "textOption"
+    public static let collectionOption = "collectionOption"
+    public static let textEditor = "textEditor"
+    public static let doneButton = "doneButton"
+    public static let errorMessage = "errorMessage"
+}

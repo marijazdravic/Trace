@@ -173,15 +173,15 @@ private extension TextCaptureView {
     }
 
     func doneButton() throws -> InspectableView<ViewType.Button> {
-        try view(ViewType.Button.self, withId: "doneButton")
+        try view(ViewType.Button.self, withId: AccessibilityID.doneButton)
     }
 
     func errorMessage() -> String? {
-        try? view(ViewType.Text.self, withId: "errorMessage").string()
+        try? view(ViewType.Text.self, withId: AccessibilityID.errorMessage).string()
     }
 
     private func textEditor() throws -> InspectableView<ViewType.TextEditor> {
-        try view(ViewType.TextEditor.self, withId: "textEditor")
+        try view(ViewType.TextEditor.self, withId: AccessibilityID.textEditor)
     }
 
     private func view<T: BaseViewType>(_ type: T.Type, withId identifier: String) throws -> InspectableView<T> {

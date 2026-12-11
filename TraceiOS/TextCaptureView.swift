@@ -10,21 +10,21 @@ import SwiftUI
 public struct TextCaptureView: View {
     @Bindable private var model: TextCaptureViewModel
      
-    init(model: TextCaptureViewModel) {
+    public init(model: TextCaptureViewModel) {
         self.model = model
     }
 
     public var body: some View {
         TextEditor(text: $model.text)
-            .accessibilityIdentifier("textEditor")
+            .accessibilityIdentifier(AccessibilityID.textEditor)
 
         Button("Done", action: model.save)
-            .accessibilityIdentifier("doneButton")
+            .accessibilityIdentifier(AccessibilityID.doneButton)
             .disabled(!model.canSave)
 
         if let errorMessage = model.errorMessage {
             Text(errorMessage)
-                .accessibilityIdentifier("errorMessage")
+                .accessibilityIdentifier(AccessibilityID.errorMessage)
         }
     }
 }

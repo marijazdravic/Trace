@@ -15,9 +15,9 @@ struct CaptureViewTests {
     func init_showsCaptureOptions() {
         let sut = makeSUT()
         
-        expectOption("photoOption", in: sut)
-        expectOption("textOption", in: sut)
-        expectOption("collectionOption", in: sut)
+        expectOption(AccessibilityID.photoOption, in: sut)
+        expectOption(AccessibilityID.textOption, in: sut)
+        expectOption(AccessibilityID.collectionOption, in: sut)
     }
     
     @Test
@@ -25,7 +25,7 @@ struct CaptureViewTests {
         var tapCaptureRequest = 0
         let sut = makeSUT(onTextAction: { tapCaptureRequest += 1 })
         
-        try sut.inspect().find(viewWithAccessibilityIdentifier: "textOption").button().tap()
+        try sut.inspect().find(viewWithAccessibilityIdentifier: AccessibilityID.textOption).button().tap()
         
         #expect(tapCaptureRequest == 1)
     }
@@ -35,7 +35,7 @@ struct CaptureViewTests {
         var photoCaptureRequests = 0
         let sut = makeSUT(onPhotoAction: { photoCaptureRequests += 1 })
 
-        try sut.inspect().find(viewWithAccessibilityIdentifier: "photoOption").button().tap()
+        try sut.inspect().find(viewWithAccessibilityIdentifier: AccessibilityID.photoOption).button().tap()
 
         #expect(photoCaptureRequests == 1)
     }
@@ -46,7 +46,7 @@ struct CaptureViewTests {
         var collectionCaptureRequests = 0
         let sut = makeSUT(onCollectionAction: { collectionCaptureRequests += 1 })
 
-        try sut.inspect().find(viewWithAccessibilityIdentifier: "collectionOption").button().tap()
+        try sut.inspect().find(viewWithAccessibilityIdentifier: AccessibilityID.collectionOption).button().tap()
 
         #expect(collectionCaptureRequests == 1)
     }
