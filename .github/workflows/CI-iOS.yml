@@ -21,4 +21,4 @@ jobs:
         run: xcodebuild -version
 
       - name: Build and Test
-        run: xcodebuild clean build test -project TraceCore.xcodeproj -scheme "CI_iOS" -destination "platform=iOS Simulator,name=iPhone 17 Pro" CODE_SIGN_IDENTITY="" CODE_SIGNING_REQUIRED=NO ONLY_ACTIVE_ARCH=YES
+        run: xcodebuild clean build test -workspace TraceApp/TraceApp.xcworkspace -scheme "CI_iOS" -destination "platform=iOS Simulator,name=iPhone 17 Pro" CODE_SIGN_IDENTITY="" CODE_SIGNING_REQUIRED=NO ONLY_ACTIVE_ARCH=YES
