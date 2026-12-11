@@ -31,7 +31,7 @@ struct TraceAppTests {
     func done_dismissesTextCaptureScreen() throws {
         let sut = makeSUT()
         try sut.tapButton(withId: AccessibilityID.textOption)
-        try sut.typeText("any text")
+        try sut.typeText(anyText())
         
         try sut.tapButton(withId: AccessibilityID.doneButton)
         
@@ -43,7 +43,7 @@ struct TraceAppTests {
         var savedTraces = [Trace]()
         let sut = makeSUT(save: { savedTraces.append($0) })
         try sut.tapButton(withId: AccessibilityID.textOption)
-        try sut.typeText("any text")
+        try sut.typeText(anyText())
         
         try sut.tapButton(withId: AccessibilityID.doneButton)
         
@@ -54,6 +54,10 @@ struct TraceAppTests {
     
     private func makeSUT(save: @escaping (Trace) throws -> Void = { _ in }) -> some View {
         CaptureViewComposer.composeCaptureView(save: save)
+    }
+
+    private func anyText() -> String {
+        "any text"
     }
     
     private func expectTextCaptureScreen(
