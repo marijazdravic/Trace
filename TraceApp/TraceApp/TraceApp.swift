@@ -13,18 +13,13 @@ import TraceStorage
 
 @main
 struct TraceApp: App {
-    private let loader: TraceLoader
-    private let store: TraceStore
-    
-    init() {
-        let configuration = ModelConfiguration()
-        self.store = try! SwiftDataTraceStore(configuration: configuration)
-        self.loader = TraceLoader(store: store)
-    }
-    
+    private let root = RootViewComposer.composeRootView(openStore: {
+        try SwiftDataTraceStore(configuration: ModelConfiguration())
+    })
+
     var body: some Scene {
         WindowGroup {
-            CaptureViewComposer.composeCaptureView(save: loader.saveTrace)
+            root
         }
     }
 }
@@ -79,7 +74,7 @@ final class CaptureViewComposer {
 enum RootViewComposer {
     static let storageErrorMessage = "Your saved data isn't available right now."
 
-    static func composeRootView(openStore: @escaping () throws -> TraceStore) -> some View {
+    static func composeRootView(openStore: @escaping () throws -> TraceStore) -> RootView {
         RootView(storeOpening: StoreOpening(openStore: openStore))
     }
 }
