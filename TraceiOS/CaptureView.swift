@@ -28,18 +28,18 @@ public struct CaptureView: View {
         } label: {
             Image(systemName: "camera")
         }
-        .accessibilityIdentifier("photoOption")
+        .accessibilityIdentifier(AccessibilityID.photoOption)
         Button {
             onTextTap()
         } label: {
             Image(systemName: "pencil")
         }
-        .accessibilityIdentifier("textOption")
+        .accessibilityIdentifier(AccessibilityID.textOption)
         Button {
             onCollectionTap()
         } label: {
             Text("Collection")
         }
-        .accessibilityIdentifier("collectionOption")
+        .accessibilityIdentifier(AccessibilityID.collectionOption)
     }
 }

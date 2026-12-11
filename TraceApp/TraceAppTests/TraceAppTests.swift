@@ -17,37 +17,50 @@ struct TraceAppTests {
 
     @Test
     func tapText_showsTextCaptureScreen() throws {
-        let view = CaptureViewComposer.composeCaptureView()
-       
-        #expect(throws: (any Error).self) {
-            try view.inspect().find(TextCaptureView.self)
-        }
+        let sut = makeSUT()
 
-        try view.inspect().find(viewWithAccessibilityIdentifier: "textOption").button().tap()
-        
-        #expect(throws: Never.self) {
-            try view.inspect().find(TextCaptureView.self)
-        }
+        expectTextCaptureScreen(isShown: false, in: sut)
+
+        try sut.tapButton(withId: AccessibilityID.textOption)
+
+        expectTextCaptureScreen(isShown: true, in: sut)
     }
-    
+
     @Test
     func done_dismissesTextCaptureScreen() throws {
-        let view = CaptureViewComposer.composeCaptureView()
-       
-        #expect(throws: (any Error).self) {
-            try view.inspect().find(TextCaptureView.self)
-        }
-        
-        try view.inspect().find(viewWithAccessibilityIdentifier: "textOption").button().tap()
-        
-        try view.inspect().find(ViewType.TextEditor.self, where: {
-            try $0.accessibilityIdentifier() == "textEditor"
-        }).setInput("any text")
+        let sut = makeSUT()
+        try sut.tapButton(withId: AccessibilityID.textOption)
+        try sut.typeText("any text")
 
-        try view.inspect().find(viewWithAccessibilityIdentifier: "doneButton").button().tap()
-        
-        #expect(throws: (any Error).self) {
-            try view.inspect().find(TextCaptureView.self)
-        }
+        try sut.tapButton(withId: AccessibilityID.doneButton)
+
+        expectTextCaptureScreen(isShown: false, in: sut)
+    }
+
+    // MARK: - Helpers
+
+    private func makeSUT() -> some View {
+        CaptureViewComposer.composeCaptureView()
+    }
+
+    private func expectTextCaptureScreen(
+        isShown: Bool,
+        in sut: some View,
+        sourceLocation: SourceLocation = #_sourceLocation
+    ) {
+        let isFound = (try? sut.inspect().find(TextCaptureView.self)) != nil
+        #expect(isFound == isShown, sourceLocation: sourceLocation)
+    }
+}
+
+private extension View {
+    func tapButton(withId identifier: String) throws {
+        try inspect().find(viewWithAccessibilityIdentifier: identifier).button().tap()
+    }
+
+    func typeText(_ text: String) throws {
+        try inspect().find(ViewType.TextEditor.self, where: {
+            try $0.accessibilityIdentifier() == AccessibilityID.textEditor
+        }).setInput(text)
     }
 }
