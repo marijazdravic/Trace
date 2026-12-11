@@ -51,6 +51,17 @@ struct TraceAppTests {
         #expect(savedTraces.first?.firstText == anyText())
     }
     
+    @Test
+    func done_keepsTextCaptureScreenWhenSaveFails() throws {
+        let sut = makeSUT(save: { _ in throw anyNSError() })
+        try sut.tapButton(withId: AccessibilityID.textOption)
+        try sut.typeText(anyText())
+
+        try sut.tapButton(withId: AccessibilityID.doneButton)
+
+        expectTextCaptureScreen(isShown: true, in: sut)
+    }
+    
     // MARK: - Helpers
     
     private func makeSUT(save: @escaping (Trace) throws -> Void = { _ in }) -> some View {
@@ -59,6 +70,10 @@ struct TraceAppTests {
 
     private func anyText() -> String {
         "any text"
+    }
+
+    private func anyNSError() -> NSError {
+        NSError(domain: "any error", code: 0)
     }
     
     private func expectTextCaptureScreen(
