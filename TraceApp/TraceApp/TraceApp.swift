@@ -107,9 +107,16 @@ struct RootView: View {
         case .success(let store):
             CaptureViewComposer.composeCaptureView(save: TraceLoader(store: store).saveTrace)
         case .failure:
-            VStack {
-                Text(RootViewComposer.storageErrorMessage)
-                    .accessibilityIdentifier(AccessibilityID.storageErrorMessage)
+            ContentUnavailableView {
+                Label {
+                    Text(RootViewComposer.storageErrorMessage)
+                        .accessibilityIdentifier(AccessibilityID.storageErrorMessage)
+                } icon: {
+                    Image(systemName: "externaldrive.badge.exclamationmark")
+                }
+            } description: {
+                Text("Try opening your saved data again.")
+            } actions: {
                 Button("Try again", action: storeOpening.retry)
                     .accessibilityIdentifier(AccessibilityID.retryButton)
             }
