@@ -48,10 +48,7 @@ struct TraceAppTests {
         try sut.tapButton(withId: AccessibilityID.doneButton)
         
         #expect(savedTraces.count == 1)
-        let savedTrace = try #require(savedTraces.first)
-        let block = try #require(savedTrace.blocks.first)
-
-        #expect(block.content.text == anyText())
+        #expect(savedTraces.first?.firstText == anyText())
     }
     
     // MARK: - Helpers
@@ -83,6 +80,12 @@ private extension View {
         try inspect().find(ViewType.TextEditor.self, where: {
             try $0.accessibilityIdentifier() == AccessibilityID.textEditor
         }).setInput(text)
+    }
+}
+
+private extension Trace {
+    var firstText: String? {
+        blocks.first?.content.text
     }
 }
 
