@@ -14,7 +14,7 @@ final class CaptureViewComposer {
             onTextTap: {
                 let viewModel = TextCaptureUIComposer.composeTextCaptureViewModel(
                     save: save,
-                    onClose: { navigation.route = nil })
+                    onClose: { [weak navigation] in navigation?.route = nil })
                 navigation.route = .text(viewModel)
             },
             onPhotoTap: {},

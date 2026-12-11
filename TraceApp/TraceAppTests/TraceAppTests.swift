@@ -62,6 +62,19 @@ struct TraceAppTests {
         expectTextCaptureScreen(isShown: true, in: sut)
     }
     
+    @Test
+    func textCapture_doesNotLeakNavigationWhileSheetIsOpen() throws {
+        weak var weakNavigation: CaptureNavigation?
+
+        do {
+            let sut = CaptureViewComposer.composeCaptureView(save: { _ in })
+            weakNavigation = sut.navigation
+            try sut.tapButton(withId: AccessibilityID.textOption)
+        }
+
+        #expect(weakNavigation == nil)
+    }
+    
     // MARK: - Helpers
     
     private func makeSUT(save: @escaping (Trace) throws -> Void = { _ in }) -> some View {
