@@ -50,12 +50,8 @@ struct TraceAppTests {
         #expect(savedTraces.count == 1)
         let savedTrace = try #require(savedTraces.first)
         let block = try #require(savedTrace.blocks.first)
-        guard case .text(let content) = block.content else {
-            Issue.record("Expected text content, got \(block.content) instead")
-                return
-        }
-        
-        #expect(content.text == anyText())
+
+        #expect(block.content.text == anyText())
     }
     
     // MARK: - Helpers
@@ -87,5 +83,12 @@ private extension View {
         try inspect().find(ViewType.TextEditor.self, where: {
             try $0.accessibilityIdentifier() == AccessibilityID.textEditor
         }).setInput(text)
+    }
+}
+
+private extension BlockContent {
+    var text: String? {
+        guard case .text(let content) = self else { return nil }
+        return content.text
     }
 }
