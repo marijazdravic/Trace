@@ -10,11 +10,11 @@ import TraceCore
 import TraceiOS
 
 struct RootView<Content: View>: View {
-    let storeOpening: StoreOpening
+    let viewModel: RootViewModel
     let content: (TraceStore) -> Content
 
     var body: some View {
-        switch storeOpening.result {
+        switch viewModel.result {
         case .success(let store):
             content(store)
         case .failure:
@@ -33,7 +33,7 @@ struct RootView<Content: View>: View {
         } description: {
             Text("Try opening your saved data again.")
         } actions: {
-            Button("Try again", action: storeOpening.retry)
+            Button("Try again", action: viewModel.retry)
                 .accessibilityIdentifier(AccessibilityID.retryButton)
         }
     }

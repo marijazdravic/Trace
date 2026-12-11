@@ -1,5 +1,5 @@
 //
-//  StoreOpening.swift
+//  RootViewModel.swift
 //  TraceApp
 //
 //  Created by Marija Zdravic on 11.12.2026..
@@ -9,7 +9,7 @@ import Observation
 import TraceCore
 
 @Observable
-final class StoreOpening {
+final class RootViewModel {
     private let openStore: () throws -> TraceStore
     private(set) var result: Result<TraceStore, Error>
 
