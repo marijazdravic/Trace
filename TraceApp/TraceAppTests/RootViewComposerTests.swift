@@ -33,6 +33,24 @@ struct RootViewComposerTests {
         }
     }
 
+    @Test
+    func retry_showsCaptureScreenWhenOpeningStoreSucceeds() throws {
+        var attempts = 0
+        let sut = makeSUT(openStore: {
+            attempts += 1
+            if attempts == 1 { throw anyNSError() }
+            return TraceStoreDummy()
+        })
+        #expect(attempts == 1)
+
+        try sut.tapButton(withId: AccessibilityID.retryButton)
+
+        #expect(attempts == 2)
+        #expect(throws: Never.self) {
+            try sut.inspect().find(CaptureView.self)
+        }
+    }
+
     // MARK: - Helpers
 
     private func makeSUT(openStore: @escaping () throws -> TraceStore) -> some View {

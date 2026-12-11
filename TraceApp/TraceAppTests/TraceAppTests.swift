@@ -83,10 +83,6 @@ struct TraceAppTests {
 }
 
 private extension View {
-    func tapButton(withId identifier: String) throws {
-        try inspect().find(viewWithAccessibilityIdentifier: identifier).button().tap()
-    }
-    
     func typeText(_ text: String) throws {
         try inspect().find(ViewType.TextEditor.self, where: {
             try $0.accessibilityIdentifier() == AccessibilityID.textEditor

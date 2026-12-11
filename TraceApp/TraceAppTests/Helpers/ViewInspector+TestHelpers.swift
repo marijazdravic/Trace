@@ -12,4 +12,8 @@ extension View {
     func text(withId identifier: String) throws -> String {
         try inspect().find(viewWithAccessibilityIdentifier: identifier).text().string()
     }
+
+    func tapButton(withId identifier: String) throws {
+        try inspect().find(viewWithAccessibilityIdentifier: identifier).button().tap()
+    }
 }

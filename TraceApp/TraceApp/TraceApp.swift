@@ -79,14 +79,40 @@ final class CaptureViewComposer {
 enum RootViewComposer {
     static let storageErrorMessage = "Your saved data isn't available right now."
 
-    @ViewBuilder
     static func composeRootView(openStore: @escaping () throws -> TraceStore) -> some View {
-        switch Result(catching: openStore) {
+        RootView(storeOpening: StoreOpening(openStore: openStore))
+    }
+}
+
+@Observable
+final class StoreOpening {
+    private let openStore: () throws -> TraceStore
+    private(set) var result: Result<TraceStore, Error>
+
+    init(openStore: @escaping () throws -> TraceStore) {
+        self.openStore = openStore
+        self.result = Result(catching: openStore)
+    }
+
+    func retry() {
+        result = Result(catching: openStore)
+    }
+}
+
+struct RootView: View {
+    let storeOpening: StoreOpening
+
+    var body: some View {
+        switch storeOpening.result {
         case .success(let store):
             CaptureViewComposer.composeCaptureView(save: TraceLoader(store: store).saveTrace)
         case .failure:
-            Text(storageErrorMessage)
-                .accessibilityIdentifier(AccessibilityID.storageErrorMessage)
+            VStack {
+                Text(RootViewComposer.storageErrorMessage)
+                    .accessibilityIdentifier(AccessibilityID.storageErrorMessage)
+                Button("Try again", action: storeOpening.retry)
+                    .accessibilityIdentifier(AccessibilityID.retryButton)
+            }
         }
     }
 }
