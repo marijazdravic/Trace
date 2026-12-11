@@ -9,13 +9,14 @@ import SwiftUI
 import TraceCore
 import TraceiOS
 
-struct RootView: View {
+struct RootView<Content: View>: View {
     let storeOpening: StoreOpening
+    let content: (TraceStore) -> Content
 
     var body: some View {
         switch storeOpening.result {
         case .success(let store):
-            CaptureViewComposer.composeCaptureView(save: TraceLoader(store: store).saveTrace)
+            content(store)
         case .failure:
             storageErrorView()
         }

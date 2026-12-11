@@ -8,7 +8,7 @@ import TraceCore
 import TraceiOS
 
 final class CaptureViewComposer {
-    static func composeCaptureView(save: @escaping (Trace) throws -> Void) -> some View {
+    static func composeCaptureView(save: @escaping (Trace) throws -> Void) -> CaptureRootView {
         let navigation = CaptureNavigation()
         let capture = CaptureView(
             onTextTap: {
