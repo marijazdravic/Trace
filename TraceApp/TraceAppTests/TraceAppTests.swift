@@ -48,6 +48,14 @@ struct TraceAppTests {
         try sut.tapButton(withId: AccessibilityID.doneButton)
         
         #expect(savedTraces.count == 1)
+        let savedTrace = try #require(savedTraces.first)
+        let block = try #require(savedTrace.blocks.first)
+        guard case .text(let content) = block.content else {
+            Issue.record("Expected text content, got \(block.content) instead")
+                return
+        }
+        
+        #expect(content.text == anyText())
     }
     
     // MARK: - Helpers
