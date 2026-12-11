@@ -19,4 +19,12 @@ enum CaptureRoute: Identifiable {
 @Observable
 final class CaptureNavigation {
     var route: CaptureRoute?
+
+    func showTextCapture(_ viewModel: TextCaptureViewModel) {
+        route = .text(viewModel)
+    }
+
+    func dismiss() {
+        route = nil
+    }
 }
