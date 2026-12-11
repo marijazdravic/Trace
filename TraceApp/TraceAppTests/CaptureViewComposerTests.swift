@@ -1,5 +1,5 @@
 //
-//  TraceAppTests.swift
+//  CaptureViewComposerTests.swift
 //  TraceAppTests
 //
 //  Created by Marija Zdravic on 09.12.2026..
@@ -14,7 +14,7 @@ import TraceCore
 @testable import TraceApp
 
 
-struct TraceAppTests {
+struct CaptureViewComposerTests {
     
     @Test
     func tapText_showsTextCaptureScreen() throws {
