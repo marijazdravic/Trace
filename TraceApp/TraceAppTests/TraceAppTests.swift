@@ -85,13 +85,7 @@ private extension View {
 
 private extension Trace {
     var firstText: String? {
-        blocks.first?.content.text
-    }
-}
-
-private extension BlockContent {
-    var text: String? {
-        guard case .text(let content) = self else { return nil }
+        guard case .text(let content)? = blocks.first?.content else { return nil }
         return content.text
     }
 }
