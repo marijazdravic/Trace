@@ -10,39 +10,52 @@ import TraceApp
 import TraceiOS
 import SwiftUI
 import ViewInspector
+import TraceCore
 @testable import TraceApp
 
 
 struct TraceAppTests {
-
+    
     @Test
     func tapText_showsTextCaptureScreen() throws {
         let sut = makeSUT()
-
+        
         expectTextCaptureScreen(isShown: false, in: sut)
-
+        
         try sut.tapButton(withId: AccessibilityID.textOption)
-
+        
         expectTextCaptureScreen(isShown: true, in: sut)
     }
-
+    
     @Test
     func done_dismissesTextCaptureScreen() throws {
         let sut = makeSUT()
         try sut.tapButton(withId: AccessibilityID.textOption)
         try sut.typeText("any text")
-
+        
         try sut.tapButton(withId: AccessibilityID.doneButton)
-
+        
         expectTextCaptureScreen(isShown: false, in: sut)
     }
-
-    // MARK: - Helpers
-
-    private func makeSUT() -> some View {
-        CaptureViewComposer.composeCaptureView()
+    
+    @Test
+    func done_savesTraceWithTypedText() throws {
+        var savedTraces = [Trace]()
+        let sut = makeSUT(save: { savedTraces.append($0) })
+        try sut.tapButton(withId: AccessibilityID.textOption)
+        try sut.typeText("any text")
+        
+        try sut.tapButton(withId: AccessibilityID.doneButton)
+        
+        #expect(savedTraces.count == 1)
     }
-
+    
+    // MARK: - Helpers
+    
+    private func makeSUT(save: @escaping (Trace) throws -> Void = { _ in }) -> some View {
+        CaptureViewComposer.composeCaptureView(save: save)
+    }
+    
     private func expectTextCaptureScreen(
         isShown: Bool,
         in sut: some View,
@@ -57,7 +70,7 @@ private extension View {
     func tapButton(withId identifier: String) throws {
         try inspect().find(viewWithAccessibilityIdentifier: identifier).button().tap()
     }
-
+    
     func typeText(_ text: String) throws {
         try inspect().find(ViewType.TextEditor.self, where: {
             try $0.accessibilityIdentifier() == AccessibilityID.textEditor

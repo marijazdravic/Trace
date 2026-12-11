@@ -6,13 +6,25 @@
 //
 
 import SwiftUI
+import SwiftData
 import TraceiOS
+import TraceCore
+import TraceStorage
 
 @main
 struct TraceApp: App {
+    private let loader: TraceLoader
+    private let store: TraceStore
+    
+    init() {
+        let configuration = ModelConfiguration()
+        self.store = try! SwiftDataTraceStore(configuration: configuration)
+        self.loader = TraceLoader(store: store)
+    }
+    
     var body: some Scene {
         WindowGroup {
-            CaptureViewComposer.composeCaptureView()
+            CaptureViewComposer.composeCaptureView(save: loader.saveTrace)
         }
     }
 }
@@ -48,12 +60,12 @@ final class CaptureNavigation {
 
 
 final class CaptureViewComposer {
-    static func composeCaptureView() -> some View {
+    static func composeCaptureView(save: @escaping (Trace) throws -> Void) -> some View {
         let navigation = CaptureNavigation()
         let capture = CaptureView(
             onTextTap: {
                 let viewModel = TextCaptureUIComposer.composeTextCaptureViewModel(
-                    save: { _ in },
+                    save: save,
                     onClose: { navigation.route = nil })
                 navigation.route = .text(viewModel)
             },
