@@ -1,5 +1,5 @@
 //
-//  AppLaunchTests.swift
+//  RootViewComposerTests.swift
 //  TraceAppTests
 //
 //  Created by Marija Zdravic on 11.12.2026..
@@ -13,10 +13,10 @@ import TraceiOS
 import ViewInspector
 @testable import TraceApp
 
-struct AppLaunchTests {
+struct RootViewComposerTests {
 
     @Test
-    func launch_showsStorageErrorWhenOpeningStoreFails() throws {
+    func compose_showsStorageErrorWhenOpeningStoreFails() throws {
         let sut = makeSUT(openStore: { throw anyNSError() })
 
         let message = try sut.text(withId: AccessibilityID.storageErrorMessage)
@@ -25,7 +25,7 @@ struct AppLaunchTests {
     }
 
     @Test
-    func launch_showsCaptureScreenWhenOpeningStoreSucceeds() throws {
+    func compose_showsCaptureScreenWhenOpeningStoreSucceeds() throws {
         let sut = makeSUT(openStore: { TraceStoreDummy() })
 
         #expect(throws: Never.self) {
