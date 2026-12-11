@@ -10,4 +10,5 @@ public enum AccessibilityID {
     public static let textEditor = "textEditor"
     public static let doneButton = "doneButton"
     public static let errorMessage = "errorMessage"
+    public static let storageErrorMessage = "storageErrorMessage"
 }

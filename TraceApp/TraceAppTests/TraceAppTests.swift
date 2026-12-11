@@ -72,10 +72,6 @@ struct TraceAppTests {
         "any text"
     }
 
-    private func anyNSError() -> NSError {
-        NSError(domain: "any error", code: 0)
-    }
-    
     private func expectTextCaptureScreen(
         isShown: Bool,
         in sut: some View,
