@@ -9,18 +9,18 @@ import TraceCore
 import Testing
 
 protocol DraftStore {
-    func save()
+    func save(_ text: String)
 }
 
 final class DraftLoader {
-    let store: DraftStore
+    private let store: DraftStore
     
     init(store: DraftStore) {
         self.store = store
     }
     
-    func save() {
-        store.save()
+    func saveDraft(_ text: TextContent) {
+        store.save(text.text)
     }
 }
 
@@ -35,10 +35,11 @@ struct SaveDraftUseCaseTests {
     @Test
     func saveDraft_requestsTextSaving() {
         let (sut, store) = makeSUT()
+        let text = TextContent("any text")!
         
-        sut.save()
+        sut.saveDraft(text)
         
-        #expect(store.receivedMessages == [.save])
+        #expect(store.receivedMessages == [.save(text.text)])
     }
     
     // MARK: - Helpers
@@ -51,14 +52,14 @@ struct SaveDraftUseCaseTests {
     }
     
     private final class DraftStoreSpy: DraftStore {
-        enum Message {
-            case save
+        enum Message: Equatable {
+            case save(String)
         }
         
         var receivedMessages = [Message]()
         
-        func save() {
-            receivedMessages.append(.save)
+        func save(_ text: String) {
+            receivedMessages.append(.save(text))
         }
     }
 }
