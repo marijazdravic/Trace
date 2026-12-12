@@ -59,6 +59,15 @@ struct SaveDraftUseCaseTests {
         }
     }
 
+    @Test
+    func saveDraft_succeedsOnStoreSaveSuccess() {
+        let (sut, _) = makeSUT()
+
+        #expect(throws: Never.self) {
+            try sut.saveDraft(anyTextContent())
+        }
+    }
+
     // MARK: - Helpers
     
     private func makeSUT() -> (sut: DraftLoader, store: DraftStoreSpy) {
