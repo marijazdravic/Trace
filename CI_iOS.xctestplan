@@ -3,7 +3,9 @@
     {
       "id" : "E163ABCA-F933-44E5-92D2-B014B962C51E",
       "name" : "Test Scheme Action",
-      "options" : {}
+      "options" : {
+
+      }
     }
   ],
   "defaultOptions" : {
@@ -56,6 +58,13 @@
         "containerPath" : "container:TraceCore.xcodeproj",
         "identifier" : "E3C9BF2D30C4B09000EEC194",
         "name" : "TraceiOSTests"
+      }
+    },
+    {
+      "target" : {
+        "containerPath" : "container:TraceApp\/TraceApp.xcodeproj",
+        "identifier" : "E3F22B8F30C99DB700240CBB",
+        "name" : "TraceAppTests"
       }
     }
   ],

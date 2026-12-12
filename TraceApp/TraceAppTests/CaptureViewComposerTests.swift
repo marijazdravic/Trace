@@ -1,5 +1,5 @@
 //
-//  TraceAppTests.swift
+//  CaptureViewComposerTests.swift
 //  TraceAppTests
 //
 //  Created by Marija Zdravic on 09.12.2026..
@@ -14,7 +14,7 @@ import TraceCore
 @testable import TraceApp
 
 
-struct TraceAppTests {
+struct CaptureViewComposerTests {
     
     @Test
     func tapText_showsTextCaptureScreen() throws {
@@ -62,6 +62,19 @@ struct TraceAppTests {
         expectTextCaptureScreen(isShown: true, in: sut)
     }
     
+    @Test
+    func textCapture_doesNotLeakNavigationWhileSheetIsOpen() throws {
+        weak var weakNavigation: CaptureNavigation?
+
+        do {
+            let sut = CaptureViewComposer.composeCaptureView(save: { _ in })
+            weakNavigation = sut.navigation
+            try sut.tapButton(withId: AccessibilityID.textOption)
+        }
+
+        #expect(weakNavigation == nil)
+    }
+    
     // MARK: - Helpers
     
     private func makeSUT(save: @escaping (Trace) throws -> Void = { _ in }) -> some View {
@@ -72,10 +85,6 @@ struct TraceAppTests {
         "any text"
     }
 
-    private func anyNSError() -> NSError {
-        NSError(domain: "any error", code: 0)
-    }
-    
     private func expectTextCaptureScreen(
         isShown: Bool,
         in sut: some View,
@@ -87,10 +96,6 @@ struct TraceAppTests {
 }
 
 private extension View {
-    func tapButton(withId identifier: String) throws {
-        try inspect().find(viewWithAccessibilityIdentifier: identifier).button().tap()
-    }
-    
     func typeText(_ text: String) throws {
         try inspect().find(ViewType.TextEditor.self, where: {
             try $0.accessibilityIdentifier() == AccessibilityID.textEditor

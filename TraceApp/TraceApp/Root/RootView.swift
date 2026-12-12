@@ -1,0 +1,40 @@
+//
+//  RootView.swift
+//  TraceApp
+//
+//  Created by Marija Zdravic on 11.12.2026..
+//
+
+import SwiftUI
+import TraceCore
+import TraceiOS
+
+struct RootView<Content: View>: View {
+    let viewModel: RootViewModel
+    let content: (TraceStore) -> Content
+
+    var body: some View {
+        switch viewModel.result {
+        case .success(let store):
+            content(store)
+        case .failure:
+            storageErrorView()
+        }
+    }
+
+    private func storageErrorView() -> some View {
+        ContentUnavailableView {
+            Label {
+                Text(RootViewComposer.storageErrorMessage)
+                    .accessibilityIdentifier(AccessibilityID.storageErrorMessage)
+            } icon: {
+                Image(systemName: "externaldrive.badge.exclamationmark")
+            }
+        } description: {
+            Text("Try opening your saved data again.")
+        } actions: {
+            Button("Try again", action: viewModel.retry)
+                .accessibilityIdentifier(AccessibilityID.retryButton)
+        }
+    }
+}
