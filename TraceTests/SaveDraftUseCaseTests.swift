@@ -10,6 +10,7 @@ import Testing
 
 protocol DraftStore {
     func save(_ text: String) throws
+    func load()
 }
 
 final class DraftLoader {
@@ -29,6 +30,10 @@ final class DraftLoader {
         } catch {
             throw SaveError.failed
         }
+    }
+    
+    func loadDraft() {
+        store.load()
     }
 }
 
@@ -68,6 +73,15 @@ struct SaveDraftUseCaseTests {
         }
     }
 
+    @Test
+    func loadDraft_requestsStoreRetrieval() {
+        let (sut, store) = makeSUT()
+        
+        sut.loadDraft()
+        
+        #expect(store.receivedMessages == [.retrieve])
+    }
+
     // MARK: - Helpers
     
     private func makeSUT() -> (sut: DraftLoader, store: DraftStoreSpy) {
@@ -80,6 +94,7 @@ struct SaveDraftUseCaseTests {
     private final class DraftStoreSpy: DraftStore {
         enum Message: Equatable {
             case save(String)
+            case retrieve
         }
         
         private(set)var receivedMessages = [Message]()
@@ -90,6 +105,10 @@ struct SaveDraftUseCaseTests {
             if let error = saveError {
                 throw error
             }
+        }
+        
+        func load() {
+            receivedMessages.append(.retrieve)
         }
         
         func completeSave(with error: Error) {
