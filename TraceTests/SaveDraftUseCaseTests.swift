@@ -33,7 +33,7 @@ struct SaveDraftUseCaseTests {
     }
     
     @Test
-    func saveDraft_requestsTextSaving() {
+    func saveDraft_requestsSavingOfProvidedText() {
         let (sut, store) = makeSUT()
         let text = TextContent("any text")!
         
