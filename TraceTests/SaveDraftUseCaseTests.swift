@@ -9,18 +9,26 @@ import TraceCore
 import Testing
 
 protocol DraftStore {
-    func save(_ text: String)
+    func save(_ text: String) throws
 }
 
 final class DraftLoader {
+    enum SaveError: Error {
+        case failed
+    }
+    
     private let store: DraftStore
     
     init(store: DraftStore) {
         self.store = store
     }
     
-    func saveDraft(_ text: TextContent) {
-        store.save(text.text)
+    func saveDraft(_ text: TextContent) throws {
+        do {
+            try store.save(text.text)
+        } catch {
+            throw SaveError.failed
+        }
     }
 }
 
@@ -33,14 +41,24 @@ struct SaveDraftUseCaseTests {
     }
     
     @Test
-    func saveDraft_requestsSavingOfProvidedText() {
+    func saveDraft_requestsSavingOfProvidedText() throws {
         let (sut, store) = makeSUT()
 
-        sut.saveDraft(anyTextContent("an idea"))
+        try sut.saveDraft(anyTextContent("an idea"))
 
         #expect(store.receivedMessages == [.save("an idea")])
     }
-    
+
+    @Test
+    func saveDraft_failsOnStoreSaveError() throws {
+        let (sut, store) = makeSUT()
+        store.completeSave(with: anyNSError())
+
+        #expect(throws: DraftLoader.SaveError.failed) {
+            try sut.saveDraft(anyTextContent("an idea"))
+        }
+    }
+
     // MARK: - Helpers
     
     private func makeSUT() -> (sut: DraftLoader, store: DraftStoreSpy) {
@@ -55,10 +73,18 @@ struct SaveDraftUseCaseTests {
             case save(String)
         }
         
-        private(set) var receivedMessages = [Message]()
+        private(set)var receivedMessages = [Message]()
+        private(set)var saveError: Error?
         
-        func save(_ text: String) {
+        func save(_ text: String) throws {
             receivedMessages.append(.save(text))
+            if let error = saveError {
+                throw error
+            }
+        }
+        
+        func completeSave(with error: Error) {
+            saveError = error
         }
     }
 }
