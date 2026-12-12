@@ -44,9 +44,9 @@ struct SaveDraftUseCaseTests {
     func saveDraft_requestsSavingOfProvidedText() throws {
         let (sut, store) = makeSUT()
 
-        try sut.saveDraft(anyTextContent("an idea"))
+        try sut.saveDraft(anyTextContent(anyText()))
 
-        #expect(store.receivedMessages == [.save("an idea")])
+        #expect(store.receivedMessages == [.save(anyText())])
     }
 
     @Test
@@ -55,7 +55,7 @@ struct SaveDraftUseCaseTests {
         store.completeSave(with: anyNSError())
 
         #expect(throws: DraftLoader.SaveError.failed) {
-            try sut.saveDraft(anyTextContent("an idea"))
+            try sut.saveDraft(anyTextContent())
         }
     }
 

@@ -16,7 +16,11 @@ func anyDate() -> Date {
     Date(timeIntervalSince1970: 1_700_000_000)
 }
 
-func anyTextContent(_ text: String = "an idea") -> TextContent {
+func anyText() -> String {
+    "an idea"
+}
+
+func anyTextContent(_ text: String = anyText()) -> TextContent {
     TextContent(text)!
 }
 
