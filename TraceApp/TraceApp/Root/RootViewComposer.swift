@@ -15,7 +15,7 @@ enum RootViewComposer {
         RootView(
             viewModel: RootViewModel(
                 result: Result(catching: openStore),
-                reopen: { Result(catching: openStore)}),
+                reopen: { Result(catching: openStore) }),
             content: { store in
                 CaptureViewComposer.composeCaptureView(save: TraceLoader(store: store).saveTrace)
             })
