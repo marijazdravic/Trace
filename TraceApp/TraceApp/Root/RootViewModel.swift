@@ -10,15 +10,16 @@ import TraceCore
 
 @Observable
 final class RootViewModel {
-    private let openStore: () throws -> TraceStore
     private(set) var result: Result<TraceStore, Error>
+    private let reopen: () -> Result<TraceStore, Error>
 
-    init(openStore: @escaping () throws -> TraceStore) {
-        self.openStore = openStore
-        self.result = Result(catching: openStore)
+    init(result: Result<TraceStore, Error>,
+         reopen: @escaping () -> Result<TraceStore, Error>) {
+        self.result = result
+        self.reopen = reopen
     }
 
     func retry() {
-        result = Result(catching: openStore)
+        result = reopen()
     }
 }

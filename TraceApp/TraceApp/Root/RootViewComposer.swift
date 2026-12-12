@@ -13,7 +13,9 @@ enum RootViewComposer {
 
     static func composeRootView(openStore: @escaping () throws -> TraceStore) -> RootView<CaptureRootView> {
         RootView(
-            viewModel: RootViewModel(openStore: openStore),
+            viewModel: RootViewModel(
+                result: Result(catching: openStore),
+                reopen: { Result(catching: openStore)}),
             content: { store in
                 CaptureViewComposer.composeCaptureView(save: TraceLoader(store: store).saveTrace)
             })
