@@ -16,6 +16,10 @@ func anyDate() -> Date {
     Date(timeIntervalSince1970: 1_700_000_000)
 }
 
+func anyTextContent(_ text: String = "an idea") -> TextContent {
+    TextContent(text)!
+}
+
 func anyPhotoBlock(id: UUID = UUID(), data: Data = anyData(), createdAt: Date = anyDate()) -> Block {
     Block(id: id, createdAt: createdAt, content: .photo(Photo(data: data)!))
 }
