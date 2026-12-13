@@ -55,7 +55,7 @@ struct SaveDraftUseCaseTests {
     @Test
     func saveDraft_requestsSavingOfProvidedText() throws {
         let (sut, store) = makeSUT()
-        let text = " first idea\nsecond idea "
+        let text = anyTextWithWhitespace()
 
         try sut.saveDraft(anyTextContent(text))
 
@@ -103,7 +103,7 @@ struct SaveDraftUseCaseTests {
     @Test
     func loadDraft_deliversStoredText() throws {
         let (sut, store) = makeSUT()
-        let text = " first idea\nsecond idea "
+        let text = anyTextWithWhitespace()
         store.completeRetrieval(with: .success(text))
 
         let draft = try sut.loadDraft()
@@ -132,6 +132,10 @@ struct SaveDraftUseCaseTests {
     }
 
     // MARK: - Helpers
+
+    private func anyTextWithWhitespace() -> String {
+        " first idea\nsecond idea "
+    }
     
     private func makeSUT() -> (sut: DraftLoader, store: DraftStoreSpy) {
         let store = DraftStoreSpy()
