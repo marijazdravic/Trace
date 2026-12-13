@@ -10,7 +10,7 @@ import Testing
 
 protocol DraftStore {
     func save(_ text: String) throws
-    func load() -> String?
+    func retrieve() -> String?
 }
 
 final class DraftLoader {
@@ -33,7 +33,7 @@ final class DraftLoader {
     }
     
     func loadDraft() -> String? {
-        store.load()
+        store.retrieve()
     }
 }
 
@@ -116,7 +116,7 @@ struct SaveDraftUseCaseTests {
             }
         }
         
-        func load() -> String? {
+        func retrieve() -> String? {
             receivedMessages.append(.retrieve)
             return nil
         }
