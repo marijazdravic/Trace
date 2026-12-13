@@ -11,10 +11,9 @@ import TraceCore
 
 extension SwiftDataStore: TraceStore {
 
-    private struct DuplicateIDError: Swift.Error {}
-
     public enum Error: Swift.Error {
         case emptyTrace
+        case duplicateID
     }
 
     public func retrieve() throws -> [LocalTrace] {
@@ -52,7 +51,7 @@ extension SwiftDataStore: TraceStore {
         )
 
         if try context.fetchCount(descriptor) > 0 {
-            throw DuplicateIDError()
+            throw SwiftDataStore.Error.duplicateID
         }
     }
 }

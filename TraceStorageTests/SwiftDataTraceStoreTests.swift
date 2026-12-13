@@ -125,7 +125,7 @@ struct SwiftDataTraceStoreTests {
         let secondTrace = anyLocalTrace(id: firstTrace.id, blocks: [anyLocalPhotoBlock(data: Data([0x02]))])
         try sut.insert(firstTrace)
         
-        #expect(throws: (any Error).self) {
+        #expect(throws: SwiftDataStore.Error.duplicateID) {
             try sut.insert(secondTrace)
         }
     }
