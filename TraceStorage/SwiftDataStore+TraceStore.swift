@@ -23,8 +23,9 @@ extension SwiftDataStore: TraceStore {
     }
 
     public func insert(_ trace: LocalTrace) throws {
+        guard !trace.blocks.isEmpty else { throw Error.emptyTrace }
+
         let context = makeContext()
-        try validate(trace)
         try rejectDuplicateID(trace.id, in: context)
         context.insert(TraceRecord(trace))
         try context.save()
@@ -45,18 +46,6 @@ extension SwiftDataStore: TraceStore {
 
         if try context.fetchCount(descriptor) > 0 {
             throw SwiftDataStore.Error.duplicateID
-        }
-    }
-    
-    private func makeContext() -> ModelContext {
-        let context = ModelContext(modelContainer)
-        context.autosaveEnabled = false
-        return context
-    }
-    
-    private func validate(_ trace: LocalTrace) throws {
-        if trace.blocks.isEmpty {
-            throw SwiftDataStore.Error.emptyTrace
         }
     }
 }
