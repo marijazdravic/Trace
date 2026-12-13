@@ -37,6 +37,18 @@ struct SwiftDataDraftStoreTests {
         #expect(try sut.retrieveDraft() == text)
     }
 
+    @Test
+    func saveDraft_replacesPreviouslySavedDraft() throws {
+        let sut = try makeSUT()
+        let text = anyTextWithWhitespace()
+        let newText = anyText()
+        
+        try sut.saveDraft(text)
+        try sut.saveDraft(newText)
+
+        #expect(try sut.retrieveDraft() == newText)
+    }
+
     // MARK: - Helpers
 
     private func makeSUT() throws -> SwiftDataStore {
