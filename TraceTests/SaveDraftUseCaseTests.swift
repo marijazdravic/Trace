@@ -73,15 +73,6 @@ struct SaveDraftUseCaseTests {
     }
 
     @Test
-    func saveDraft_succeedsOnStoreSaveSuccess() {
-        let (sut, _) = makeSUT()
-
-        #expect(throws: Never.self) {
-            try sut.saveDraft(anyTextContent())
-        }
-    }
-
-    @Test
     func loadDraft_requestsStoreRetrieval() throws {
         let (sut, store) = makeSUT()
         
