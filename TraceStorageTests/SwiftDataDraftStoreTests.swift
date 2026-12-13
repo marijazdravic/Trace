@@ -14,7 +14,15 @@ struct SwiftDataDraftStoreTests {
 
     @Test
     func retrieveDraft_deliversNoDraftOnEmptyStore() throws {
-        let sut = try SwiftDataStore(configuration: ModelConfiguration(isStoredInMemoryOnly: true))
+        let sut = try makeSUT()
+
         #expect(try sut.retrieveDraft() == nil)
+    }
+
+    // MARK: - Helpers
+
+    private func makeSUT() throws -> SwiftDataStore {
+        let configuration = ModelConfiguration(isStoredInMemoryOnly: true)
+        return try SwiftDataStore(configuration: configuration)
     }
 }
