@@ -11,6 +11,7 @@ import Testing
 protocol DraftStore {
     func saveDraft(_ text: String) throws
     func retrieveDraft() throws -> String?
+    func deleteDraft()
 }
 
 final class DraftLoader {
@@ -41,6 +42,10 @@ final class DraftLoader {
         catch {
             throw Error.retrievalFailure
         }
+    }
+    
+    func discardDraft() {
+        store.deleteDraft()
     }
 }
 
@@ -122,6 +127,15 @@ struct SaveDraftUseCaseTests {
         }
     }
 
+    @Test
+    func discardDraft_requestsStoreDeletion() {
+        let (sut, store) = makeSUT()
+        
+        sut.discardDraft()
+
+        #expect(store.receivedMessages == [.deleteDraft])
+    }
+
     // MARK: - Helpers
 
     private func anyTextWithWhitespace() -> String {
@@ -139,6 +153,7 @@ struct SaveDraftUseCaseTests {
         enum Message: Equatable {
             case saveDraft(String)
             case retrieveDraft
+            case deleteDraft
         }
         
         private(set)var receivedMessages = [Message]()
@@ -156,6 +171,11 @@ struct SaveDraftUseCaseTests {
             receivedMessages.append(.retrieveDraft)
             return try retrievalResult.get()
         }
+        
+        func deleteDraft() {
+            receivedMessages.append(.deleteDraft)
+        }
+
         
         func completeSave(with error: Error) {
             saveError = error
