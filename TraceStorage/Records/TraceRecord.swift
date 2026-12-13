@@ -41,16 +41,20 @@ extension TraceRecord {
     var localBlocks: [LocalBlock] {
         blocks
             .sorted { $0.position < $1.position }
-            .compactMap { block in
-                switch block {
-                case let photo as PhotoBlockRecord:
-                    return LocalBlock(id: block.id, createdAt: block.createdAt, content: .photo(photo.data))
-                case let text as TextBlockRecord:
-                    return LocalBlock(id: block.id, createdAt: block.createdAt, content: .text(text.text))
-                default:
-                    return nil
-                }
-            }
+            .compactMap { $0.toLocalBlock() }
+    }
+}
+
+private extension BlockRecord {
+    func toLocalBlock() -> LocalBlock? {
+        switch self {
+        case let photo as PhotoBlockRecord:
+            return LocalBlock(id: id, createdAt: createdAt, content: .photo(photo.data))
+        case let text as TextBlockRecord:
+            return LocalBlock(id: id, createdAt: createdAt, content: .text(text.text))
+        default:
+            return nil
+        }
     }
 }
 
