@@ -109,10 +109,10 @@ struct SaveDraftUseCaseTests {
         #expect(draft == TextContent(anyText()))
     }
 
-    @Test
-    func loadDraft_deliversNoDraftOnBlankStoredText() throws {
+    @Test(arguments: ["", " ", " \n "])
+    func loadDraft_deliversNoDraftOnBlankStoredText(blankText: String) throws {
         let (sut, store) = makeSUT()
-        store.completeRetrieval(with: .success(""))
+        store.completeRetrieval(with: .success(blankText))
 
         let draft = try sut.loadDraft()
 
