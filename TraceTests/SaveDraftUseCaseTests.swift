@@ -85,7 +85,8 @@ struct SaveDraftUseCaseTests {
 
     @Test
     func loadDraft_deliversNoDraftOnEmptyStore() {
-        let (sut, _) = makeSUT()
+        let (sut, store) = makeSUT()
+        store.completeRetrieval(with: nil)
 
         let draft = sut.loadDraft()
         
@@ -137,7 +138,7 @@ struct SaveDraftUseCaseTests {
             saveError = error
         }
         
-        func completeRetrieval(with result: String) {
+        func completeRetrieval(with result: String?) {
             retrievalResult = result
         }
     }
