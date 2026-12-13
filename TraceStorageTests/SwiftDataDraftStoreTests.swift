@@ -30,10 +30,11 @@ struct SwiftDataDraftStoreTests {
     @Test
     func retrieveDraft_deliversStoredTextAfterSaving() throws {
         let sut = try makeSUT()
-        
-        try sut.saveDraft("an idea")
+        let text = anyTextWithWhitespace()
 
-        #expect(try sut.retrieveDraft() == "an idea")
+        try sut.saveDraft(text)
+
+        #expect(try sut.retrieveDraft() == text)
     }
 
     // MARK: - Helpers
