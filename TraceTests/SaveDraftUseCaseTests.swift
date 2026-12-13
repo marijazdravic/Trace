@@ -9,8 +9,8 @@ import TraceCore
 import Testing
 
 protocol DraftStore {
-    func save(_ text: String) throws
-    func retrieve() throws -> String?
+    func saveDraft(_ text: String) throws
+    func retrieveDraft() throws -> String?
 }
 
 final class DraftLoader {
@@ -27,7 +27,7 @@ final class DraftLoader {
     
     func saveDraft(_ text: TextContent) throws {
         do {
-            try store.save(text.text)
+            try store.saveDraft(text.text)
         } catch {
             throw Error.saveFailure
         }
@@ -35,7 +35,7 @@ final class DraftLoader {
     
     func loadDraft() throws -> TextContent? {
         do {
-            guard let text = try store.retrieve() else { return nil }
+            guard let text = try store.retrieveDraft() else { return nil }
             return TextContent(text)
         }
         catch {
@@ -59,7 +59,7 @@ struct SaveDraftUseCaseTests {
 
         try sut.saveDraft(anyTextContent(text))
 
-        #expect(store.receivedMessages == [.save(text)])
+        #expect(store.receivedMessages == [.saveDraft(text)])
     }
 
     @Test
@@ -78,7 +78,7 @@ struct SaveDraftUseCaseTests {
         
         _ = try sut.loadDraft()
         
-        #expect(store.receivedMessages == [.retrieve])
+        #expect(store.receivedMessages == [.retrieveDraft])
     }
 
     @Test
@@ -137,23 +137,23 @@ struct SaveDraftUseCaseTests {
     
     private final class DraftStoreSpy: DraftStore {
         enum Message: Equatable {
-            case save(String)
-            case retrieve
+            case saveDraft(String)
+            case retrieveDraft
         }
         
         private(set)var receivedMessages = [Message]()
         private(set)var saveError: Error?
         private var retrievalResult: Result<String?, Error> = .success(nil)
         
-        func save(_ text: String) throws {
-            receivedMessages.append(.save(text))
+        func saveDraft(_ text: String) throws {
+            receivedMessages.append(.saveDraft(text))
             if let error = saveError {
                 throw error
             }
         }
         
-        func retrieve() throws -> String? {
-            receivedMessages.append(.retrieve)
+        func retrieveDraft() throws -> String? {
+            receivedMessages.append(.retrieveDraft)
             return try retrievalResult.get()
         }
         
