@@ -19,10 +19,7 @@ extension SwiftDataStore: TraceStore {
     public func retrieve() throws -> [LocalTrace] {
         let context = makeContext()
         return try context.fetch(FetchDescriptor<TraceRecord>())
-            .map {
-                LocalTrace(id: $0.id, createdAt: $0.createdAt,
-                           blocks: $0.localBlocks)
-            }
+            .map { $0.toLocalTrace() }
     }
 
     public func insert(_ trace: LocalTrace) throws {

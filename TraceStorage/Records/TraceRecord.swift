@@ -23,25 +23,28 @@ final class TraceRecord {
 
 extension TraceRecord {
     convenience init(_ trace: LocalTrace) {
-        self.init(
-            id: trace.id,
-            createdAt: trace.createdAt,
-            blocks: Self.makeBlocksFrom(trace.blocks)
-        )
+        let blocks = trace.blocks.enumerated().map { position, block in
+            block.toRecord(at: position)
+        }
+        self.init(id: trace.id, createdAt: trace.createdAt, blocks: blocks)
+    }
+
+    func toLocalTrace() -> LocalTrace {
+        let localBlocks = blocks
+            .sorted { $0.position < $1.position }
+            .compactMap { $0.toLocalBlock() }
+        return LocalTrace(id: id, createdAt: createdAt, blocks: localBlocks)
     }
 }
 
-extension TraceRecord {
-    private static func makeBlocksFrom(_ blocks: [LocalBlock]) -> [BlockRecord] {
-        blocks.enumerated().map { position, block in
-            block.toRecord(at: position)
+private extension LocalBlock {
+    func toRecord(at position: Int) -> BlockRecord {
+        switch content {
+        case let .photo(data):
+            return PhotoBlockRecord(id: id, createdAt: createdAt, position: position, data: data)
+        case let .text(text):
+            return TextBlockRecord(id: id, createdAt: createdAt, position: position, text: text)
         }
-    }
-
-    var localBlocks: [LocalBlock] {
-        blocks
-            .sorted { $0.position < $1.position }
-            .compactMap { $0.toLocalBlock() }
     }
 }
 
@@ -54,17 +57,6 @@ private extension BlockRecord {
             return LocalBlock(id: id, createdAt: createdAt, content: .text(text.text))
         default:
             return nil
-        }
-    }
-}
-
-private extension LocalBlock {
-    func toRecord(at position: Int) -> BlockRecord {
-        switch content {
-        case let .photo(data):
-            return PhotoBlockRecord(id: id, createdAt: createdAt, position: position, data: data)
-        case let .text(text):
-            return TextBlockRecord(id: id, createdAt: createdAt, position: position, text: text)
         }
     }
 }
