@@ -32,16 +32,9 @@ extension TraceRecord {
 }
 
 extension TraceRecord {
-
-    private static func makeBlocksFrom(_ localBlocks: [LocalBlock]) -> [BlockRecord] {
-        localBlocks.enumerated().map { position, localBlock -> BlockRecord in
-            switch localBlock.content {
-            case let .photo(data):
-                return PhotoBlockRecord(id: localBlock.id, createdAt: localBlock.createdAt, position: position, data: data)
-
-            case let .text(text):
-                return TextBlockRecord(id: localBlock.id, createdAt: localBlock.createdAt, position: position, text: text)
-            }
+    private static func makeBlocksFrom(_ blocks: [LocalBlock]) -> [BlockRecord] {
+        blocks.enumerated().map { position, block in
+            block.toRecord(at: position)
         }
     }
 
@@ -58,5 +51,16 @@ extension TraceRecord {
                     return nil
                 }
             }
+    }
+}
+
+private extension LocalBlock {
+    func toRecord(at position: Int) -> BlockRecord {
+        switch content {
+        case let .photo(data):
+            return PhotoBlockRecord(id: id, createdAt: createdAt, position: position, data: data)
+        case let .text(text):
+            return TextBlockRecord(id: id, createdAt: createdAt, position: position, text: text)
+        }
     }
 }
