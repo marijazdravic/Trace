@@ -8,52 +8,6 @@
 import TraceCore
 import Testing
 
-protocol DraftStore {
-    func saveDraft(_ text: String) throws
-    func retrieveDraft() throws -> String?
-    func deleteDraft() throws
-}
-
-final class DraftLoader {
-    enum Error: Swift.Error {
-        case saveFailure
-        case retrievalFailure
-        case deletionFailure
-    }
-    
-    private let store: DraftStore
-    
-    init(store: DraftStore) {
-        self.store = store
-    }
-    
-    func saveDraft(_ text: TextContent) throws {
-        do {
-            try store.saveDraft(text.text)
-        } catch {
-            throw Error.saveFailure
-        }
-    }
-    
-    func loadDraft() throws -> TextContent? {
-        do {
-            guard let text = try store.retrieveDraft() else { return nil }
-            return TextContent(text)
-        }
-        catch {
-            throw Error.retrievalFailure
-        }
-    }
-    
-    func discardDraft() throws {
-        do {
-            try store.deleteDraft()
-        } catch {
-            throw Error.deletionFailure
-        }
-    }
-}
-
 struct SaveDraftUseCaseTests {
     @Test
     func init_doesNotMessageStoreUponCreation() {
