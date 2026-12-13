@@ -10,12 +10,13 @@ import Testing
 
 protocol DraftStore {
     func save(_ text: String) throws
-    func retrieve() -> String?
+    func retrieve() throws -> String?
 }
 
 final class DraftLoader {
-    enum SaveError: Error {
-        case failed
+    enum Error: Swift.Error {
+        case saveFailure
+        case retrievalFailure
     }
     
     private let store: DraftStore
@@ -28,13 +29,18 @@ final class DraftLoader {
         do {
             try store.save(text.text)
         } catch {
-            throw SaveError.failed
+            throw Error.saveFailure
         }
     }
     
-    func loadDraft() -> TextContent? {
-        guard let text = store.retrieve() else { return nil }
-        return TextContent(text)
+    func loadDraft() throws -> TextContent? {
+        do {
+            guard let text = try store.retrieve() else { return nil }
+            return TextContent(text)
+        }
+        catch {
+            throw Error.retrievalFailure
+        }
     }
 }
 
@@ -60,7 +66,7 @@ struct SaveDraftUseCaseTests {
         let (sut, store) = makeSUT()
         store.completeSave(with: anyNSError())
 
-        #expect(throws: DraftLoader.SaveError.failed) {
+        #expect(throws: DraftLoader.Error.saveFailure) {
             try sut.saveDraft(anyTextContent())
         }
     }
@@ -75,42 +81,52 @@ struct SaveDraftUseCaseTests {
     }
 
     @Test
-    func loadDraft_requestsStoreRetrieval() {
+    func loadDraft_requestsStoreRetrieval() throws {
         let (sut, store) = makeSUT()
         
-        _ = sut.loadDraft()
+        _ = try sut.loadDraft()
         
         #expect(store.receivedMessages == [.retrieve])
     }
 
     @Test
-    func loadDraft_deliversNoDraftOnEmptyStore() {
+    func loadDraft_deliversNoDraftOnEmptyStore() throws {
         let (sut, store) = makeSUT()
-        store.completeRetrieval(with: nil)
+        store.completeRetrieval(with: .success(nil))
 
-        let draft = sut.loadDraft()
+        let draft = try sut.loadDraft()
         
         #expect(draft == nil)
     }
 
     @Test
-    func loadDraft_deliversStoredText() {
+    func loadDraft_deliversStoredText() throws {
         let (sut, store) = makeSUT()
-        store.completeRetrieval(with: anyText())
+        store.completeRetrieval(with: .success(anyText()))
 
-        let draft = sut.loadDraft()
+        let draft = try sut.loadDraft()
         
         #expect(draft == TextContent(anyText()))
     }
 
     @Test
-    func loadDraft_deliversNoDraftOnBlankStoredText() {
+    func loadDraft_deliversNoDraftOnBlankStoredText() throws {
         let (sut, store) = makeSUT()
-        store.completeRetrieval(with: "")
+        store.completeRetrieval(with: .success(""))
 
-        let draft = sut.loadDraft()
-        
+        let draft = try sut.loadDraft()
+
         #expect(draft == nil)
+    }
+
+    @Test
+    func loadDraft_failsOnStoreRetrievalError() throws {
+        let (sut, store) = makeSUT()
+        store.completeRetrieval(with: .failure(anyNSError()))
+
+        #expect(throws: DraftLoader.Error.retrievalFailure) {
+            try sut.loadDraft()
+        }
     }
 
     // MARK: - Helpers
@@ -130,7 +146,7 @@ struct SaveDraftUseCaseTests {
         
         private(set)var receivedMessages = [Message]()
         private(set)var saveError: Error?
-        private var retrievalResult: String?
+        private var retrievalResult: Result<String?, Error> = .success(nil)
         
         func save(_ text: String) throws {
             receivedMessages.append(.save(text))
@@ -139,16 +155,16 @@ struct SaveDraftUseCaseTests {
             }
         }
         
-        func retrieve() -> String? {
+        func retrieve() throws -> String? {
             receivedMessages.append(.retrieve)
-            return retrievalResult
+            return try retrievalResult.get()
         }
         
         func completeSave(with error: Error) {
             saveError = error
         }
         
-        func completeRetrieval(with result: String?) {
+        func completeRetrieval(with result: Result<String?, Error>) {
             retrievalResult = result
         }
     }
