@@ -11,13 +11,14 @@ import Testing
 protocol DraftStore {
     func saveDraft(_ text: String) throws
     func retrieveDraft() throws -> String?
-    func deleteDraft()
+    func deleteDraft() throws
 }
 
 final class DraftLoader {
     enum Error: Swift.Error {
         case saveFailure
         case retrievalFailure
+        case deletionFailure
     }
     
     private let store: DraftStore
@@ -44,8 +45,12 @@ final class DraftLoader {
         }
     }
     
-    func discardDraft() {
-        store.deleteDraft()
+    func discardDraft() throws {
+        do {
+            try store.deleteDraft()
+        } catch {
+            throw Error.deletionFailure
+        }
     }
 }
 
@@ -128,12 +133,22 @@ struct SaveDraftUseCaseTests {
     }
 
     @Test
-    func discardDraft_requestsStoreDeletion() {
+    func discardDraft_requestsStoreDeletion() throws {
         let (sut, store) = makeSUT()
-        
-        sut.discardDraft()
+
+        try sut.discardDraft()
 
         #expect(store.receivedMessages == [.deleteDraft])
+    }
+
+    @Test
+    func discardDraft_failsOnStoreDeletionError() {
+        let (sut, store) = makeSUT()
+        store.completeDeletion(with: anyNSError())
+
+        #expect(throws: DraftLoader.Error.deletionFailure) {
+            try sut.discardDraft()
+        }
     }
 
     // MARK: - Helpers
@@ -159,7 +174,8 @@ struct SaveDraftUseCaseTests {
         private(set)var receivedMessages = [Message]()
         private(set)var saveError: Error?
         private var retrievalResult: Result<String?, Error> = .success(nil)
-        
+        private var deletionError: Error?
+
         func saveDraft(_ text: String) throws {
             receivedMessages.append(.saveDraft(text))
             if let error = saveError {
@@ -172,17 +188,23 @@ struct SaveDraftUseCaseTests {
             return try retrievalResult.get()
         }
         
-        func deleteDraft() {
+        func deleteDraft() throws {
             receivedMessages.append(.deleteDraft)
+            if let error = deletionError {
+                throw error
+            }
         }
 
-        
         func completeSave(with error: Error) {
             saveError = error
         }
         
         func completeRetrieval(with result: Result<String?, Error>) {
             retrievalResult = result
+        }
+
+        func completeDeletion(with error: Error) {
+            deletionError = error
         }
     }
 }
