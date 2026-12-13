@@ -33,19 +33,18 @@ extension SwiftDataStore: TraceStore {
 
     public func delete(traceWith id: UUID) throws {
         let context = makeContext()
-        let descriptor = FetchDescriptor<TraceRecord>(
-            predicate: #Predicate { $0.id == id })
-        try context.fetch(descriptor).forEach(context.delete)
+        let records = try context.fetch(traceDescriptor(for: id))
+        records.forEach(context.delete)
         try context.save()
     }
 
     private func rejectDuplicateID(_ traceId: UUID, in context: ModelContext) throws {
-        let descriptor = FetchDescriptor<TraceRecord>(
-            predicate: #Predicate { $0.id == traceId }
-        )
-
-        if try context.fetchCount(descriptor) > 0 {
-            throw SwiftDataStore.Error.duplicateID
+        if try context.fetchCount(traceDescriptor(for: traceId)) > 0 {
+            throw Error.duplicateID
         }
+    }
+
+    private func traceDescriptor(for id: UUID) -> FetchDescriptor<TraceRecord> {
+        FetchDescriptor(predicate: #Predicate { $0.id == id })
     }
 }
