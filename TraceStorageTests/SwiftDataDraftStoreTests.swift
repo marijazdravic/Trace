@@ -19,6 +19,14 @@ struct SwiftDataDraftStoreTests {
         #expect(try sut.retrieveDraft() == nil)
     }
 
+    @Test
+    func retrieveDraft_hasNoSideEffectsOnEmptyStore() throws {
+        let sut = try makeSUT()
+
+        #expect(try sut.retrieveDraft() == nil)
+        #expect(try sut.retrieveDraft() == nil)
+    }
+
     // MARK: - Helpers
 
     private func makeSUT() throws -> SwiftDataStore {
