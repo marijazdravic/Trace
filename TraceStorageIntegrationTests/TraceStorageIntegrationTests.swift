@@ -174,7 +174,7 @@ final class TraceStorageIntegrationTests {
 
     private func makeSUT() throws -> TraceLoader {
         let configuration = ModelConfiguration(url: directory.appendingPathComponent("trace.store"))
-        return TraceLoader(store: try SwiftDataTraceStore(configuration: configuration))
+        return TraceLoader(store: try SwiftDataStore(configuration: configuration))
     }
 
     private func makeContainer() throws -> ModelContainer {

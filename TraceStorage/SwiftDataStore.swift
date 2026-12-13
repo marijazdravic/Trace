@@ -1,5 +1,5 @@
 //
-//  SwiftDataTraceStore.swift
+//  SwiftDataStore.swift
 //  TraceStorage
 //
 
@@ -7,7 +7,7 @@ import Foundation
 import SwiftData
 import TraceCore
 
-public final class SwiftDataTraceStore: TraceStore {
+public final class SwiftDataStore: TraceStore {
     
     private struct DuplicateIDError: Swift.Error {}
     
@@ -34,7 +34,7 @@ public final class SwiftDataTraceStore: TraceStore {
         let context = ModelContext(modelContainer)
         context.autosaveEnabled = false
         if trace.blocks.isEmpty {
-            throw SwiftDataTraceStore.Error.emptyTrace
+            throw SwiftDataStore.Error.emptyTrace
         }
         try rejectDuplicateID(trace.id, in: context)
         context.insert(TraceRecord(id: trace.id, createdAt: trace.createdAt, blocks: TraceRecord.blocksFrom(trace.blocks)))

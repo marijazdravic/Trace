@@ -13,7 +13,7 @@ import TraceStorage
 @main
 struct TraceApp: App {
     private let root = RootViewComposer.composeRootView(openStore: {
-        try SwiftDataTraceStore(configuration: ModelConfiguration())
+        try SwiftDataStore(configuration: ModelConfiguration())
     })
 
     var body: some Scene {
