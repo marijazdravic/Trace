@@ -125,14 +125,6 @@
 /* End PBXFileReference section */
 
 /* Begin PBXFileSystemSynchronizedBuildFileExceptionSet section */
-		E3B62CD030CEF32900BD66D3 /* Exceptions for "Trace" folder in "TraceCoreTests" target */ = {
-			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
-			membershipExceptions = (
-				Store/DraftStore.swift,
-				"Use Cases/DraftLoader.swift",
-			);
-			target = E373A82D30B2202200E192E1 /* TraceCoreTests */;
-		};
 		E3C9BE6B30C09B4100EEC194 /* Exceptions for "TraceTests" folder in "TraceStorageIntegrationTests" target */ = {
 			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
 			membershipExceptions = (
@@ -152,9 +144,6 @@
 /* Begin PBXFileSystemSynchronizedRootGroup section */
 		E373A82730B2202100E192E1 /* Trace */ = {
 			isa = PBXFileSystemSynchronizedRootGroup;
-			exceptions = (
-				E3B62CD030CEF32900BD66D3 /* Exceptions for "Trace" folder in "TraceCoreTests" target */,
-			);
 			path = Trace;
 			sourceTree = "<group>";
 		};
