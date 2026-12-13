@@ -107,10 +107,6 @@ struct DraftUseCaseTests {
 
     // MARK: - Helpers
 
-    private func anyTextWithWhitespace() -> String {
-        " first idea\nsecond idea "
-    }
-    
     private func makeSUT() -> (sut: DraftLoader, store: DraftStoreSpy) {
         let store = DraftStoreSpy()
         let loader = DraftLoader(store: store)

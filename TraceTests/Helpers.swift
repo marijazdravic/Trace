@@ -20,6 +20,10 @@ func anyText() -> String {
     "an idea"
 }
 
+func anyTextWithWhitespace() -> String {
+    " first idea\nsecond idea "
+}
+
 func anyTextContent(_ text: String = anyText()) -> TextContent {
     TextContent(text)!
 }
