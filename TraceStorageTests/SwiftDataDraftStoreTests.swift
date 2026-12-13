@@ -36,6 +36,17 @@ struct SwiftDataDraftStoreTests {
 
         #expect(try sut.retrieveDraft() == text)
     }
+    
+    @Test
+    func retrieveDraft_hasNoSideEffectsOnStoredDraft() throws {
+        let sut = try makeSUT()
+        let text = anyTextWithWhitespace()
+        
+        try sut.saveDraft(text)
+
+        #expect(try sut.retrieveDraft() == text)
+        #expect(try sut.retrieveDraft() == text)
+    }
 
     @Test
     func saveDraft_replacesPreviouslySavedDraft() throws {
