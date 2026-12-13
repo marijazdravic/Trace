@@ -1,5 +1,5 @@
 //
-//  SaveDraftUseCaseTests.swift
+//  DraftUseCaseTests.swift
 //  TraceCoreTests
 //
 //  Created by Marija Zdravic on 12.12.2026..
@@ -8,7 +8,7 @@
 import TraceCore
 import Testing
 
-struct SaveDraftUseCaseTests {
+struct DraftUseCaseTests {
     @Test
     func init_doesNotMessageStoreUponCreation() {
         let (_, store) = makeSUT()
