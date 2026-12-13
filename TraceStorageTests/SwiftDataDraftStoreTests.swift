@@ -27,6 +27,15 @@ struct SwiftDataDraftStoreTests {
         #expect(try sut.retrieveDraft() == nil)
     }
 
+    @Test
+    func retrieveDraft_deliversStoredTextAfterSaving() throws {
+        let sut = try makeSUT()
+        
+        try sut.saveDraft("an idea")
+
+        #expect(try sut.retrieveDraft() == "an idea")
+    }
+
     // MARK: - Helpers
 
     private func makeSUT() throws -> SwiftDataStore {
