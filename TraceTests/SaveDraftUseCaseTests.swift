@@ -32,8 +32,9 @@ final class DraftLoader {
         }
     }
     
-    func loadDraft() -> String? {
-        store.retrieve()
+    func loadDraft() -> TextContent? {
+        guard let text = store.retrieve() else { return nil }
+        return TextContent(text)
     }
 }
 
@@ -91,6 +92,16 @@ struct SaveDraftUseCaseTests {
         #expect(draft == nil)
     }
 
+    @Test
+    func loadDraft_deliversStoredText() {
+        let (sut, store) = makeSUT()
+        store.completeRetrieval(with: anyText())
+
+        let draft = sut.loadDraft()
+        
+        #expect(draft == TextContent(anyText()))
+    }
+
     // MARK: - Helpers
     
     private func makeSUT() -> (sut: DraftLoader, store: DraftStoreSpy) {
@@ -108,6 +119,7 @@ struct SaveDraftUseCaseTests {
         
         private(set)var receivedMessages = [Message]()
         private(set)var saveError: Error?
+        private var retrievalResult: String?
         
         func save(_ text: String) throws {
             receivedMessages.append(.save(text))
@@ -118,11 +130,15 @@ struct SaveDraftUseCaseTests {
         
         func retrieve() -> String? {
             receivedMessages.append(.retrieve)
-            return nil
+            return retrievalResult
         }
         
         func completeSave(with error: Error) {
             saveError = error
+        }
+        
+        func completeRetrieval(with result: String) {
+            retrievalResult = result
         }
     }
 }
