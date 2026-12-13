@@ -33,7 +33,7 @@ extension TraceRecord {
 
 extension TraceRecord {
 
-    static func makeBlocksFrom(_ localBlocks: [LocalBlock]) -> [BlockRecord] {
+    private static func makeBlocksFrom(_ localBlocks: [LocalBlock]) -> [BlockRecord] {
         localBlocks.enumerated().map { position, localBlock -> BlockRecord in
             switch localBlock.content {
             case let .photo(data):
