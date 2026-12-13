@@ -9,16 +9,20 @@ import SwiftData
 
 extension SwiftDataStore {
     public func retrieveDraft() throws -> String? {
-        try makeContext().fetch(FetchDescriptor<DraftRecord>()).first?.text
+        try existingDraft(in: makeContext())?.text
     }
-    
+
     public func saveDraft(_ text: String) throws {
         let context = makeContext()
-        if let draft = try context.fetch(FetchDescriptor<DraftRecord>()).first {
+        if let draft = try existingDraft(in: context) {
             draft.text = text
         } else {
             context.insert(DraftRecord(text: text))
         }
         try context.save()
+    }
+
+    private func existingDraft(in context: ModelContext) throws -> DraftRecord? {
+        try context.fetch(FetchDescriptor<DraftRecord>()).first
     }
 }
