@@ -22,8 +22,18 @@ final class TraceRecord {
 }
 
 extension TraceRecord {
+    convenience init(_ trace: LocalTrace) {
+        self.init(
+            id: trace.id,
+            createdAt: trace.createdAt,
+            blocks: Self.makeBlocksFrom(trace.blocks)
+        )
+    }
+}
 
-    static func blocksFrom(_ localBlocks: [LocalBlock]) -> [BlockRecord] {
+extension TraceRecord {
+
+    static func makeBlocksFrom(_ localBlocks: [LocalBlock]) -> [BlockRecord] {
         localBlocks.enumerated().map { position, localBlock -> BlockRecord in
             switch localBlock.content {
             case let .photo(data):

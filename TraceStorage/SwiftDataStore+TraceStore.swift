@@ -17,7 +17,7 @@ extension SwiftDataStore: TraceStore {
     }
 
     public func retrieve() throws -> [LocalTrace] {
-        let context = ModelContext(modelContainer)
+        let context = makeContext()
         return try context.fetch(FetchDescriptor<TraceRecord>())
             .map {
                 LocalTrace(id: $0.id, createdAt: $0.createdAt,
@@ -26,19 +26,15 @@ extension SwiftDataStore: TraceStore {
     }
 
     public func insert(_ trace: LocalTrace) throws {
-        let context = ModelContext(modelContainer)
-        context.autosaveEnabled = false
-        if trace.blocks.isEmpty {
-            throw SwiftDataStore.Error.emptyTrace
-        }
+        let context = makeContext()
+        try validate(trace)
         try rejectDuplicateID(trace.id, in: context)
-        context.insert(TraceRecord(id: trace.id, createdAt: trace.createdAt, blocks: TraceRecord.blocksFrom(trace.blocks)))
+        context.insert(TraceRecord(trace))
         try context.save()
     }
 
     public func delete(traceWith id: UUID) throws {
-        let context = ModelContext(modelContainer)
-        context.autosaveEnabled = false
+        let context = makeContext()
         let descriptor = FetchDescriptor<TraceRecord>(
             predicate: #Predicate { $0.id == id })
         try context.fetch(descriptor).forEach(context.delete)
@@ -52,6 +48,18 @@ extension SwiftDataStore: TraceStore {
 
         if try context.fetchCount(descriptor) > 0 {
             throw SwiftDataStore.Error.duplicateID
+        }
+    }
+    
+    private func makeContext() -> ModelContext {
+        let context = ModelContext(modelContainer)
+        context.autosaveEnabled = false
+        return context
+    }
+    
+    private func validate(_ trace: LocalTrace) throws {
+        if trace.blocks.isEmpty {
+            throw SwiftDataStore.Error.emptyTrace
         }
     }
 }
