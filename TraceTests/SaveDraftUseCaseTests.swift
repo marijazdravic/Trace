@@ -10,7 +10,7 @@ import Testing
 
 protocol DraftStore {
     func save(_ text: String) throws
-    func load()
+    func load() -> String?
 }
 
 final class DraftLoader {
@@ -32,7 +32,7 @@ final class DraftLoader {
         }
     }
     
-    func loadDraft() {
+    func loadDraft() -> String? {
         store.load()
     }
 }
@@ -77,9 +77,18 @@ struct SaveDraftUseCaseTests {
     func loadDraft_requestsStoreRetrieval() {
         let (sut, store) = makeSUT()
         
-        sut.loadDraft()
+        _ = sut.loadDraft()
         
         #expect(store.receivedMessages == [.retrieve])
+    }
+
+    @Test
+    func loadDraft_deliversNoDraftOnEmptyStore() {
+        let (sut, _) = makeSUT()
+
+        let draft = sut.loadDraft()
+        
+        #expect(draft == nil)
     }
 
     // MARK: - Helpers
@@ -107,8 +116,9 @@ struct SaveDraftUseCaseTests {
             }
         }
         
-        func load() {
+        func load() -> String? {
             receivedMessages.append(.retrieve)
+            return nil
         }
         
         func completeSave(with error: Error) {
