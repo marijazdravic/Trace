@@ -55,10 +55,11 @@ struct SaveDraftUseCaseTests {
     @Test
     func saveDraft_requestsSavingOfProvidedText() throws {
         let (sut, store) = makeSUT()
+        let text = " first idea\nsecond idea "
 
-        try sut.saveDraft(anyTextContent(anyText()))
+        try sut.saveDraft(anyTextContent(text))
 
-        #expect(store.receivedMessages == [.save(anyText())])
+        #expect(store.receivedMessages == [.save(text)])
     }
 
     @Test
