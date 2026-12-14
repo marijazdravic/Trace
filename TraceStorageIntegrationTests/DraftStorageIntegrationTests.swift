@@ -1,0 +1,52 @@
+//
+//  DraftStorageIntegrationTests.swift
+//  TraceStorageIntegrationTests
+//
+//  Created by Marija Zdravic on 14.12.2026..
+//
+
+import Testing
+import Foundation
+import SwiftData
+import TraceCore
+@testable import TraceStorage
+
+final class DraftStorageIntegrationTests {
+
+    private let directory = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+
+    init() throws {
+        try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
+    }
+
+    deinit {
+        try? FileManager.default.removeItem(at: directory)
+    }
+
+    @Test
+    func loadDraft_deliversDraftSavedOnASeparateInstance() throws {
+        let sutToSave = try makeSUT()
+        let sutToLoad = try makeSUT()
+        let draft = anyTextContent()
+        
+        try sutToSave.saveDraft(draft)
+        
+        #expect(try sutToLoad.loadDraft() == draft)
+    }
+
+    // MARK: - Helpers
+
+    private func makeSUT() throws -> DraftLoader {
+        let configuration = ModelConfiguration(url: directory.appendingPathComponent("trace.store"))
+        return DraftLoader(store: try SwiftDataStore(configuration: configuration))
+    }
+
+    private func makeContainer() throws -> ModelContainer {
+        let configuration = ModelConfiguration(url: directory.appendingPathComponent("trace.store"))
+        return try ModelContainer(
+            for: TraceRecord.self, BlockRecord.self, TextBlockRecord.self, PhotoBlockRecord.self,
+                DraftRecord.self,
+            configurations: configuration
+        )
+    }
+}
