@@ -64,6 +64,21 @@ final class DraftStorageIntegrationTests {
         #expect(try sutToLoad.loadDraft() == edit)
     }
 
+    @Test
+    func discardDraft_persistsDeletionAfterReopeningStore() throws {
+        let draft = anyTextContent()
+        
+        do {
+            let sutToSave = try makeSUT()
+            try sutToSave.saveDraft(draft)
+            let sutToDelete = try makeSUT()
+            try sutToDelete.discardDraft()
+        }
+        
+        let sutToLoad = try makeSUT()
+        #expect(try sutToLoad.loadDraft() == nil)
+    }
+
     // MARK: - Helpers
 
     private func makeSUT() throws -> DraftLoader {
