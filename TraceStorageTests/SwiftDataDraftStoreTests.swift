@@ -53,8 +53,8 @@ struct SwiftDataDraftStoreTests {
         let sut = try makeSUT()
         let text = anyTextWithWhitespace()
         let newText = anyText()
-        
         try sut.insertDraft(text)
+
         try sut.insertDraft(newText)
 
         #expect(try sut.retrieveDraft() == newText)
