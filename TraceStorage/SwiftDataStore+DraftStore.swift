@@ -25,10 +25,14 @@ extension SwiftDataStore: DraftStore {
 
     public func deleteDraft() throws {
         let context = makeContext()
+        try deleteDraft(in: context)
+        try context.save()
+    }
+
+    func deleteDraft(in context: ModelContext) throws {
         if let draft = try existingDraft(in: context) {
             context.delete(draft)
         }
-        try context.save()
     }
 
     private func existingDraft(in context: ModelContext) throws -> DraftRecord? {

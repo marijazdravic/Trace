@@ -23,12 +23,16 @@ extension SwiftDataStore: TraceStore {
     }
 
     public func insert(_ trace: LocalTrace) throws {
+        let context = makeContext()
+        try insert(trace, in: context)
+        try context.save()
+    }
+
+    func insert(_ trace: LocalTrace, in context: ModelContext) throws {
         guard !trace.blocks.isEmpty else { throw Error.emptyTrace }
 
-        let context = makeContext()
         try rejectDuplicateID(trace.id, in: context)
         context.insert(TraceRecord(trace))
-        try context.save()
     }
 
     public func delete(traceWith id: UUID) throws {
