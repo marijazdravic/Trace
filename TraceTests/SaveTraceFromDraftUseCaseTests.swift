@@ -28,12 +28,15 @@ struct SaveTraceFromDraftUseCaseTests {
 
     @Test
     func save_failsOnStoreInsertionError() {
+        let (trace, local) = uniqueTrace()
         let (sut, store) = makeSUT()
         store.completeInsertion(with: anyNSError())
 
         #expect(throws: SaveTraceFromDraftLoader.Error.saveFailure) {
-            try sut.saveTrace(trace: anyTrace())
+            try sut.saveTrace(trace: trace)
         }
+
+        #expect(store.receivedMessages == [.insertTraceAndDiscardDraft(local)])
     }
 
     @Test
