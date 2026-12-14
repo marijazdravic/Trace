@@ -6,21 +6,14 @@
 //
 
 import Testing
-import Foundation
-import SwiftData
 import TraceCore
-import TraceStorage
 
 final class DraftStorageIntegrationTests {
 
-    private let directory = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+    private let temporaryStore: TemporaryStore
 
     init() throws {
-        try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
-    }
-
-    deinit {
-        try? FileManager.default.removeItem(at: directory)
+        temporaryStore = try TemporaryStore()
     }
 
     @Test
@@ -126,10 +119,6 @@ final class DraftStorageIntegrationTests {
     // MARK: - Helpers
 
     private func makeSUT(allowsSave: Bool = true) throws -> DraftLoader {
-        let configuration = ModelConfiguration(
-            url: directory.appendingPathComponent("trace.store"),
-            allowsSave: allowsSave
-        )
-        return DraftLoader(store: try SwiftDataStore(configuration: configuration))
+        DraftLoader(store: try temporaryStore.makeStore(allowsSave: allowsSave))
     }
 }
