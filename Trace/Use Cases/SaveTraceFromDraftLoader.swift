@@ -11,4 +11,10 @@ public final class SaveTraceFromDraftLoader {
     public init(store: SaveTraceFromDraftStore) {
         self.store = store
     }
+
+    public func saveTrace(trace: Trace) throws {
+        guard let localTrace = trace.toLocal() else { return }
+
+        try store.insertTraceAndDiscardDraft(localTrace)
+    }
 }
