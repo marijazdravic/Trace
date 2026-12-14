@@ -9,7 +9,7 @@ import Testing
 import Foundation
 import SwiftData
 import TraceCore
-@testable import TraceStorage
+import TraceStorage
 
 final class DraftStorageIntegrationTests {
 
@@ -84,14 +84,5 @@ final class DraftStorageIntegrationTests {
     private func makeSUT() throws -> DraftLoader {
         let configuration = ModelConfiguration(url: directory.appendingPathComponent("trace.store"))
         return DraftLoader(store: try SwiftDataStore(configuration: configuration))
-    }
-
-    private func makeContainer() throws -> ModelContainer {
-        let configuration = ModelConfiguration(url: directory.appendingPathComponent("trace.store"))
-        return try ModelContainer(
-            for: TraceRecord.self, BlockRecord.self, TextBlockRecord.self, PhotoBlockRecord.self,
-                DraftRecord.self,
-            configurations: configuration
-        )
     }
 }
