@@ -22,6 +22,8 @@ extension SwiftDataStore {
         try context.save()
     }
 
+    public func deleteDraft() throws {}
+
     private func existingDraft(in context: ModelContext) throws -> DraftRecord? {
         try context.fetch(FetchDescriptor<DraftRecord>()).first
     }

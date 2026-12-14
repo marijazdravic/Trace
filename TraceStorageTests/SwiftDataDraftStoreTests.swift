@@ -60,6 +60,15 @@ struct SwiftDataDraftStoreTests {
         #expect(try sut.retrieveDraft() == newText)
     }
 
+    @Test
+    func deleteDraft_succeedsOnEmptyStore() throws {
+        let sut = try makeSUT()
+
+        try sut.deleteDraft()
+
+        #expect(try sut.retrieveDraft() == nil)
+    }
+
     // MARK: - Helpers
 
     private func makeSUT() throws -> SwiftDataStore {
