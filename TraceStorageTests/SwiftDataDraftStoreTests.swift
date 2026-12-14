@@ -69,6 +69,16 @@ struct SwiftDataDraftStoreTests {
         #expect(try sut.retrieveDraft() == nil)
     }
 
+    @Test
+    func deleteDraft_removesStoredDraft() throws {
+        let sut = try makeSUT()
+        try sut.saveDraft(anyTextWithWhitespace())
+
+        try sut.deleteDraft()
+
+        #expect(try sut.retrieveDraft() == nil)
+    }
+
     // MARK: - Helpers
 
     private func makeSUT() throws -> SwiftDataStore {
