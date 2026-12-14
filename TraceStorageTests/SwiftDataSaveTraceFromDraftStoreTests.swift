@@ -21,6 +21,16 @@ struct SwiftDataSaveTraceFromDraftStoreTests {
         #expect(try sut.retrieve() == [trace])
     }
 
+    @Test
+    func insertTraceAndDiscardDraft_removesStoredDraft() throws {
+        let sut = try makeSUT()
+        try sut.insertDraft(anyText())
+
+        try sut.insertTraceAndDiscardDraft(anyLocalTrace())
+
+        #expect(try sut.retrieveDraft() == nil)
+    }
+
     // MARK: - Helpers
 
     private func makeSUT() throws -> SwiftDataStore {
