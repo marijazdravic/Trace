@@ -79,10 +79,29 @@ final class DraftStorageIntegrationTests {
         #expect(try sutToLoad.loadDraft() == nil)
     }
 
+    @Test
+    func saveDraft_hasNoSideEffectsOnStoredDraftOnSaveError() throws {
+        let sut = try makeSUT()
+        let textContent = anyTextContent()
+        let anotherContent = anyTextContent("another")
+        try sut.saveDraft(textContent)
+        let sutToFailSave = try makeSUT(allowsSave: false)
+
+        #expect(throws: DraftLoader.Error.saveFailure) {
+            try sutToFailSave.saveDraft(anotherContent)
+        }
+        
+        let sutToLoad = try makeSUT()
+        #expect(try sutToLoad.loadDraft() == textContent)
+    }
+
     // MARK: - Helpers
 
-    private func makeSUT() throws -> DraftLoader {
-        let configuration = ModelConfiguration(url: directory.appendingPathComponent("trace.store"))
+    private func makeSUT(allowsSave: Bool = true) throws -> DraftLoader {
+        let configuration = ModelConfiguration(
+            url: directory.appendingPathComponent("trace.store"),
+            allowsSave: allowsSave
+        )
         return DraftLoader(store: try SwiftDataStore(configuration: configuration))
     }
 }
