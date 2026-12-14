@@ -80,6 +80,21 @@ final class DraftStorageIntegrationTests {
     }
 
     @Test
+    func discardDraft_hasNoSideEffectsOnStoredDraftOnDeletionError() throws {
+        let sut = try makeSUT()
+        let draft = anyTextContent()
+        try sut.saveDraft(draft)
+        let readOnlySUT = try makeSUT(allowsSave: false)
+
+        #expect(throws: DraftLoader.Error.deletionFailure) {
+            try readOnlySUT.discardDraft()
+        }
+        
+        let sutToLoad = try makeSUT()
+        #expect(try sutToLoad.loadDraft() == draft)
+    }
+
+    @Test
     func saveDraft_hasNoSideEffectsOnStoredDraftOnSaveError() throws {
         let sut = try makeSUT()
         let draft = anyTextContent()
