@@ -10,7 +10,7 @@ import Foundation
 @MainActor
 @Observable
 public final class TextCaptureViewModel {
-    var text = ""
+    var text: String
     private(set) var errorMessage: String?
 
     private static let saveErrorMessage = "Could not save. Try again."
@@ -22,7 +22,8 @@ public final class TextCaptureViewModel {
         !text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
     }
     
-    init(onSave: @escaping (String) throws -> Void, onClose: @escaping () -> Void) {
+    init(text: String = "", onSave: @escaping (String) throws -> Void, onClose: @escaping () -> Void) {
+        self.text = text
         self.onSave = onSave
         self.onClose = onClose
     }

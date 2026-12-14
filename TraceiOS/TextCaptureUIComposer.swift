@@ -12,12 +12,14 @@ public final class TextCaptureUIComposer {
     public static func composeTextCaptureView(
     save: @escaping (Trace) throws -> Void,
     onClose: @escaping () -> Void,
+    initialText: String = "",
     traceID: UUID = UUID(),
     blockID: UUID = UUID(),
     createdAt: Date = Date()) -> TextCaptureView {
         let viewModel = composeTextCaptureViewModel(
             save: save,
             onClose: onClose,
+            initialText: initialText,
             traceID: traceID,
             blockID: blockID,
             createdAt: createdAt)
@@ -27,10 +29,11 @@ public final class TextCaptureUIComposer {
     public static func composeTextCaptureViewModel(
     save: @escaping (Trace) throws -> Void,
     onClose: @escaping () -> Void,
+    initialText: String = "",
     traceID: UUID = UUID(),
     blockID: UUID = UUID(),
     createdAt: Date = Date()) -> TextCaptureViewModel {
-        TextCaptureViewModel(onSave: { text in
+        TextCaptureViewModel(text: initialText, onSave: { text in
             guard let content = TextContent(text) else { throw InvalidTrace() }
             let block = Block(id: blockID, createdAt: createdAt, content: .text(content))
             guard let trace = Trace(id: traceID, createdAt: createdAt, blocks: [block]) else { throw InvalidTrace() }

@@ -113,11 +113,12 @@ struct TextCaptureViewTests {
 
     // MARK: - Helpers
 
-    private func makeSUT() -> (sut: TextCaptureView, spy: TextCaptureSpy) {
+    func makeSUT(initialText: String = "") -> (sut: TextCaptureView, spy: TextCaptureSpy) {
         let spy = TextCaptureSpy()
         let sut = TextCaptureUIComposer.composeTextCaptureView(
             save: spy.save,
             onClose: spy.close,
+            initialText: initialText,
             traceID: traceID,
             blockID: blockID,
             createdAt: createdAt
@@ -131,7 +132,7 @@ struct TextCaptureViewTests {
         return try #require(Trace(id: traceID, createdAt: createdAt, blocks: [block]))
     }
 
-    private final class TextCaptureSpy {
+    final class TextCaptureSpy {
         enum Message: Equatable {
             case save(Trace)
             case close
@@ -154,12 +155,12 @@ struct TextCaptureViewTests {
         NSError(domain: "any error", code: 0)
     }
 
-    private func anyText() -> String {
+    func anyText() -> String {
         "any text"
     }
 }
 
-private extension TextCaptureView {
+extension TextCaptureView {
     func textEditorAddText(_ text: String) throws {
         try textEditor().setInput(text)
     }
