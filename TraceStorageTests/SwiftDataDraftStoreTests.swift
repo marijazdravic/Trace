@@ -32,7 +32,7 @@ struct SwiftDataDraftStoreTests {
         let sut = try makeSUT()
         let text = anyTextWithWhitespace()
 
-        try sut.saveDraft(text)
+        try sut.insertDraft(text)
 
         #expect(try sut.retrieveDraft() == text)
     }
@@ -42,20 +42,20 @@ struct SwiftDataDraftStoreTests {
         let sut = try makeSUT()
         let text = anyTextWithWhitespace()
         
-        try sut.saveDraft(text)
+        try sut.insertDraft(text)
 
         #expect(try sut.retrieveDraft() == text)
         #expect(try sut.retrieveDraft() == text)
     }
 
     @Test
-    func saveDraft_replacesPreviouslySavedDraft() throws {
+    func insertDraft_replacesPreviouslyInsertedDraft() throws {
         let sut = try makeSUT()
         let text = anyTextWithWhitespace()
         let newText = anyText()
         
-        try sut.saveDraft(text)
-        try sut.saveDraft(newText)
+        try sut.insertDraft(text)
+        try sut.insertDraft(newText)
 
         #expect(try sut.retrieveDraft() == newText)
     }
@@ -72,7 +72,7 @@ struct SwiftDataDraftStoreTests {
     @Test
     func deleteDraft_removesStoredDraft() throws {
         let sut = try makeSUT()
-        try sut.saveDraft(anyTextWithWhitespace())
+        try sut.insertDraft(anyTextWithWhitespace())
 
         try sut.deleteDraft()
 
@@ -82,8 +82,8 @@ struct SwiftDataDraftStoreTests {
     @Test
     func deleteDraft_removesStoredDraftAfterReplacement() throws {
         let sut = try makeSUT()
-        try sut.saveDraft(anyTextWithWhitespace())
-        try sut.saveDraft(anyText())
+        try sut.insertDraft(anyTextWithWhitespace())
+        try sut.insertDraft(anyText())
 
         try sut.deleteDraft()
 

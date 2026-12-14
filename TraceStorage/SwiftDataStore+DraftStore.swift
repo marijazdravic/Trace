@@ -12,7 +12,7 @@ extension SwiftDataStore {
         try existingDraft(in: makeContext())?.text
     }
 
-    public func saveDraft(_ text: String) throws {
+    public func insertDraft(_ text: String) throws {
         let context = makeContext()
         if let draft = try existingDraft(in: context) {
             draft.text = text

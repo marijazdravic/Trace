@@ -23,7 +23,7 @@ struct DraftUseCaseTests {
 
         try sut.saveDraft(anyTextContent(text))
 
-        #expect(store.receivedMessages == [.saveDraft(text)])
+        #expect(store.receivedMessages == [.insertDraft(text)])
     }
 
     @Test
@@ -116,7 +116,7 @@ struct DraftUseCaseTests {
     
     private final class DraftStoreSpy: DraftStore {
         enum Message: Equatable {
-            case saveDraft(String)
+            case insertDraft(String)
             case retrieveDraft
             case deleteDraft
         }
@@ -126,8 +126,8 @@ struct DraftUseCaseTests {
         private var retrievalResult: Result<String?, Error> = .success(nil)
         private var deletionError: Error?
 
-        func saveDraft(_ text: String) throws {
-            receivedMessages.append(.saveDraft(text))
+        func insertDraft(_ text: String) throws {
+            receivedMessages.append(.insertDraft(text))
             if let error = saveError {
                 throw error
             }

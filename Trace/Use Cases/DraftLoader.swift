@@ -22,7 +22,7 @@ public final class DraftLoader {
 
     public func saveDraft(_ text: TextContent) throws {
         do {
-            try store.saveDraft(text.text)
+            try store.insertDraft(text.text)
         } catch {
             throw Error.saveFailure
         }

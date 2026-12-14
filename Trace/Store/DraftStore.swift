@@ -7,7 +7,7 @@
 
 
 public protocol DraftStore {
-    func saveDraft(_ text: String) throws
+    func insertDraft(_ text: String) throws
     func retrieveDraft() throws -> String?
     func deleteDraft() throws
 }
