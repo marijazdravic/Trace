@@ -36,6 +36,17 @@ struct SaveTraceFromDraftUseCaseTests {
         }
     }
 
+    @Test
+    func save_failsWithoutRequestingInsertionOnUnreadableBlock() {
+        let (sut, store) = makeSUT()
+
+        #expect(throws: SaveTraceFromDraftLoader.Error.saveFailure) {
+            try sut.saveTrace(trace: traceWithUnreadableBlock())
+        }
+
+        #expect(store.receivedMessages.isEmpty)
+    }
+
     // MARK: - Helpers
 
     private func makeSUT() -> (sut: SaveTraceFromDraftLoader, store: SaveTraceFromDraftStoreSpy) {

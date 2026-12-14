@@ -17,7 +17,7 @@ public final class SaveTraceFromDraftLoader {
     }
 
     public func saveTrace(trace: Trace) throws {
-        guard let localTrace = trace.toLocal() else { return }
+        guard let localTrace = trace.toLocal() else { throw Error.saveFailure }
 
         do {
             try store.insertTraceAndDiscardDraft(localTrace)
