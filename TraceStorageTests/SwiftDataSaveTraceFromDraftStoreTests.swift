@@ -33,7 +33,7 @@ struct SwiftDataSaveTraceFromDraftStoreTests {
     }
 
     @Test
-    func insertTraceAndDiscardDraft_hasNoSideEffectsOnStoredDraftOnDuplicateID() throws {
+    func insertTraceAndDiscardDraft_hasNoSideEffectsOnStoredTraceAndDraftOnDuplicateID() throws {
         let sut = try makeSUT()
         let trace = anyLocalTrace()
         let draft = anyText()
@@ -44,6 +44,7 @@ struct SwiftDataSaveTraceFromDraftStoreTests {
             try sut.insertTraceAndDiscardDraft(anyLocalTrace(id: trace.id))
         }
 
+        #expect(try sut.retrieve() == [trace])
         #expect(try sut.retrieveDraft() == draft)
     }
 
