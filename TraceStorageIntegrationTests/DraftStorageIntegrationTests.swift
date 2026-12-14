@@ -34,6 +34,20 @@ final class DraftStorageIntegrationTests {
         #expect(try sutToLoad.loadDraft() == draft)
     }
 
+    @Test
+    func saveDraft_replacesDraftSavedOnASeparateInstance() throws {
+        let sutToSaveDraft = try makeSUT()
+        let sutToSaveEdit = try makeSUT()
+        let sutToLoad = try makeSUT()
+        let draft = anyTextContent()
+        let edit = anyTextContent(anyTextWithWhitespace())
+        
+        try sutToSaveDraft.saveDraft(draft)
+        try sutToSaveEdit.saveDraft(edit)
+        
+        #expect(try sutToLoad.loadDraft() == edit)
+    }
+
     // MARK: - Helpers
 
     private func makeSUT() throws -> DraftLoader {
