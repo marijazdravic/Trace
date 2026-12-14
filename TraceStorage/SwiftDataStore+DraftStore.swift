@@ -6,8 +6,9 @@
 //
 
 import SwiftData
+import TraceCore
 
-extension SwiftDataStore {
+extension SwiftDataStore: DraftStore {
     public func retrieveDraft() throws -> String? {
         try existingDraft(in: makeContext())?.text
     }
