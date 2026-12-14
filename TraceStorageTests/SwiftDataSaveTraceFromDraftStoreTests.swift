@@ -7,6 +7,7 @@
 
 import Testing
 import SwiftData
+import TraceCore
 import TraceStorage
 
 struct SwiftDataSaveTraceFromDraftStoreTests {
@@ -29,6 +30,21 @@ struct SwiftDataSaveTraceFromDraftStoreTests {
         try sut.insertTraceAndDiscardDraft(anyLocalTrace())
 
         #expect(try sut.retrieveDraft() == nil)
+    }
+
+    @Test
+    func insertTraceAndDiscardDraft_hasNoSideEffectsOnStoredDraftOnDuplicateID() throws {
+        let sut = try makeSUT()
+        let trace = anyLocalTrace()
+        let draft = anyText()
+        try sut.insertTraceAndDiscardDraft(trace)
+        try sut.insertDraft(draft)
+
+        #expect(throws: SwiftDataStore.Error.duplicateID) {
+            try sut.insertTraceAndDiscardDraft(anyLocalTrace(id: trace.id))
+        }
+
+        #expect(try sut.retrieveDraft() == draft)
     }
 
     // MARK: - Helpers
