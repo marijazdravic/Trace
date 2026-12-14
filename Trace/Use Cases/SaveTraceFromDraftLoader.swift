@@ -6,6 +6,10 @@
 //
 
 public final class SaveTraceFromDraftLoader {
+    public enum Error: Swift.Error {
+        case saveFailure
+    }
+
     private let store: SaveTraceFromDraftStore
 
     public init(store: SaveTraceFromDraftStore) {
@@ -15,6 +19,10 @@ public final class SaveTraceFromDraftLoader {
     public func saveTrace(trace: Trace) throws {
         guard let localTrace = trace.toLocal() else { return }
 
-        try store.insertTraceAndDiscardDraft(localTrace)
+        do {
+            try store.insertTraceAndDiscardDraft(localTrace)
+        } catch {
+            throw Error.saveFailure
+        }
     }
 }

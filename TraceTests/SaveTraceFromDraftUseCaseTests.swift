@@ -26,6 +26,16 @@ struct SaveTraceFromDraftUseCaseTests {
         #expect(store.receivedMessages == [.insertTraceAndDiscardDraft(local)])
     }
 
+    @Test
+    func save_failsOnStoreInsertionError() {
+        let (sut, store) = makeSUT()
+        store.completeInsertion(with: anyNSError())
+
+        #expect(throws: SaveTraceFromDraftLoader.Error.saveFailure) {
+            try sut.saveTrace(trace: anyTrace())
+        }
+    }
+
     // MARK: - Helpers
 
     private func makeSUT() -> (sut: SaveTraceFromDraftLoader, store: SaveTraceFromDraftStoreSpy) {
@@ -41,9 +51,17 @@ struct SaveTraceFromDraftUseCaseTests {
         }
 
         private(set) var receivedMessages = [Message]()
+        private var insertionError: Error?
 
         func insertTraceAndDiscardDraft(_ trace: LocalTrace) throws {
             receivedMessages.append(.insertTraceAndDiscardDraft(trace))
+            if let insertionError {
+                throw insertionError
+            }
+        }
+
+        func completeInsertion(with error: Error) {
+            insertionError = error
         }
     }
 }
