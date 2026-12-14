@@ -31,4 +31,20 @@ final class SaveTraceFromDraftStorageIntegrationTests {
         #expect(try traceLoader.loadTraces() == [trace])
         #expect(try draftLoader.loadDraft() == nil)
     }
+
+    @Test
+    func saveTrace_hasNoSideEffectsOnTracesAndStoredDraftOnSaveError() throws {
+        let draft = anyTextContent()
+        try DraftLoader(store: try temporaryStore.makeStore()).saveDraft(draft)
+        let readOnlySUT = SaveTraceFromDraftLoader(store: try temporaryStore.makeStore(allowsSave: false))
+
+        #expect(throws: SaveTraceFromDraftLoader.Error.saveFailure) {
+            try readOnlySUT.saveTrace(trace: anyTrace())
+        }
+
+        let traceLoader = TraceLoader(store: try temporaryStore.makeStore())
+        let draftLoader = DraftLoader(store: try temporaryStore.makeStore())
+        #expect(try traceLoader.loadTraces().isEmpty)
+        #expect(try draftLoader.loadDraft() == draft)
+    }
 }
