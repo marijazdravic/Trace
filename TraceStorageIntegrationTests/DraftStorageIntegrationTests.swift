@@ -82,17 +82,17 @@ final class DraftStorageIntegrationTests {
     @Test
     func saveDraft_hasNoSideEffectsOnStoredDraftOnSaveError() throws {
         let sut = try makeSUT()
-        let textContent = anyTextContent()
-        let anotherContent = anyTextContent("another")
-        try sut.saveDraft(textContent)
+        let draft = anyTextContent()
+        let edit = anyTextContent("another")
+        try sut.saveDraft(draft)
         let sutToFailSave = try makeSUT(allowsSave: false)
 
         #expect(throws: DraftLoader.Error.saveFailure) {
-            try sutToFailSave.saveDraft(anotherContent)
+            try sutToFailSave.saveDraft(edit)
         }
         
         let sutToLoad = try makeSUT()
-        #expect(try sutToLoad.loadDraft() == textContent)
+        #expect(try sutToLoad.loadDraft() == draft)
     }
 
     // MARK: - Helpers
