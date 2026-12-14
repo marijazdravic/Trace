@@ -8,7 +8,7 @@
 import SwiftData
 import TraceCore
 
-extension SwiftDataStore {
+extension SwiftDataStore: SaveTraceFromDraftStore {
     public func insertTraceAndDiscardDraft(_ trace: LocalTrace) throws {
         let context = makeContext()
         try insert(trace, in: context)
