@@ -95,6 +95,19 @@ final class DraftStorageIntegrationTests {
         #expect(try sutToLoad.loadDraft() == draft)
     }
 
+    @Test
+    func saveDraft_hasNoSideEffectsOnEmptyStoreOnSaveError() throws {
+        let sut = try makeSUT()
+        let onlyReadSUT = try makeSUT(allowsSave: false)
+        let draft = anyTextContent()
+        
+        #expect(throws: DraftLoader.Error.saveFailure) {
+            try onlyReadSUT.saveDraft(draft)
+        }
+        
+        #expect(try sut.loadDraft() == nil)
+    }
+
     // MARK: - Helpers
 
     private func makeSUT(allowsSave: Bool = true) throws -> DraftLoader {
