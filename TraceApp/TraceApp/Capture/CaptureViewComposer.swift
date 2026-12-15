@@ -20,7 +20,12 @@ final class CaptureViewComposer {
                     onClose: {
                         [weak navigation] in navigation?.dismiss()
                     },
-                    onSaveDraft: saveDraft)
+                    onSaveDraft: saveDraft,
+                    schedule: { action in
+                        Timer.scheduledTimer(withTimeInterval: 1, repeats: false) { _ in
+                            MainActor.assumeIsolated { action() }
+                        }
+                    })
                 navigation.showTextCapture(viewModel)
             },
             onPhotoTap: {},

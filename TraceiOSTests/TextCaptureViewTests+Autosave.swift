@@ -27,12 +27,12 @@ extension TextCaptureViewTests {
     }
 
     @Test
-    func textChange_requestsDraftSaveAfterDelay() async throws {
+    func textChange_requestsDraftSaveAfterDelay() throws {
         let (sut, spy) = makeSUT(initialText: anyText())
         let edit = anyText() + " edit"
 
         try sut.textEditorAddText(edit)
-        try await Task.sleep(for: .seconds(1.1))
+        spy.waitForTimer()
         
         #expect(spy.messages == [.saveDraft(edit)])
     }

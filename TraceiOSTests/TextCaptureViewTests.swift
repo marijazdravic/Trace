@@ -119,6 +119,7 @@ struct TextCaptureViewTests {
             save: spy.save,
             onClose: spy.close,
             onSaveDraft: spy.saveDraft,
+            schedule: spy.schedule,
             initialText: initialText,
             traceID: traceID,
             blockID: blockID,
@@ -142,6 +143,7 @@ struct TextCaptureViewTests {
 
         private(set) var messages = [Message]()
         var saveError: Error?
+        private var scheduledAction: (() -> Void)?
 
         func save(_ trace: Trace) throws {
             messages.append(.save(trace))
@@ -155,6 +157,14 @@ struct TextCaptureViewTests {
         func saveDraft(_ draft: String) throws {
             messages.append(.saveDraft(draft))
             if let saveError { throw saveError }
+        }
+        
+        func schedule(_ action: @escaping () -> Void) {
+            scheduledAction = action
+        }
+
+        func waitForTimer () {
+            scheduledAction?()
         }
     }
 
