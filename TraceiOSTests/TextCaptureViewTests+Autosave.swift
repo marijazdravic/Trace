@@ -90,8 +90,9 @@ extension TextCaptureViewTests {
         try sut.textEditorAddText(edit)
 
         try sut.callOnDisappear()
-        spy.waitForTimer()
+        #expect(spy.messages == [.saveDraft(edit)])
 
+        spy.waitForTimer()
         #expect(spy.messages == [.saveDraft(edit)])
     }
 
@@ -114,8 +115,9 @@ extension TextCaptureViewTests {
         try sut.textEditorAddText(edit)
 
         try sut.callScenePhaseChange(to: .background)
-        spy.waitForTimer()
+        #expect(spy.messages == [.saveDraft(edit)])
 
+        spy.waitForTimer()
         #expect(spy.messages == [.saveDraft(edit)])
     }
 
