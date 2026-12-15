@@ -208,6 +208,10 @@ extension TextCaptureView {
         try doneButton().tap()
     }
 
+    func callOnDisappear() throws {
+        try inspect().vStack().callOnDisappear()
+    }
+
     func doneButton() throws -> InspectableView<ViewType.Button> {
         try view(ViewType.Button.self, withId: AccessibilityID.doneButton)
     }

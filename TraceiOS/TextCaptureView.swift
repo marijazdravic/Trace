@@ -15,17 +15,20 @@ public struct TextCaptureView: View {
     }
 
     public var body: some View {
-        TextEditor(text: $model.text)
-            .accessibilityIdentifier(AccessibilityID.textEditor)
+        VStack {
+            TextEditor(text: $model.text)
+                .accessibilityIdentifier(AccessibilityID.textEditor)
 
-        Button("Done", action: model.save)
-            .accessibilityIdentifier(AccessibilityID.doneButton)
-            .disabled(!model.canSave)
+            Button("Done", action: model.save)
+                .accessibilityIdentifier(AccessibilityID.doneButton)
+                .disabled(!model.canSave)
 
-        if let errorMessage = model.errorMessage {
-            Text(errorMessage)
-                .accessibilityIdentifier(AccessibilityID.errorMessage)
+            if let errorMessage = model.errorMessage {
+                Text(errorMessage)
+                    .accessibilityIdentifier(AccessibilityID.errorMessage)
+            }
         }
+        .onDisappear(perform: model.saveDraft)
     }
 }
 

@@ -52,7 +52,11 @@ public final class TextCaptureViewModel {
             errorMessage = Self.saveErrorMessage
         }
     }
-    
+
+    func saveDraft() {
+        try? onSaveDraft(text)
+    }
+
     private func restartDraftSaveTimer() {
         cancelScheduledDraftSave?()
         cancelScheduledDraftSave = schedule { [weak self] in

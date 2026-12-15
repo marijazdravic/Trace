@@ -68,4 +68,17 @@ extension TextCaptureViewTests {
 
         #expect(spy.messages == [.discardDraft])
     }
+
+    // MARK: - Lifecycle
+
+    @Test
+    func onDisappear_savesPendingDraftOnce() throws {
+        let (sut, spy) = makeSUT(initialText: anyText())
+        let edit = anyText() + " edit"
+        try sut.textEditorAddText(edit)
+
+        try sut.callOnDisappear()
+
+        #expect(spy.messages == [.saveDraft(edit)])
+    }
 }
