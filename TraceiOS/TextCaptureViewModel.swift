@@ -6,6 +6,7 @@
 //
 
 import Foundation
+import TraceCore
 
 @MainActor
 @Observable
@@ -27,7 +28,7 @@ public final class TextCaptureViewModel {
     private let onClose: () -> Void
     
     var canSave: Bool {
-        !text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+        TextContent(text) != nil
     }
 
     private var hasUnsavedDraftText: Bool {
