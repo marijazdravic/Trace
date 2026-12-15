@@ -53,6 +53,7 @@ public final class TextCaptureViewModel {
     func save() {
         do {
             try onSave(text)
+            savedDraftText = text
             onClose()
         } catch {
             errorMessage = Self.saveErrorMessage

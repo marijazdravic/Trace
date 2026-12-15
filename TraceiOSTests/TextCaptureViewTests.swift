@@ -130,7 +130,7 @@ struct TextCaptureViewTests {
         return (sut, spy)
     }
 
-    private func makeTrace(with text: String) throws -> Trace {
+    func makeTrace(with text: String) throws -> Trace {
         let content = try #require(TextContent(text))
         let block = Block(id: blockID, createdAt: createdAt, content: .text(content))
         return try #require(Trace(id: traceID, createdAt: createdAt, blocks: [block]))
