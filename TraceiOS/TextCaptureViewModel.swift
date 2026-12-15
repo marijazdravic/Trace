@@ -65,18 +65,19 @@ public final class TextCaptureViewModel {
     }
 
     private func textDidChange() {
-        if canSave {
-            restartDraftSaveTimer()
-        } else {
+        cancelPendingDraftSave()
+
+        guard canSave else {
             discardDraft()
+            return
         }
+
+        scheduleDraftSave()
     }
 
     private func discardDraft() {
-        cancelPendingDraftSave()
-        if (try? onDiscardDraft()) != nil {
-            savedDraftText = nil
-        }
+        guard (try? onDiscardDraft()) != nil else { return }
+        savedDraftText = nil
     }
 
     private func cancelPendingDraftSave() {
@@ -84,8 +85,7 @@ public final class TextCaptureViewModel {
         cancelScheduledDraftSave = nil
     }
 
-    private func restartDraftSaveTimer() {
-        cancelPendingDraftSave()
+    private func scheduleDraftSave() {
         cancelScheduledDraftSave = schedule { [weak self] in
             self?.saveDraft()
         }
