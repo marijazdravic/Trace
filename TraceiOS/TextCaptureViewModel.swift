@@ -62,16 +62,16 @@ public final class TextCaptureViewModel {
     func saveDraft() {
         guard hasUnsavedDraftText else { return }
         cancelScheduledDraftSave?()
-        try? onSaveDraft(text)
-        savedDraftText = text
+        let didSave = (try? onSaveDraft(text)) != nil
+        if didSave {
+            savedDraftText = text
+        }
     }
 
     private func restartDraftSaveTimer() {
         cancelScheduledDraftSave?()
         cancelScheduledDraftSave = schedule { [weak self] in
-            guard let self = self else { return }
-            try? self.onSaveDraft(self.text)
-            self.savedDraftText = self.text
+            self?.saveDraft()
         }
     }
 }

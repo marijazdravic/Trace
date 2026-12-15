@@ -135,4 +135,17 @@ extension TextCaptureViewTests {
         
         #expect(spy.messages == [.saveDraft(firstEdit), .saveDraft(secondtEdit)])
     }
+
+    @Test
+    func onDisappear_retriesDraftSaveAfterFailure() throws {
+        let (sut, spy) = makeSUT(initialText: anyText())
+        spy.saveError = anyNSError()
+        let edit = anyText() + " edit"
+        try sut.textEditorAddText(edit)
+        spy.waitForTimer()
+
+        try sut.callOnDisappear()
+
+        #expect(spy.messages == [.saveDraft(edit), .saveDraft(edit)])
+    }
 }
