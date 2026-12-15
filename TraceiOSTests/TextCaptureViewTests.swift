@@ -6,6 +6,7 @@
 //
 
 import Foundation
+import SwiftUI
 import Testing
 import TraceiOS
 import ViewInspector
@@ -210,6 +211,10 @@ extension TextCaptureView {
 
     func callOnDisappear() throws {
         try inspect().vStack().callOnDisappear()
+    }
+
+    func callScenePhaseChange(to phase: ScenePhase) throws {
+        try inspect().vStack().callOnChange(oldValue: ScenePhase.active, newValue: phase)
     }
 
     func doneButton() throws -> InspectableView<ViewType.Button> {

@@ -6,6 +6,7 @@
 //
 
 import Testing
+import SwiftUI
 
 extension TextCaptureViewTests {
 
@@ -91,6 +92,18 @@ extension TextCaptureViewTests {
 
         spy.waitForTimer()
         try sut.callOnDisappear()
+
+        #expect(spy.messages == [.saveDraft(edit)])
+    }
+
+    @Test
+    func sceneBackground_savesPendingDraftOnce() throws {
+        let (sut, spy) = makeSUT(initialText: anyText())
+        let edit = anyText() + " edit"
+        try sut.textEditorAddText(edit)
+
+        try sut.callScenePhaseChange(to: .background)
+        spy.waitForTimer()
 
         #expect(spy.messages == [.saveDraft(edit)])
     }

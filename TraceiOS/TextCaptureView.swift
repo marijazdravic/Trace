@@ -9,7 +9,8 @@ import SwiftUI
 
 public struct TextCaptureView: View {
     @Bindable private var model: TextCaptureViewModel
-     
+    @Environment(\.scenePhase) private var scenePhase
+
     public init(model: TextCaptureViewModel) {
         self.model = model
     }
@@ -29,6 +30,11 @@ public struct TextCaptureView: View {
             }
         }
         .onDisappear(perform: model.saveDraft)
+        .onChange(of: scenePhase) { _, newPhase in
+            if newPhase == .background {
+                model.saveDraft()
+            }
+        }
     }
 }
 
