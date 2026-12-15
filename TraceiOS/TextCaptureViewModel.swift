@@ -11,16 +11,7 @@ import Foundation
 @Observable
 public final class TextCaptureViewModel {
     var text: String {
-        didSet {
-            if canSave {
-                restartDraftSaveTimer()
-            } else {
-                cancelPendingDraftSave()
-                if (try? onDiscardDraft()) != nil {
-                    savedDraftText = nil
-                }
-            }
-        }
+        didSet { textDidChange() }
     }
     
     private var cancelScheduledDraftSave: (() -> Void)?
@@ -70,6 +61,21 @@ public final class TextCaptureViewModel {
         let didSave = (try? onSaveDraft(text)) != nil
         if didSave {
             savedDraftText = text
+        }
+    }
+
+    private func textDidChange() {
+        if canSave {
+            restartDraftSaveTimer()
+        } else {
+            discardDraft()
+        }
+    }
+
+    private func discardDraft() {
+        cancelPendingDraftSave()
+        if (try? onDiscardDraft()) != nil {
+            savedDraftText = nil
         }
     }
 
