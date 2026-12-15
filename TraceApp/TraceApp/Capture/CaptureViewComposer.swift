@@ -8,13 +8,19 @@ import TraceCore
 import TraceiOS
 
 final class CaptureViewComposer {
-    static func composeCaptureView(save: @escaping (Trace) throws -> Void) -> CaptureRootView {
+    static func composeCaptureView(
+        save: @escaping (Trace) throws -> Void,
+        saveDraft: @escaping (String) throws -> Void = { _ in }
+    ) -> CaptureRootView {
         let navigation = CaptureNavigation()
         let capture = CaptureView(
             onTextTap: {
                 let viewModel = TextCaptureUIComposer.composeTextCaptureViewModel(
                     save: save,
-                    onClose: { [weak navigation] in navigation?.dismiss() })
+                    onClose: {
+                        [weak navigation] in navigation?.dismiss()
+                    },
+                    onSaveDraft: saveDraft)
                 navigation.showTextCapture(viewModel)
             },
             onPhotoTap: {},

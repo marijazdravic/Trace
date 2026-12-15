@@ -118,6 +118,7 @@ struct TextCaptureViewTests {
         let sut = TextCaptureUIComposer.composeTextCaptureView(
             save: spy.save,
             onClose: spy.close,
+            onSaveDraft: spy.saveDraft,
             initialText: initialText,
             traceID: traceID,
             blockID: blockID,
@@ -136,6 +137,7 @@ struct TextCaptureViewTests {
         enum Message: Equatable {
             case save(Trace)
             case close
+            case saveDraft(String)
         }
 
         private(set) var messages = [Message]()
@@ -148,6 +150,11 @@ struct TextCaptureViewTests {
 
         func close() {
             messages.append(.close)
+        }
+        
+        func saveDraft(_ draft: String) throws {
+            messages.append(.saveDraft(draft))
+            if let saveError { throw saveError }
         }
     }
 
