@@ -21,6 +21,7 @@ public final class TextCaptureViewModel {
     }
     
     private var cancelScheduledDraftSave: (() -> Void)?
+    private var savedDraftText: String?
     private(set) var errorMessage: String?
 
     private static let saveErrorMessage = "Could not save. Try again."
@@ -34,9 +35,14 @@ public final class TextCaptureViewModel {
     var canSave: Bool {
         !text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
     }
-    
+
+    private var hasUnsavedDraftText: Bool {
+        canSave && text != savedDraftText
+    }
+
     init(text: String = "", onSave: @escaping (String) throws -> Void, onClose: @escaping () -> Void, onSaveDraft: @escaping (String) throws -> Void, onDiscardDraft: @escaping () throws -> Void, schedule: @escaping (@escaping () -> Void) -> () -> Void) {
         self.text = text
+        self.savedDraftText = text
         self.onSave = onSave
         self.onSaveDraft = onSaveDraft
         self.onDiscardDraft = onDiscardDraft
@@ -54,8 +60,10 @@ public final class TextCaptureViewModel {
     }
 
     func saveDraft() {
+        guard hasUnsavedDraftText else { return }
         cancelScheduledDraftSave?()
         try? onSaveDraft(text)
+        savedDraftText = text
     }
 
     private func restartDraftSaveTimer() {
@@ -63,6 +71,7 @@ public final class TextCaptureViewModel {
         cancelScheduledDraftSave = schedule { [weak self] in
             guard let self = self else { return }
             try? self.onSaveDraft(self.text)
+            self.savedDraftText = self.text
         }
     }
 }
