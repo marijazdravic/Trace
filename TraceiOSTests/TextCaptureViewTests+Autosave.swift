@@ -130,7 +130,7 @@ extension TextCaptureViewTests {
     @Test
     func draftSaveFailure_showsNoError() throws {
         let (sut, spy) = makeSUT(initialText: anyText())
-        spy.saveError = anyNSError()
+        spy.draftSaveError = anyNSError()
         try sut.textEditorAddText(anyText() + " edit")
 
         spy.waitForTimer()
@@ -141,7 +141,7 @@ extension TextCaptureViewTests {
     @Test
     func draftSaveFailure_retriesOnNextChange() throws {
         let (sut, spy) = makeSUT(initialText: anyText())
-        spy.saveError = anyNSError()
+        spy.draftSaveError = anyNSError()
         let firstEdit = anyText() + " edit"
         let secondtEdit = anyText() + "second edit"
         try sut.textEditorAddText(firstEdit)
@@ -156,7 +156,7 @@ extension TextCaptureViewTests {
     @Test
     func onDisappear_retriesDraftSaveAfterFailure() throws {
         let (sut, spy) = makeSUT(initialText: anyText())
-        spy.saveError = anyNSError()
+        spy.draftSaveError = anyNSError()
         let edit = anyText() + " edit"
         try sut.textEditorAddText(edit)
         spy.waitForTimer()
@@ -183,7 +183,7 @@ extension TextCaptureViewTests {
     @Test
     func onDisappear_savesDraftAfterFailedTraceSave() throws {
         let (sut, spy) = makeSUT()
-        spy.saveError = anyNSError()
+        spy.traceSaveError = anyNSError()
         try sut.textEditorAddText(anyText())
         try sut.tapDone()
 

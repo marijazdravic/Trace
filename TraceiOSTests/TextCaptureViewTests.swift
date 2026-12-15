@@ -49,7 +49,7 @@ struct TextCaptureViewTests {
     @Test
     func done_doesNotRequestCloseOnSaveFailure() throws {
         let (sut, spy) = makeSUT()
-        spy.saveError = anyNSError()
+        spy.traceSaveError = anyNSError()
         try sut.textEditorAddText(anyText())
 
         try sut.tapDone()
@@ -61,7 +61,7 @@ struct TextCaptureViewTests {
     @Test
     func done_showsErrorMessageOnSaveFailure() throws {
         let (sut, spy) = makeSUT()
-        spy.saveError = anyNSError()
+        spy.traceSaveError = anyNSError()
         try sut.textEditorAddText(anyText())
         #expect(sut.errorMessage() == nil)
 
@@ -73,7 +73,7 @@ struct TextCaptureViewTests {
     @Test
     func done_keepsTypedTextOnSaveFailure() throws {
         let (sut, spy) = makeSUT()
-        spy.saveError = anyNSError()
+        spy.traceSaveError = anyNSError()
         try sut.textEditorAddText(anyText())
 
         try sut.tapDone()
@@ -85,11 +85,11 @@ struct TextCaptureViewTests {
     @Test
     func done_savesSameTraceOnRetry() throws {
         let (sut, spy) = makeSUT()
-        spy.saveError = anyNSError()
+        spy.traceSaveError = anyNSError()
         try sut.textEditorAddText(anyText())
         try sut.tapDone()
 
-        spy.saveError = nil
+        spy.traceSaveError = nil
         try sut.tapDone()
 
         let expected = try makeTrace(with: anyText())
@@ -99,11 +99,11 @@ struct TextCaptureViewTests {
     @Test
     func done_savesEditedTextWithSameIdentityOnRetry() throws {
         let (sut, spy) = makeSUT()
-        spy.saveError = anyNSError()
+        spy.traceSaveError = anyNSError()
         try sut.textEditorAddText("a first version")
         try sut.tapDone()
 
-        spy.saveError = nil
+        spy.traceSaveError = nil
         try sut.textEditorAddText("an edited version")
         try sut.tapDone()
 
@@ -145,12 +145,13 @@ struct TextCaptureViewTests {
         }
 
         private(set) var messages = [Message]()
-        var saveError: Error?
+        var traceSaveError: Error?
+        var draftSaveError: Error?
         private var scheduled: [(() -> Void)?] = []
 
         func save(_ trace: Trace) throws {
             messages.append(.save(trace))
-            if let saveError { throw saveError }
+            if let traceSaveError { throw traceSaveError }
         }
 
         func close() {
@@ -163,7 +164,7 @@ struct TextCaptureViewTests {
         
         func saveDraft(_ draft: String) throws {
             messages.append(.saveDraft(draft))
-            if let saveError { throw saveError }
+            if let draftSaveError { throw draftSaveError }
         }
         
         func schedule(_ action: @escaping () -> Void) -> () -> Void {
