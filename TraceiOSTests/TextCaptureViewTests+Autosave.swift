@@ -162,4 +162,17 @@ extension TextCaptureViewTests {
         let expected = try makeTrace(with: anyText())
         #expect(spy.messages == [.save(expected), .close])
     }
+
+    @Test
+    func onDisappear_savesDraftAfterFailedTraceSave() throws {
+        let (sut, spy) = makeSUT()
+        spy.saveError = anyNSError()
+        try sut.textEditorAddText(anyText())
+        try sut.tapDone()
+
+        try sut.callOnDisappear()
+
+        let expected = try makeTrace(with: anyText())
+        #expect(spy.messages == [.save(expected), .saveDraft(anyText())])
+    }
 }
