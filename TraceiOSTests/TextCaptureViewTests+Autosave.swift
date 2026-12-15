@@ -78,6 +78,7 @@ extension TextCaptureViewTests {
         try sut.textEditorAddText(edit)
 
         try sut.callOnDisappear()
+        spy.waitForTimer()
 
         #expect(spy.messages == [.saveDraft(edit)])
     }

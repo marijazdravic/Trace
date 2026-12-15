@@ -54,6 +54,7 @@ public final class TextCaptureViewModel {
     }
 
     func saveDraft() {
+        cancelScheduledDraftSave?()
         try? onSaveDraft(text)
     }
 
