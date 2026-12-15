@@ -70,6 +70,17 @@ extension TextCaptureViewTests {
         #expect(spy.messages == [.discardDraft])
     }
 
+    @Test
+    func textChange_savesPreviouslyDiscardedTextAfterDelay() throws {
+        let (sut, spy) = makeSUT(initialText: anyText())
+        try sut.textEditorAddText("")
+
+        try sut.textEditorAddText(anyText())
+        spy.waitForTimer()
+
+        #expect(spy.messages == [.discardDraft, .saveDraft(anyText())])
+    }
+
     // MARK: - Lifecycle
 
     @Test

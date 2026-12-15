@@ -14,8 +14,8 @@ public final class TextCaptureViewModel {
        didSet {
            if canSave {
                restartDraftSaveTimer()
-           } else {
-               try? onDiscardDraft()
+           } else if (try? onDiscardDraft()) != nil {
+               savedDraftText = nil
            }
        }
     }
