@@ -63,10 +63,12 @@ extension TextCaptureViewTests {
     @Test(arguments: ["", " ", "  \n"])
     func blankText_requestsDraftDiscardImmediately(blankText: String) throws {
         let (sut, spy) = makeSUT(initialText: anyText())
+        try sut.textEditorAddText("edited text")
 
         try sut.textEditorAddText(blankText)
-        spy.waitForTimer()
+        #expect(spy.messages == [.discardDraft])
 
+        spy.waitForTimer()
         #expect(spy.messages == [.discardDraft])
     }
 
