@@ -12,10 +12,10 @@ import Foundation
 public final class TextCaptureViewModel {
     var text: String {
        didSet {
-           if text.isEmpty {
-               try? onDiscardDraft()
-           } else {
+           if canSave {
                restartDraftSaveTimer()
+           } else {
+               try? onDiscardDraft()
            }
        }
     }
