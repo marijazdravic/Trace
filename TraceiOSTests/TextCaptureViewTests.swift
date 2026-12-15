@@ -146,7 +146,7 @@ struct TextCaptureViewTests {
 
         private(set) var messages = [Message]()
         var saveError: Error?
-        private var scheduled: [Scheduled] = []
+        private var scheduled: [(() -> Void)?] = []
 
         func save(_ trace: Trace) throws {
             messages.append(.save(trace))
@@ -167,23 +167,24 @@ struct TextCaptureViewTests {
         }
         
         func schedule(_ action: @escaping () -> Void) -> () -> Void {
-            let item = Scheduled(action)
-            scheduled.append(item)
-            return { self.scheduled.removeAll { $0 === item } }
+            let index = scheduled.count
+            scheduled.append(action)
+            return { self.scheduled[index] = nil }
+        }
+
+        func fireTimer(at index: Int) {
+            guard scheduled.indices.contains(index) else {
+                Issue.record("No timer scheduled at index \(index)")
+                return
+            }
+
+            let action = scheduled[index]
+            scheduled[index] = nil
+            action?()
         }
 
         func waitForTimer() {
-            let items = scheduled
-            scheduled.removeAll()
-            items.forEach { $0.action() }
-        }
-
-        private final class Scheduled {
-            let action: () -> Void
-
-            init(_ action: @escaping () -> Void) {
-                self.action = action
-            }
+            scheduled.indices.forEach { fireTimer(at: $0) }
         }
     }
 

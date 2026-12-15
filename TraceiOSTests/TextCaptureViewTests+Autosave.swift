@@ -53,10 +53,12 @@ extension TextCaptureViewTests {
         let firstEdit = anyText() + " first edit"
         let secondEdit = anyText() + " second edit"
         try sut.textEditorAddText(firstEdit)
-        
-        try sut.textEditorAddText(secondEdit)
-        spy.waitForTimer()
 
+        try sut.textEditorAddText(secondEdit)
+        spy.fireTimer(at: 0)
+        #expect(spy.messages.isEmpty)
+
+        spy.fireTimer(at: 1)
         #expect(spy.messages == [.saveDraft(secondEdit)])
     }
 
