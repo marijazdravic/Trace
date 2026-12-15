@@ -183,6 +183,20 @@ extension TextCaptureViewTests {
     }
 
     @Test
+    func done_savesPendingDraftAfterFailedTraceSave() throws {
+        let (sut, spy) = makeSUT()
+        let expected = try makeTrace(with: anyText())
+        spy.traceSaveError = anyNSError()
+        try sut.textEditorAddText(anyText())
+
+        try sut.tapDone()
+        #expect(spy.messages == [.save(expected)])
+
+        spy.waitForTimer()
+        #expect(spy.messages == [.save(expected), .saveDraft(anyText())])
+    }
+
+    @Test
     func onDisappear_savesDraftAfterFailedTraceSave() throws {
         let (sut, spy) = makeSUT()
         spy.traceSaveError = anyNSError()
