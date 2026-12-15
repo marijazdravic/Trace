@@ -59,23 +59,11 @@ extension TextCaptureViewTests {
         #expect(spy.messages == [.saveDraft(secondEdit)])
     }
 
-    @Test
-    func textCleared_requestsDraftDiscardImmediately() throws {
+    @Test(arguments: ["", " ", "  \n"])
+    func blankText_requestsDraftDiscardImmediately(blankText: String) throws {
         let (sut, spy) = makeSUT(initialText: anyText())
-        let edit = ""
-        
-        try sut.textEditorAddText(edit)
-        spy.waitForTimer()
 
-        #expect(spy.messages == [.discardDraft])
-    }
-
-    @Test
-    func blankText_requestsDraftDiscardImmediately() throws {
-        let (sut, spy) = makeSUT(initialText: anyText())
-        let edit = "  "
-        
-        try sut.textEditorAddText(edit)
+        try sut.textEditorAddText(blankText)
         spy.waitForTimer()
 
         #expect(spy.messages == [.discardDraft])
