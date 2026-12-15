@@ -15,4 +15,14 @@ extension TextCaptureViewTests {
 
         #expect(try sut.typedText() == anyText())
     }
+
+    @Test
+    func textChange_doesNotRequestDraftSaveBeforeDelay() throws {
+        let (sut, spy) = makeSUT(initialText: anyText())
+        let edit = anyText() + " edit"
+
+        try sut.textEditorAddText(edit)
+        
+        #expect(spy.messages.isEmpty)
+    }
 }
