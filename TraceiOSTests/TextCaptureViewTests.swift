@@ -119,6 +119,7 @@ struct TextCaptureViewTests {
             save: spy.save,
             onClose: spy.close,
             onSaveDraft: spy.saveDraft,
+            onDiscardDraft: spy.discardDraft,
             schedule: spy.schedule,
             initialText: initialText,
             traceID: traceID,
@@ -139,6 +140,7 @@ struct TextCaptureViewTests {
             case save(Trace)
             case close
             case saveDraft(String)
+            case discardDraft
         }
 
         private(set) var messages = [Message]()
@@ -152,6 +154,10 @@ struct TextCaptureViewTests {
 
         func close() {
             messages.append(.close)
+        }
+
+        func discardDraft() throws {
+            messages.append(.discardDraft)
         }
         
         func saveDraft(_ draft: String) throws {

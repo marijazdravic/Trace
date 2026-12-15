@@ -10,7 +10,8 @@ import TraceiOS
 final class CaptureViewComposer {
     static func composeCaptureView(
         save: @escaping (Trace) throws -> Void,
-        saveDraft: @escaping (String) throws -> Void = { _ in }
+        saveDraft: @escaping (String) throws -> Void = { _ in },
+        discardDraft: @escaping () throws -> Void = {}
     ) -> CaptureRootView {
         let navigation = CaptureNavigation()
         let capture = CaptureView(
@@ -21,6 +22,7 @@ final class CaptureViewComposer {
                         [weak navigation] in navigation?.dismiss()
                     },
                     onSaveDraft: saveDraft,
+                    onDiscardDraft: discardDraft,
                     schedule: { action in
                         let timer = Timer.scheduledTimer(withTimeInterval: 1, repeats: false) { _ in
                             MainActor.assumeIsolated { action() }

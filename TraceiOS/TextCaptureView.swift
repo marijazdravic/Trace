@@ -30,5 +30,5 @@ public struct TextCaptureView: View {
 }
 
 #Preview {
-    TextCaptureView(model: TextCaptureViewModel(onSave: { _ in }, onClose: {}, onSaveDraft: { _ in }, schedule: { _ in {} }))
+    TextCaptureView(model: TextCaptureViewModel(onSave: { _ in }, onClose: {}, onSaveDraft: { _ in }, onDiscardDraft: {}, schedule: { _ in {} }))
 }
