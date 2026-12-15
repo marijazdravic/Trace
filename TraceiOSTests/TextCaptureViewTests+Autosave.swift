@@ -122,6 +122,17 @@ extension TextCaptureViewTests {
     }
 
     @Test
+    func onDisappear_doesNotDiscardDraftAfterSuccessfulDiscard() throws {
+        let (sut, spy) = makeSUT(initialText: anyText())
+        try sut.textEditorAddText("")
+        #expect(spy.messages == [.discardDraft])
+
+        try sut.callOnDisappear()
+
+        #expect(spy.messages == [.discardDraft])
+    }
+
+    @Test
     func sceneBackground_savesPendingDraftOnce() throws {
         let (sut, spy) = makeSUT(initialText: anyText())
         let edit = anyText() + " edit"
