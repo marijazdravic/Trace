@@ -120,4 +120,19 @@ extension TextCaptureViewTests {
 
         #expect(sut.errorMessage() == nil)
     }
+
+    @Test
+    func draftSaveFailure_retriesOnNextChange() throws {
+        let (sut, spy) = makeSUT(initialText: anyText())
+        spy.saveError = anyNSError()
+        let firstEdit = anyText() + " edit"
+        let secondtEdit = anyText() + "second edit"
+        try sut.textEditorAddText(firstEdit)
+        spy.waitForTimer()
+        
+        try sut.textEditorAddText(secondtEdit)
+        spy.waitForTimer()
+        
+        #expect(spy.messages == [.saveDraft(firstEdit), .saveDraft(secondtEdit)])
+    }
 }
