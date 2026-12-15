@@ -17,6 +17,15 @@ extension TextCaptureViewTests {
     }
 
     @Test
+    func init_withInitialText_doesNotRequestDraftSave() {
+        let (_, spy) = makeSUT(initialText: anyText())
+        
+        spy.waitForTimer()
+
+        #expect(spy.messages.isEmpty)
+    }
+
+    @Test
     func textChange_doesNotRequestDraftSaveBeforeDelay() throws {
         let (sut, spy) = makeSUT(initialText: anyText())
         let edit = anyText() + " edit"
