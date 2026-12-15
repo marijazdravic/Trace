@@ -37,7 +37,7 @@ public final class TextCaptureViewModel {
 
     init(text: String = "", onSave: @escaping (String) throws -> Void, onClose: @escaping () -> Void, onSaveDraft: @escaping (String) throws -> Void, onDiscardDraft: @escaping () throws -> Void, schedule: @escaping (@escaping () -> Void) -> () -> Void) {
         self.text = text
-        self.savedDraftText = text
+        self.savedDraftText = TextContent(text)?.text
         self.onSave = onSave
         self.onSaveDraft = onSaveDraft
         self.onDiscardDraft = onDiscardDraft
@@ -56,7 +56,15 @@ public final class TextCaptureViewModel {
         }
     }
 
-    func saveDraft() {
+    func persistDraftChanges() {
+        if canSave {
+            saveDraft()
+        } else if savedDraftText != nil {
+            discardDraft()
+        }
+    }
+
+    private func saveDraft() {
         guard hasUnsavedDraftText else { return }
         cancelPendingDraftSave()
         let didSave = (try? onSaveDraft(text)) != nil

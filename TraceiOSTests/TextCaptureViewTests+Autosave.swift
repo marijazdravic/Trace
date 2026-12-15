@@ -166,6 +166,21 @@ extension TextCaptureViewTests {
         #expect(spy.messages == [.saveDraft(edit), .saveDraft(edit)])
     }
 
+    // MARK: - Draft discard failure
+
+    @Test
+    func onDisappear_retriesDraftDiscardAfterFailure() throws {
+        let (sut, spy) = makeSUT(initialText: anyText())
+        spy.draftDiscardError = anyNSError()
+        try sut.textEditorAddText("")
+        #expect(spy.messages == [.discardDraft])
+
+        spy.draftDiscardError = nil
+        try sut.callOnDisappear()
+
+        #expect(spy.messages == [.discardDraft, .discardDraft])
+    }
+
     // MARK: - Done
 
     @Test

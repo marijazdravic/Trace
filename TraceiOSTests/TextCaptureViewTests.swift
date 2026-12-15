@@ -147,6 +147,7 @@ struct TextCaptureViewTests {
         private(set) var messages = [Message]()
         var traceSaveError: Error?
         var draftSaveError: Error?
+        var draftDiscardError: Error?
         private var scheduled: [(() -> Void)?] = []
 
         func save(_ trace: Trace) throws {
@@ -160,6 +161,7 @@ struct TextCaptureViewTests {
 
         func discardDraft() throws {
             messages.append(.discardDraft)
+            if let draftDiscardError { throw draftDiscardError }
         }
         
         func saveDraft(_ draft: String) throws {

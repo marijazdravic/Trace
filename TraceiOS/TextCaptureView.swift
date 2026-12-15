@@ -29,10 +29,10 @@ public struct TextCaptureView: View {
                     .accessibilityIdentifier(AccessibilityID.errorMessage)
             }
         }
-        .onDisappear(perform: model.saveDraft)
+        .onDisappear(perform: model.persistDraftChanges)
         .onChange(of: scenePhase) { _, newPhase in
             if newPhase == .background {
-                model.saveDraft()
+                model.persistDraftChanges()
             }
         }
     }
