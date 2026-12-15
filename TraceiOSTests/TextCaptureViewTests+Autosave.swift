@@ -107,4 +107,17 @@ extension TextCaptureViewTests {
 
         #expect(spy.messages == [.saveDraft(edit)])
     }
+
+    // MARK: - Draft save failure
+
+    @Test
+    func draftSaveFailure_showsNoError() throws {
+        let (sut, spy) = makeSUT(initialText: anyText())
+        spy.saveError = anyNSError()
+        try sut.textEditorAddText(anyText() + " edit")
+
+        spy.waitForTimer()
+
+        #expect(sut.errorMessage() == nil)
+    }
 }

@@ -187,7 +187,7 @@ struct TextCaptureViewTests {
         }
     }
 
-    private func anyNSError() -> NSError {
+    func anyNSError() -> NSError {
         NSError(domain: "any error", code: 0)
     }
 
