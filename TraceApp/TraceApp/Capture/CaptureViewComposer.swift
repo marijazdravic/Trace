@@ -22,9 +22,10 @@ final class CaptureViewComposer {
                     },
                     onSaveDraft: saveDraft,
                     schedule: { action in
-                        Timer.scheduledTimer(withTimeInterval: 1, repeats: false) { _ in
+                        let timer = Timer.scheduledTimer(withTimeInterval: 1, repeats: false) { _ in
                             MainActor.assumeIsolated { action() }
                         }
+                        return { timer.invalidate() }
                     })
                 navigation.showTextCapture(viewModel)
             },

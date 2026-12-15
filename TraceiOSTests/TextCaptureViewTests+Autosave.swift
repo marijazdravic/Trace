@@ -45,4 +45,17 @@ extension TextCaptureViewTests {
         
         #expect(spy.messages == [.saveDraft(edit)])
     }
+
+    @Test
+    func textChange_restartsDraftSaveDelayOnNextEdit() throws {
+        let (sut, spy) = makeSUT(initialText: anyText())
+        let firstEdit = anyText() + " first edit"
+        let secondEdit = anyText() + " second edit"
+        try sut.textEditorAddText(firstEdit)
+        
+        try sut.textEditorAddText(secondEdit)
+        spy.waitForTimer()
+
+        #expect(spy.messages == [.saveDraft(secondEdit)])
+    }
 }

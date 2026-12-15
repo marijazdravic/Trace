@@ -143,7 +143,7 @@ struct TextCaptureViewTests {
 
         private(set) var messages = [Message]()
         var saveError: Error?
-        private var scheduledAction: (() -> Void)?
+        private var scheduled: [Scheduled] = []
 
         func save(_ trace: Trace) throws {
             messages.append(.save(trace))
@@ -159,12 +159,24 @@ struct TextCaptureViewTests {
             if let saveError { throw saveError }
         }
         
-        func schedule(_ action: @escaping () -> Void) {
-            scheduledAction = action
+        func schedule(_ action: @escaping () -> Void) -> () -> Void {
+            let item = Scheduled(action)
+            scheduled.append(item)
+            return { self.scheduled.removeAll { $0 === item } }
         }
 
-        func waitForTimer () {
-            scheduledAction?()
+        func waitForTimer() {
+            let items = scheduled
+            scheduled.removeAll()
+            items.forEach { $0.action() }
+        }
+
+        private final class Scheduled {
+            let action: () -> Void
+
+            init(_ action: @escaping () -> Void) {
+                self.action = action
+            }
         }
     }
 
