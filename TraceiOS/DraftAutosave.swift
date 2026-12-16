@@ -7,12 +7,12 @@
 
 import TraceCore
 
+public typealias CancelDraftSave = () -> Void
+public typealias ScheduleDraftSave = (@escaping () -> Void) -> CancelDraftSave
+
 final class DraftAutosave {
-    typealias Cancel = () -> Void
-    typealias Schedule = (@escaping () -> Void) -> Cancel
-    
-    private let schedule: Schedule
-    private var cancelScheduledDraftSave: Cancel?
+    private let schedule: ScheduleDraftSave
+    private var cancelScheduledDraftSave: CancelDraftSave?
     
     private let saveDraft: (String) throws -> Void
     private let onDiscardDraft: () throws -> Void
@@ -21,7 +21,7 @@ final class DraftAutosave {
     init(initialText: String,
          saveDraft: @escaping (String) throws -> Void,
          discardDraft: @escaping () throws -> Void,
-         schedule: @escaping (@escaping () -> Void) -> () -> Void) {
+         schedule: @escaping ScheduleDraftSave) {
         self.lastSavedText = TextContent(initialText)?.text
         self.saveDraft = saveDraft
         self.onDiscardDraft = discardDraft
