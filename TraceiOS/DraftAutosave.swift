@@ -33,33 +33,52 @@ final class DraftAutosave {
         case persistRequested
     }
 
+    private enum Action {
+        case scheduleSave
+        case saveIfNeeded
+        case deleteSavedDraft
+        case none
+    }
+
     private func handle(_ event: Event, text: String) {
+        let action = action(for: event, text: text)
+
+        switch action {
+        case .scheduleSave:
+            scheduleNewDraftSave(text)
+        case .saveIfNeeded:
+            saveDraftIfNeeded(text)
+        case .deleteSavedDraft:
+            deleteSavedDraft()
+        case .none:
+            break
+        }
+    }
+    
+    private func action(for event: Event, text: String) -> Action {
         let hasTextContent = TextContent(text) != nil
 
+        if hasTextContent {
+            switch event {
+            case .textChanged:
+                return .scheduleSave
+                
+            case .persistRequested:
+                return .saveIfNeeded
+            }
+        }
+        
         switch event {
         case .textChanged:
-            cancelScheduledDraftSave()
-
-            guard hasTextContent else {
-                deleteSavedDraft()
-                return
-            }
-
-            scheduleNewDraftSave(text)
+            return .deleteSavedDraft
 
         case .persistRequested:
-            if hasTextContent {
-                saveDraftIfNeeded(text)
-                return
-            }
-
-            if lastSavedText != nil {
-                deleteSavedDraft()
-            }
+            return lastSavedText != nil ? .deleteSavedDraft : .none
         }
     }
 
     func textDidChange(_ text: String) {
+        cancelScheduledDraftSave()
         handle(.textChanged, text: text)
     }
 
