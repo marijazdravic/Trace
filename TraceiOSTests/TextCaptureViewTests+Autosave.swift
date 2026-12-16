@@ -147,6 +147,16 @@ extension TextCaptureViewTests {
         #expect(spy.messages == [.saveDraft(edit)])
     }
 
+    @Test(arguments: [ScenePhase.active, .inactive])
+    func scenePhaseChange_doesNotSavePendingDraftOutsideBackground(phase: ScenePhase) throws {
+        let (sut, spy) = makeSUT(initialText: anyText())
+        try sut.textEditorAddText(anyText() + " edit")
+
+        try sut.callScenePhaseChange(to: phase)
+
+        #expect(spy.messages.isEmpty)
+    }
+
     // MARK: - Draft save failure
 
     @Test
