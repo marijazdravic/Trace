@@ -168,12 +168,16 @@ extension TextCaptureViewTests {
         spy.draftSaveResults = [.failure(anyNSError()), .success(())]
         let firstEdit = anyText() + " edit"
         let secondEdit = anyText() + " second edit"
+
         try sut.textEditorAddText(firstEdit)
         spy.waitForTimer()
+        #expect(spy.messages == [.saveDraft(firstEdit)])
 
         try sut.textEditorAddText(secondEdit)
         spy.waitForTimer()
+        #expect(spy.messages == [.saveDraft(firstEdit), .saveDraft(secondEdit)])
 
+        try sut.callOnDisappear()
         #expect(spy.messages == [.saveDraft(firstEdit), .saveDraft(secondEdit)])
     }
 
