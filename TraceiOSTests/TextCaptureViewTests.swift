@@ -150,7 +150,7 @@ struct TextCaptureViewTests {
 
         func save(_ trace: Trace) throws {
             messages.append(.save(trace))
-            try consumeNextResult(&traceSaveResults)
+            try traceSaveResults.simulateNextResult()
         }
 
         func close() {
@@ -159,17 +159,12 @@ struct TextCaptureViewTests {
 
         func discardDraft() throws {
             messages.append(.discardDraft)
-            try consumeNextResult(&draftDiscardResults)
+            try draftDiscardResults.simulateNextResult()
         }
         
         func saveDraft(_ draft: String) throws {
             messages.append(.saveDraft(draft))
-            try consumeNextResult(&draftSaveResults)
-        }
-
-        private func consumeNextResult(_ results: inout [Result<Void, Error>]) throws {
-            guard !results.isEmpty else { return }
-            try results.removeFirst().get()
+            try draftSaveResults.simulateNextResult()
         }
         
         func schedule(_ action: @escaping () -> Void) -> () -> Void {
@@ -200,6 +195,13 @@ struct TextCaptureViewTests {
 
     func anyText() -> String {
         "any text"
+    }
+}
+
+private extension Array where Element == Result<Void, Error> {
+    mutating func simulateNextResult() throws {
+        guard !isEmpty else { return }
+        try removeFirst().get()
     }
 }
 
