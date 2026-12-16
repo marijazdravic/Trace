@@ -167,14 +167,15 @@ extension TextCaptureViewTests {
         let (sut, spy) = makeSUT(initialText: anyText())
         spy.draftSaveError = anyNSError()
         let firstEdit = anyText() + " edit"
-        let secondtEdit = anyText() + "second edit"
+        let secondEdit = anyText() + " second edit"
         try sut.textEditorAddText(firstEdit)
         spy.waitForTimer()
-        
-        try sut.textEditorAddText(secondtEdit)
+
+        spy.draftSaveError = nil
+        try sut.textEditorAddText(secondEdit)
         spy.waitForTimer()
-        
-        #expect(spy.messages == [.saveDraft(firstEdit), .saveDraft(secondtEdit)])
+
+        #expect(spy.messages == [.saveDraft(firstEdit), .saveDraft(secondEdit)])
     }
 
     @Test
