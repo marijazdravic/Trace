@@ -34,11 +34,13 @@ final class DraftAutosave {
     }
 
     private func handle(_ event: Event, text: String) {
+        let hasTextContent = TextContent(text) != nil
+
         switch event {
         case .textChanged:
             cancelScheduledDraftSave()
 
-            guard TextContent(text) != nil else {
+            guard hasTextContent else {
                 deleteSavedDraft()
                 return
             }
@@ -46,9 +48,12 @@ final class DraftAutosave {
             scheduleNewDraftSave(text)
 
         case .persistRequested:
-            if TextContent(text) != nil {
+            if hasTextContent {
                 saveDraftIfNeeded(text)
-            } else if lastSavedText != nil {
+                return
+            }
+
+            if lastSavedText != nil {
                 deleteSavedDraft()
             }
         }
