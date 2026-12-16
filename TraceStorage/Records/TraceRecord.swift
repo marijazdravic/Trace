@@ -22,31 +22,41 @@ final class TraceRecord {
 }
 
 extension TraceRecord {
-
-    static func blocksFrom(_ localBlocks: [LocalBlock]) -> [BlockRecord] {
-        localBlocks.enumerated().map { position, localBlock -> BlockRecord in
-            switch localBlock.content {
-            case let .photo(data):
-                return PhotoBlockRecord(id: localBlock.id, createdAt: localBlock.createdAt, position: position, data: data)
-
-            case let .text(text):
-                return TextBlockRecord(id: localBlock.id, createdAt: localBlock.createdAt, position: position, text: text)
-            }
+    convenience init(_ trace: LocalTrace) {
+        let blocks = trace.blocks.enumerated().map { position, block in
+            block.toRecord(at: position)
         }
+        self.init(id: trace.id, createdAt: trace.createdAt, blocks: blocks)
     }
 
-    var localBlocks: [LocalBlock] {
-        blocks
+    func toLocalTrace() -> LocalTrace {
+        let localBlocks = blocks
             .sorted { $0.position < $1.position }
-            .compactMap { block in
-                switch block {
-                case let photo as PhotoBlockRecord:
-                    return LocalBlock(id: block.id, createdAt: block.createdAt, content: .photo(photo.data))
-                case let text as TextBlockRecord:
-                    return LocalBlock(id: block.id, createdAt: block.createdAt, content: .text(text.text))
-                default:
-                    return nil
-                }
-            }
+            .compactMap { $0.toLocalBlock() }
+        return LocalTrace(id: id, createdAt: createdAt, blocks: localBlocks)
+    }
+}
+
+private extension LocalBlock {
+    func toRecord(at position: Int) -> BlockRecord {
+        switch content {
+        case let .photo(data):
+            return PhotoBlockRecord(id: id, createdAt: createdAt, position: position, data: data)
+        case let .text(text):
+            return TextBlockRecord(id: id, createdAt: createdAt, position: position, text: text)
+        }
+    }
+}
+
+private extension BlockRecord {
+    func toLocalBlock() -> LocalBlock? {
+        switch self {
+        case let photo as PhotoBlockRecord:
+            return LocalBlock(id: id, createdAt: createdAt, content: .photo(photo.data))
+        case let text as TextBlockRecord:
+            return LocalBlock(id: id, createdAt: createdAt, content: .text(text.text))
+        default:
+            return nil
+        }
     }
 }

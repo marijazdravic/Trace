@@ -12,15 +12,11 @@ import TraceCore
 @testable import TraceStorage
 
 final class TraceStorageIntegrationTests {
-    
-    private let directory = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+
+    private let temporaryStore: TemporaryStore
 
     init() throws {
-        try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
-    }
-
-    deinit {
-        try? FileManager.default.removeItem(at: directory)
+        temporaryStore = try TemporaryStore()
     }
     
     @Test
@@ -173,12 +169,11 @@ final class TraceStorageIntegrationTests {
     // MARK: - Helpers
 
     private func makeSUT() throws -> TraceLoader {
-        let configuration = ModelConfiguration(url: directory.appendingPathComponent("trace.store"))
-        return TraceLoader(store: try SwiftDataTraceStore(configuration: configuration))
+        TraceLoader(store: try temporaryStore.makeStore())
     }
 
     private func makeContainer() throws -> ModelContainer {
-        let configuration = ModelConfiguration(url: directory.appendingPathComponent("trace.store"))
+        let configuration = ModelConfiguration(url: temporaryStore.storeURL)
         return try ModelContainer(
             for: TraceRecord.self, BlockRecord.self, TextBlockRecord.self, PhotoBlockRecord.self,
             configurations: configuration

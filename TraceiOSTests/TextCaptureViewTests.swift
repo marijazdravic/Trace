@@ -48,7 +48,7 @@ struct TextCaptureViewTests {
     @Test
     func done_doesNotRequestCloseOnSaveFailure() throws {
         let (sut, spy) = makeSUT()
-        spy.saveError = anyNSError()
+        spy.traceSaveResults = [.failure(anyNSError())]
         try sut.textEditorAddText(anyText())
 
         try sut.tapDone()
@@ -60,7 +60,7 @@ struct TextCaptureViewTests {
     @Test
     func done_showsErrorMessageOnSaveFailure() throws {
         let (sut, spy) = makeSUT()
-        spy.saveError = anyNSError()
+        spy.traceSaveResults = [.failure(anyNSError())]
         try sut.textEditorAddText(anyText())
         #expect(sut.errorMessage() == nil)
 
@@ -72,7 +72,7 @@ struct TextCaptureViewTests {
     @Test
     func done_keepsTypedTextOnSaveFailure() throws {
         let (sut, spy) = makeSUT()
-        spy.saveError = anyNSError()
+        spy.traceSaveResults = [.failure(anyNSError())]
         try sut.textEditorAddText(anyText())
 
         try sut.tapDone()
@@ -84,11 +84,10 @@ struct TextCaptureViewTests {
     @Test
     func done_savesSameTraceOnRetry() throws {
         let (sut, spy) = makeSUT()
-        spy.saveError = anyNSError()
+        spy.traceSaveResults = [.failure(anyNSError()), .success(())]
         try sut.textEditorAddText(anyText())
         try sut.tapDone()
 
-        spy.saveError = nil
         try sut.tapDone()
 
         let expected = try makeTrace(with: anyText())
@@ -98,11 +97,10 @@ struct TextCaptureViewTests {
     @Test
     func done_savesEditedTextWithSameIdentityOnRetry() throws {
         let (sut, spy) = makeSUT()
-        spy.saveError = anyNSError()
+        spy.traceSaveResults = [.failure(anyNSError()), .success(())]
         try sut.textEditorAddText("a first version")
         try sut.tapDone()
 
-        spy.saveError = nil
         try sut.textEditorAddText("an edited version")
         try sut.tapDone()
 
@@ -113,11 +111,15 @@ struct TextCaptureViewTests {
 
     // MARK: - Helpers
 
-    private func makeSUT() -> (sut: TextCaptureView, spy: TextCaptureSpy) {
+    func makeSUT(initialText: String = "") -> (sut: TextCaptureView, spy: TextCaptureSpy) {
         let spy = TextCaptureSpy()
         let sut = TextCaptureUIComposer.composeTextCaptureView(
             save: spy.save,
             onClose: spy.close,
+            onSaveDraft: spy.saveDraft,
+            onDiscardDraft: spy.discardDraft,
+            schedule: spy.schedule,
+            initialText: initialText,
             traceID: traceID,
             blockID: blockID,
             createdAt: createdAt
@@ -125,68 +127,9 @@ struct TextCaptureViewTests {
         return (sut, spy)
     }
 
-    private func makeTrace(with text: String) throws -> Trace {
+    func makeTrace(with text: String) throws -> Trace {
         let content = try #require(TextContent(text))
         let block = Block(id: blockID, createdAt: createdAt, content: .text(content))
         return try #require(Trace(id: traceID, createdAt: createdAt, blocks: [block]))
-    }
-
-    private final class TextCaptureSpy {
-        enum Message: Equatable {
-            case save(Trace)
-            case close
-        }
-
-        private(set) var messages = [Message]()
-        var saveError: Error?
-
-        func save(_ trace: Trace) throws {
-            messages.append(.save(trace))
-            if let saveError { throw saveError }
-        }
-
-        func close() {
-            messages.append(.close)
-        }
-    }
-
-    private func anyNSError() -> NSError {
-        NSError(domain: "any error", code: 0)
-    }
-
-    private func anyText() -> String {
-        "any text"
-    }
-}
-
-private extension TextCaptureView {
-    func textEditorAddText(_ text: String) throws {
-        try textEditor().setInput(text)
-    }
-
-    func typedText() throws -> String {
-        try textEditor().input()
-    }
-
-    func tapDone() throws {
-        try doneButton().tap()
-    }
-
-    func doneButton() throws -> InspectableView<ViewType.Button> {
-        try view(ViewType.Button.self, withId: AccessibilityID.doneButton)
-    }
-
-    func errorMessage() -> String? {
-        try? view(ViewType.Text.self, withId: AccessibilityID.errorMessage).string()
-    }
-
-    private func textEditor() throws -> InspectableView<ViewType.TextEditor> {
-        try view(ViewType.TextEditor.self, withId: AccessibilityID.textEditor)
-    }
-
-    private func view<T: BaseViewType>(_ type: T.Type, withId identifier: String) throws -> InspectableView<T> {
-        try inspect().find(type, where: {
-            try $0.accessibilityIdentifier() == identifier
-        })
     }
 }

@@ -9,26 +9,35 @@ import SwiftUI
 
 public struct TextCaptureView: View {
     @Bindable private var model: TextCaptureViewModel
-     
+    @Environment(\.scenePhase) private var scenePhase
+
     public init(model: TextCaptureViewModel) {
         self.model = model
     }
 
     public var body: some View {
-        TextEditor(text: $model.text)
-            .accessibilityIdentifier(AccessibilityID.textEditor)
+        VStack {
+            TextEditor(text: $model.text)
+                .accessibilityIdentifier(AccessibilityID.textEditor)
 
-        Button("Done", action: model.save)
-            .accessibilityIdentifier(AccessibilityID.doneButton)
-            .disabled(!model.canSave)
+            Button("Done", action: model.save)
+                .accessibilityIdentifier(AccessibilityID.doneButton)
+                .disabled(!model.canSave)
 
-        if let errorMessage = model.errorMessage {
-            Text(errorMessage)
-                .accessibilityIdentifier(AccessibilityID.errorMessage)
+            if let errorMessage = model.errorMessage {
+                Text(errorMessage)
+                    .accessibilityIdentifier(AccessibilityID.errorMessage)
+            }
+        }
+        .onDisappear(perform: model.persistDraftChanges)
+        .onChange(of: scenePhase) { _, newPhase in
+            if newPhase == .background {
+                model.persistDraftChanges()
+            }
         }
     }
 }
 
 #Preview {
-    TextCaptureView(model: TextCaptureViewModel(onSave: { _ in }, onClose: {}))
+    TextCaptureView(model: TextCaptureViewModel(onSave: { _ in }, onClose: {}, onSaveDraft: { _ in }, onDiscardDraft: {}, schedule: { _ in {} }))
 }

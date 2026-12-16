@@ -125,7 +125,7 @@ struct SwiftDataTraceStoreTests {
         let secondTrace = anyLocalTrace(id: firstTrace.id, blocks: [anyLocalPhotoBlock(data: Data([0x02]))])
         try sut.insert(firstTrace)
         
-        #expect(throws: (any Error).self) {
+        #expect(throws: SwiftDataStore.Error.duplicateID) {
             try sut.insert(secondTrace)
         }
     }
@@ -169,7 +169,7 @@ struct SwiftDataTraceStoreTests {
     func insert_deliversErrorOnEmptyBlocks() throws {
         let sut = try makeSUT()
         
-        #expect(throws: SwiftDataTraceStore.Error.emptyTrace) {
+        #expect(throws: SwiftDataStore.Error.emptyTrace) {
             try sut.insert(anyLocalTrace(blocks: []))
         }
     }
@@ -336,7 +336,7 @@ struct SwiftDataTraceStoreTests {
     
     private func makeSUT() throws -> TraceStore {
         let configuration = ModelConfiguration(isStoredInMemoryOnly: true)
-        return try SwiftDataTraceStore(configuration: configuration)
+        return try SwiftDataStore(configuration: configuration)
     }
     
     private func expect(_ sut: TraceStore, toRetrieve expectedTraces: [LocalTrace],
