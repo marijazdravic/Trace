@@ -18,3 +18,11 @@ func anyText() -> String {
 func anyEdit() -> String {
     "edit"
 }
+
+func anotherEdit() -> String {
+    "another edit"
+}
+
+func emptyText() -> String {
+    ""
+}

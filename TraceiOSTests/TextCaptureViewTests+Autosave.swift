@@ -52,8 +52,8 @@ extension TextCaptureViewTests {
     @Test
     func textChange_restartsDraftSaveDelayOnNextEdit() throws {
         let (sut, spy) = makeSUT(initialText: anyText())
-        let firstEdit = anyText() + " first edit"
-        let secondEdit = anyText() + " second edit"
+        let firstEdit = anyEdit()
+        let secondEdit = anotherEdit()
         try sut.textEditorAddText(firstEdit)
 
         try sut.textEditorAddText(secondEdit)
@@ -79,7 +79,7 @@ extension TextCaptureViewTests {
     @Test
     func textChange_savesPreviouslyDiscardedTextAfterDelay() throws {
         let (sut, spy) = makeSUT(initialText: anyText())
-        try sut.textEditorAddText("")
+        try sut.textEditorAddText(emptyText())
 
         try sut.textEditorAddText(anyText())
         spy.fireAllTimers()
@@ -127,7 +127,7 @@ extension TextCaptureViewTests {
     @Test
     func onDisappear_doesNotDiscardDraftAfterSuccessfulDiscard() throws {
         let (sut, spy) = makeSUT(initialText: anyText())
-        try sut.textEditorAddText("")
+        try sut.textEditorAddText(emptyText())
         #expect(spy.messages == [.discardDraft])
 
         try sut.callOnDisappear()
@@ -183,7 +183,7 @@ extension TextCaptureViewTests {
         let (sut, spy) = makeSUT(initialText: anyText())
         spy.draftSaveResults = [.failure(anyNSError()), .success(())]
         let firstEdit = anyEdit()
-        let secondEdit = anyText() + " second edit"
+        let secondEdit = anotherEdit()
 
         try sut.textEditorAddText(firstEdit)
         spy.fireAllTimers()
@@ -216,7 +216,7 @@ extension TextCaptureViewTests {
     func onDisappear_retriesDraftDiscardAfterFailure() throws {
         let (sut, spy) = makeSUT(initialText: anyText())
         spy.draftDiscardResults = [.failure(anyNSError()), .success(())]
-        try sut.textEditorAddText("")
+        try sut.textEditorAddText(emptyText())
         #expect(spy.messages == [.discardDraft])
         #expect(sut.errorMessage() == nil)
 
