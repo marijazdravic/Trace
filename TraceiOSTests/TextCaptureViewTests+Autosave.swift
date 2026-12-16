@@ -184,9 +184,9 @@ extension TextCaptureViewTests {
         let edit = anyText() + " edit"
         try sut.textEditorAddText(edit)
         spy.waitForTimer()
+        #expect(spy.messages == [.saveDraft(edit)])
 
         try sut.callOnDisappear()
-
         #expect(spy.messages == [.saveDraft(edit), .saveDraft(edit)])
     }
 
