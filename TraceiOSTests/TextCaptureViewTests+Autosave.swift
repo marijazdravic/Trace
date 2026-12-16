@@ -28,6 +28,8 @@ extension TextCaptureViewTests {
         #expect(spy.messages.isEmpty)
     }
 
+    // MARK: - Text Changes
+
     @Test
     func textChange_doesNotRequestDraftSaveBeforeDelay() throws {
         let (sut, spy) = makeSUT(initialText: anyText())
@@ -64,6 +66,17 @@ extension TextCaptureViewTests {
         #expect(spy.messages == [.saveDraft(secondEdit)])
     }
 
+    @Test
+    func textChange_savesPreviouslyDiscardedTextAfterDelay() throws {
+        let (sut, spy) = makeSUT(initialText: anyText())
+        try sut.textEditorAddText(emptyText())
+
+        try sut.textEditorAddText(anyText())
+        spy.fireAllTimers()
+
+        #expect(spy.messages == [.discardDraft, .saveDraft(anyText())])
+    }
+
     @Test(arguments: ["", " ", "  \n"])
     func blankText_requestsDraftDiscardImmediately(blankText: String) throws {
         let (sut, spy) = makeSUT(initialText: anyText())
@@ -77,14 +90,35 @@ extension TextCaptureViewTests {
     }
 
     @Test
-    func textChange_savesPreviouslyDiscardedTextAfterDelay() throws {
+    func draftSaveFailure_showsNoError() throws {
         let (sut, spy) = makeSUT(initialText: anyText())
-        try sut.textEditorAddText(emptyText())
+        spy.draftSaveResults = [.failure(anyNSError())]
+        let edit = anyEdit()
+        try sut.textEditorAddText(edit)
 
-        try sut.textEditorAddText(anyText())
         spy.fireAllTimers()
 
-        #expect(spy.messages == [.discardDraft, .saveDraft(anyText())])
+        #expect(spy.messages == [.saveDraft(edit)])
+        #expect(sut.errorMessage() == nil)
+    }
+
+    @Test
+    func draftSaveFailure_retriesOnNextChange() throws {
+        let (sut, spy) = makeSUT(initialText: anyText())
+        spy.draftSaveResults = [.failure(anyNSError()), .success(())]
+        let firstEdit = anyEdit()
+        let secondEdit = anotherEdit()
+
+        try sut.textEditorAddText(firstEdit)
+        spy.fireAllTimers()
+        #expect(spy.messages == [.saveDraft(firstEdit)])
+
+        try sut.textEditorAddText(secondEdit)
+        spy.fireAllTimers()
+        #expect(spy.messages == [.saveDraft(firstEdit), .saveDraft(secondEdit)])
+
+        try sut.callOnDisappear()
+        #expect(spy.messages == [.saveDraft(firstEdit), .saveDraft(secondEdit)])
     }
 
     // MARK: - Lifecycle
@@ -136,6 +170,45 @@ extension TextCaptureViewTests {
     }
 
     @Test
+    func onDisappear_retriesDraftSaveAfterFailure() throws {
+        let (sut, spy) = makeSUT(initialText: anyText())
+        spy.draftSaveResults = [.failure(anyNSError()), .failure(anyNSError())]
+        let edit = anyEdit()
+        try sut.textEditorAddText(edit)
+        spy.fireAllTimers()
+        #expect(spy.messages == [.saveDraft(edit)])
+
+        try sut.callOnDisappear()
+        #expect(spy.messages == [.saveDraft(edit), .saveDraft(edit)])
+    }
+
+    @Test
+    func onDisappear_retriesDraftDiscardAfterFailure() throws {
+        let (sut, spy) = makeSUT(initialText: anyText())
+        spy.draftDiscardResults = [.failure(anyNSError()), .success(())]
+        try sut.textEditorAddText(emptyText())
+        #expect(spy.messages == [.discardDraft])
+        #expect(sut.errorMessage() == nil)
+
+        try sut.callOnDisappear()
+
+        #expect(spy.messages == [.discardDraft, .discardDraft])
+    }
+
+    @Test
+    func onDisappear_savesDraftAfterFailedTraceSave() throws {
+        let (sut, spy) = makeSUT()
+        spy.traceSaveResults = [.failure(anyNSError())]
+        try sut.textEditorAddText(anyText())
+        try sut.tapDone()
+
+        try sut.callOnDisappear()
+
+        let expected = try makeTrace(with: anyText())
+        #expect(spy.messages == [.save(expected), .saveDraft(anyText())])
+    }
+
+    @Test
     func sceneBackground_savesPendingDraftOnce() throws {
         let (sut, spy) = makeSUT(initialText: anyText())
         let edit = anyEdit()
@@ -161,68 +234,6 @@ extension TextCaptureViewTests {
 
         spy.fireAllTimers()
         #expect(spy.messages == [.saveDraft(edit)])
-    }
-
-    // MARK: - Draft save failure
-
-    @Test
-    func draftSaveFailure_showsNoError() throws {
-        let (sut, spy) = makeSUT(initialText: anyText())
-        spy.draftSaveResults = [.failure(anyNSError())]
-        let edit = anyEdit()
-        try sut.textEditorAddText(edit)
-
-        spy.fireAllTimers()
-
-        #expect(spy.messages == [.saveDraft(edit)])
-        #expect(sut.errorMessage() == nil)
-    }
-
-    @Test
-    func draftSaveFailure_retriesOnNextChange() throws {
-        let (sut, spy) = makeSUT(initialText: anyText())
-        spy.draftSaveResults = [.failure(anyNSError()), .success(())]
-        let firstEdit = anyEdit()
-        let secondEdit = anotherEdit()
-
-        try sut.textEditorAddText(firstEdit)
-        spy.fireAllTimers()
-        #expect(spy.messages == [.saveDraft(firstEdit)])
-
-        try sut.textEditorAddText(secondEdit)
-        spy.fireAllTimers()
-        #expect(spy.messages == [.saveDraft(firstEdit), .saveDraft(secondEdit)])
-
-        try sut.callOnDisappear()
-        #expect(spy.messages == [.saveDraft(firstEdit), .saveDraft(secondEdit)])
-    }
-
-    @Test
-    func onDisappear_retriesDraftSaveAfterFailure() throws {
-        let (sut, spy) = makeSUT(initialText: anyText())
-        spy.draftSaveResults = [.failure(anyNSError()), .failure(anyNSError())]
-        let edit = anyEdit()
-        try sut.textEditorAddText(edit)
-        spy.fireAllTimers()
-        #expect(spy.messages == [.saveDraft(edit)])
-
-        try sut.callOnDisappear()
-        #expect(spy.messages == [.saveDraft(edit), .saveDraft(edit)])
-    }
-
-    // MARK: - Draft discard failure
-
-    @Test
-    func onDisappear_retriesDraftDiscardAfterFailure() throws {
-        let (sut, spy) = makeSUT(initialText: anyText())
-        spy.draftDiscardResults = [.failure(anyNSError()), .success(())]
-        try sut.textEditorAddText(emptyText())
-        #expect(spy.messages == [.discardDraft])
-        #expect(sut.errorMessage() == nil)
-
-        try sut.callOnDisappear()
-
-        #expect(spy.messages == [.discardDraft, .discardDraft])
     }
 
     // MARK: - Done
@@ -252,19 +263,6 @@ extension TextCaptureViewTests {
         #expect(spy.messages == [.save(expected)])
 
         spy.fireAllTimers()
-        #expect(spy.messages == [.save(expected), .saveDraft(anyText())])
-    }
-
-    @Test
-    func onDisappear_savesDraftAfterFailedTraceSave() throws {
-        let (sut, spy) = makeSUT()
-        spy.traceSaveResults = [.failure(anyNSError())]
-        try sut.textEditorAddText(anyText())
-        try sut.tapDone()
-
-        try sut.callOnDisappear()
-
-        let expected = try makeTrace(with: anyText())
         #expect(spy.messages == [.save(expected), .saveDraft(anyText())])
     }
 }
