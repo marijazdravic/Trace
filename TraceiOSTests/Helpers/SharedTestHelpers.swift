@@ -14,3 +14,7 @@ func anyNSError() -> NSError {
 func anyText() -> String {
     "any text"
 }
+
+func anyEdit() -> String {
+    "edit"
+}

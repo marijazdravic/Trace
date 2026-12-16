@@ -31,7 +31,7 @@ extension TextCaptureViewTests {
     @Test
     func textChange_doesNotRequestDraftSaveBeforeDelay() throws {
         let (sut, spy) = makeSUT(initialText: anyText())
-        let edit = anyText() + " edit"
+        let edit = anyEdit()
 
         try sut.textEditorAddText(edit)
         
@@ -41,7 +41,7 @@ extension TextCaptureViewTests {
     @Test
     func textChange_requestsDraftSaveAfterDelay() throws {
         let (sut, spy) = makeSUT(initialText: anyText())
-        let edit = anyText() + " edit"
+        let edit = anyEdit()
 
         try sut.textEditorAddText(edit)
         spy.fireAllTimers()
@@ -67,7 +67,7 @@ extension TextCaptureViewTests {
     @Test(arguments: ["", " ", "  \n"])
     func blankText_requestsDraftDiscardImmediately(blankText: String) throws {
         let (sut, spy) = makeSUT(initialText: anyText())
-        try sut.textEditorAddText("edited text")
+        try sut.textEditorAddText(anyEdit())
 
         try sut.textEditorAddText(blankText)
         #expect(spy.messages == [.discardDraft])
@@ -92,7 +92,7 @@ extension TextCaptureViewTests {
     @Test
     func onDisappear_savesPendingDraftOnce() throws {
         let (sut, spy) = makeSUT(initialText: anyText())
-        let edit = anyText() + " edit"
+        let edit = anyEdit()
         try sut.textEditorAddText(edit)
 
         try sut.callOnDisappear()
@@ -105,7 +105,7 @@ extension TextCaptureViewTests {
     @Test
     func onDisappear_doesNotSaveAlreadySavedDraft() throws {
         let (sut, spy) = makeSUT(initialText: anyText())
-        let edit = anyText() + " edit"
+        let edit = anyEdit()
         try sut.textEditorAddText(edit)
 
         spy.fireAllTimers()
@@ -137,7 +137,7 @@ extension TextCaptureViewTests {
     @Test
     func sceneBackground_savesPendingDraftOnce() throws {
         let (sut, spy) = makeSUT(initialText: anyText())
-        let edit = anyText() + " edit"
+        let edit = anyEdit()
         try sut.textEditorAddText(edit)
 
         try sut.callScenePhaseChange(to: .background)
@@ -150,7 +150,7 @@ extension TextCaptureViewTests {
     @Test(arguments: [ScenePhase.active, .inactive])
     func scenePhaseChange_doesNotSavePendingDraftOutsideBackground(phase: ScenePhase) throws {
         let (sut, spy) = makeSUT(initialText: anyText())
-        try sut.textEditorAddText(anyText() + " edit")
+        try sut.textEditorAddText(anyEdit())
 
         try sut.callScenePhaseChange(to: phase)
 
@@ -163,7 +163,7 @@ extension TextCaptureViewTests {
     func draftSaveFailure_showsNoError() throws {
         let (sut, spy) = makeSUT(initialText: anyText())
         spy.draftSaveResults = [.failure(anyNSError())]
-        let edit = anyText() + " edit"
+        let edit = anyEdit()
         try sut.textEditorAddText(edit)
 
         spy.fireAllTimers()
@@ -176,7 +176,7 @@ extension TextCaptureViewTests {
     func draftSaveFailure_retriesOnNextChange() throws {
         let (sut, spy) = makeSUT(initialText: anyText())
         spy.draftSaveResults = [.failure(anyNSError()), .success(())]
-        let firstEdit = anyText() + " edit"
+        let firstEdit = anyEdit()
         let secondEdit = anyText() + " second edit"
 
         try sut.textEditorAddText(firstEdit)
@@ -195,7 +195,7 @@ extension TextCaptureViewTests {
     func onDisappear_retriesDraftSaveAfterFailure() throws {
         let (sut, spy) = makeSUT(initialText: anyText())
         spy.draftSaveResults = [.failure(anyNSError()), .failure(anyNSError())]
-        let edit = anyText() + " edit"
+        let edit = anyEdit()
         try sut.textEditorAddText(edit)
         spy.fireAllTimers()
         #expect(spy.messages == [.saveDraft(edit)])
