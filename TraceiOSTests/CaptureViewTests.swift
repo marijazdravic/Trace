@@ -25,7 +25,7 @@ struct CaptureViewTests {
         var tapCaptureRequest = 0
         let sut = makeSUT(onTextAction: { tapCaptureRequest += 1 })
         
-        try sut.inspect().find(viewWithAccessibilityIdentifier: AccessibilityID.textOption).button().tap()
+        try sut.option(withId: AccessibilityID.textOption).tap()
         
         #expect(tapCaptureRequest == 1)
     }
@@ -35,7 +35,7 @@ struct CaptureViewTests {
         var photoCaptureRequests = 0
         let sut = makeSUT(onPhotoAction: { photoCaptureRequests += 1 })
 
-        try sut.inspect().find(viewWithAccessibilityIdentifier: AccessibilityID.photoOption).button().tap()
+        try sut.option(withId: AccessibilityID.photoOption).tap()
 
         #expect(photoCaptureRequests == 1)
     }
@@ -46,12 +46,12 @@ struct CaptureViewTests {
         var collectionCaptureRequests = 0
         let sut = makeSUT(onCollectionAction: { collectionCaptureRequests += 1 })
 
-        try sut.inspect().find(viewWithAccessibilityIdentifier: AccessibilityID.collectionOption).button().tap()
+        try sut.option(withId: AccessibilityID.collectionOption).tap()
 
         #expect(collectionCaptureRequests == 1)
     }
     
-    // - MARK: - Helpers
+    // MARK: - Helpers
     
     private func makeSUT(onTextAction: @escaping () -> Void = {},
                          onPhotoAction: @escaping () -> Void = {},
@@ -69,7 +69,7 @@ struct CaptureViewTests {
         sourceLocation: SourceLocation = #_sourceLocation
     ) {
         do {
-            _ = try sut.inspect().find(viewWithAccessibilityIdentifier: identifier)
+            _ = try sut.option(withId: identifier)
         } catch {
             Issue.record("Expected to find \"\(identifier)\" option, got \(error) instead", sourceLocation: sourceLocation)
         }
