@@ -202,6 +202,7 @@ extension TextCaptureViewTests {
         spy.draftDiscardResults = [.failure(anyNSError()), .success(())]
         try sut.textEditorAddText("")
         #expect(spy.messages == [.discardDraft])
+        #expect(sut.errorMessage() == nil)
 
         try sut.callOnDisappear()
 
