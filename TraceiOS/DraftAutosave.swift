@@ -12,10 +12,10 @@ public typealias ScheduleDraftSave = (@escaping () -> Void) -> CancelDraftSave
 
 final class DraftAutosave {
     private let schedule: ScheduleDraftSave
-    private var cancelScheduledDraftSave: CancelDraftSave?
+    private var cancelScheduledSave: CancelDraftSave?
     
     private let saveDraft: (String) throws -> Void
-    private let onDiscardDraft: () throws -> Void
+    private let discardDraft: () throws -> Void
     private var lastSavedText: String?
 
     init(initialText: String,
@@ -24,23 +24,23 @@ final class DraftAutosave {
          schedule: @escaping ScheduleDraftSave) {
         self.lastSavedText = TextContent(initialText)?.text
         self.saveDraft = saveDraft
-        self.onDiscardDraft = discardDraft
+        self.discardDraft = discardDraft
         self.schedule = schedule
     }
 
     func textDidChange(_ text: String) {
-        cancelPendingDraftSave()
+        cancelScheduledDraftSave()
 
         guard TextContent(text) != nil else {
-            discardDraft()
+            deleteSavedDraft()
             return
         }
 
-        scheduleDraftSave(text)
+        scheduleNewDraftSave(text)
     }
 
     func textWasSavedAsTrace(_ text: String) {
-        cancelPendingDraftSave()
+        cancelScheduledDraftSave()
         lastSavedText = text
     }
 
@@ -48,32 +48,32 @@ final class DraftAutosave {
         if TextContent(text) != nil {
             saveDraftIfNeeded(text)
         } else if lastSavedText != nil {
-            discardDraft()
+            deleteSavedDraft()
         }
     }
 
-    private func cancelPendingDraftSave() {
-        cancelScheduledDraftSave?()
-        cancelScheduledDraftSave = nil
+    private func cancelScheduledDraftSave() {
+        cancelScheduledSave?()
+        cancelScheduledSave = nil
     }
 
-    private func scheduleDraftSave(_ text: String) {
-        cancelScheduledDraftSave = schedule { [weak self] in
+    private func scheduleNewDraftSave(_ text: String) {
+        cancelScheduledSave = schedule { [weak self] in
             self?.saveDraftIfNeeded(text)
         }
     }
 
     private func saveDraftIfNeeded(_ text: String) {
         guard text != lastSavedText else { return }
-        cancelPendingDraftSave()
+        cancelScheduledDraftSave()
         let didSave = (try? saveDraft(text)) != nil
         if didSave {
             lastSavedText = text
         }
     }
 
-    private func discardDraft() {
-        guard (try? onDiscardDraft()) != nil else { return }
+    private func deleteSavedDraft() {
+        guard (try? discardDraft()) != nil else { return }
         lastSavedText = nil
     }
 }
