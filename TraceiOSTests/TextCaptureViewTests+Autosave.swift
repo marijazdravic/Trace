@@ -19,9 +19,11 @@ extension TextCaptureViewTests {
 
     @Test
     func init_withInitialText_doesNotRequestDraftSave() {
-        let (_, spy) = makeSUT(initialText: anyText())
-        
-        spy.waitForTimer()
+        let (sut, spy) = makeSUT(initialText: anyText())
+
+        withExtendedLifetime(sut) {
+            spy.waitForTimer()
+        }
 
         #expect(spy.messages.isEmpty)
     }
