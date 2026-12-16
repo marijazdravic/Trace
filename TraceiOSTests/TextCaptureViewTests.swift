@@ -188,14 +188,6 @@ struct TextCaptureViewTests {
             scheduled.indices.forEach { fireTimer(at: $0) }
         }
     }
-
-    func anyNSError() -> NSError {
-        NSError(domain: "any error", code: 0)
-    }
-
-    func anyText() -> String {
-        "any text"
-    }
 }
 
 private extension Array where Element == Result<Void, Error> {
