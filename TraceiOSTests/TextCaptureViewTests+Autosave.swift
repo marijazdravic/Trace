@@ -22,7 +22,7 @@ extension TextCaptureViewTests {
         let (sut, spy) = makeSUT(initialText: anyText())
 
         withExtendedLifetime(sut) {
-            spy.waitForTimer()
+            spy.fireAllTimers()
         }
 
         #expect(spy.messages.isEmpty)
@@ -44,7 +44,7 @@ extension TextCaptureViewTests {
         let edit = anyText() + " edit"
 
         try sut.textEditorAddText(edit)
-        spy.waitForTimer()
+        spy.fireAllTimers()
         
         #expect(spy.messages == [.saveDraft(edit)])
     }
@@ -72,7 +72,7 @@ extension TextCaptureViewTests {
         try sut.textEditorAddText(blankText)
         #expect(spy.messages == [.discardDraft])
 
-        spy.waitForTimer()
+        spy.fireAllTimers()
         #expect(spy.messages == [.discardDraft])
     }
 
@@ -82,7 +82,7 @@ extension TextCaptureViewTests {
         try sut.textEditorAddText("")
 
         try sut.textEditorAddText(anyText())
-        spy.waitForTimer()
+        spy.fireAllTimers()
 
         #expect(spy.messages == [.discardDraft, .saveDraft(anyText())])
     }
@@ -98,7 +98,7 @@ extension TextCaptureViewTests {
         try sut.callOnDisappear()
         #expect(spy.messages == [.saveDraft(edit)])
 
-        spy.waitForTimer()
+        spy.fireAllTimers()
         #expect(spy.messages == [.saveDraft(edit)])
     }
 
@@ -108,7 +108,7 @@ extension TextCaptureViewTests {
         let edit = anyText() + " edit"
         try sut.textEditorAddText(edit)
 
-        spy.waitForTimer()
+        spy.fireAllTimers()
         try sut.callOnDisappear()
 
         #expect(spy.messages == [.saveDraft(edit)])
@@ -143,7 +143,7 @@ extension TextCaptureViewTests {
         try sut.callScenePhaseChange(to: .background)
         #expect(spy.messages == [.saveDraft(edit)])
 
-        spy.waitForTimer()
+        spy.fireAllTimers()
         #expect(spy.messages == [.saveDraft(edit)])
     }
 
@@ -166,7 +166,7 @@ extension TextCaptureViewTests {
         let edit = anyText() + " edit"
         try sut.textEditorAddText(edit)
 
-        spy.waitForTimer()
+        spy.fireAllTimers()
 
         #expect(spy.messages == [.saveDraft(edit)])
         #expect(sut.errorMessage() == nil)
@@ -180,11 +180,11 @@ extension TextCaptureViewTests {
         let secondEdit = anyText() + " second edit"
 
         try sut.textEditorAddText(firstEdit)
-        spy.waitForTimer()
+        spy.fireAllTimers()
         #expect(spy.messages == [.saveDraft(firstEdit)])
 
         try sut.textEditorAddText(secondEdit)
-        spy.waitForTimer()
+        spy.fireAllTimers()
         #expect(spy.messages == [.saveDraft(firstEdit), .saveDraft(secondEdit)])
 
         try sut.callOnDisappear()
@@ -197,7 +197,7 @@ extension TextCaptureViewTests {
         spy.draftSaveResults = [.failure(anyNSError()), .failure(anyNSError())]
         let edit = anyText() + " edit"
         try sut.textEditorAddText(edit)
-        spy.waitForTimer()
+        spy.fireAllTimers()
         #expect(spy.messages == [.saveDraft(edit)])
 
         try sut.callOnDisappear()
@@ -231,7 +231,7 @@ extension TextCaptureViewTests {
         try sut.callOnDisappear()
         #expect(spy.messages == [.save(expected), .close])
 
-        spy.waitForTimer()
+        spy.fireAllTimers()
         #expect(spy.messages == [.save(expected), .close])
     }
 
@@ -245,7 +245,7 @@ extension TextCaptureViewTests {
         try sut.tapDone()
         #expect(spy.messages == [.save(expected)])
 
-        spy.waitForTimer()
+        spy.fireAllTimers()
         #expect(spy.messages == [.save(expected), .saveDraft(anyText())])
     }
 

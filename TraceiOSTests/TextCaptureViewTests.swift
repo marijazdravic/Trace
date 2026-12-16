@@ -189,7 +189,7 @@ struct TextCaptureViewTests {
             action?()
         }
 
-        func waitForTimer() {
+        func fireAllTimers() {
             scheduled.indices.forEach { fireTimer(at: $0) }
         }
     }
