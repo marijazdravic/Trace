@@ -77,6 +77,25 @@ struct DraftAutosaveTests {
         #expect(spy.messages == [.discardDraft])
     }
 
+    @Test
+    func draftSaveFailure_retriesOnNextChange() {
+        let (sut, spy) = makeSUT(initialText: anyText())
+        spy.draftSaveResults = [.failure(anyNSError()), .success(())]
+        let firstEdit = anyEdit()
+        let secondEdit = anotherEdit()
+
+        sut.textDidChange(firstEdit)
+        spy.fireAllTimers()
+        #expect(spy.messages == [.saveDraft(firstEdit)])
+
+        sut.textDidChange(secondEdit)
+        spy.fireAllTimers()
+        #expect(spy.messages == [.saveDraft(firstEdit), .saveDraft(secondEdit)])
+
+        sut.persistChanges(secondEdit)
+        #expect(spy.messages == [.saveDraft(firstEdit), .saveDraft(secondEdit)])
+    }
+
     // MARK: - Helpers
 
     private func makeSUT(initialText: String = "") -> (sut: DraftAutosave, spy: TextCaptureSpy) {
