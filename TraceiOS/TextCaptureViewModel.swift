@@ -23,23 +23,23 @@ public final class TextCaptureViewModel {
 
     private static let saveErrorMessage = "Could not save. Try again."
     
-    private let onSaveTrace: (String) throws -> Void
+    private let saveTrace: (String) throws -> Void
     private let onClose: () -> Void
     private let autosave: DraftAutosave
 
     init(text: String,
-         onSave: @escaping (String) throws -> Void,
+         saveTrace: @escaping (String) throws -> Void,
          onClose: @escaping () -> Void,
          autosave: DraftAutosave) {
         self.text = text
-        self.onSaveTrace = onSave
+        self.saveTrace = saveTrace
         self.onClose = onClose
         self.autosave = autosave
     }
     
-    func saveTrace() {
+    func done() {
         do {
-            try onSaveTrace(text)
+            try saveTrace(text)
             autosave.textWasSavedAsTrace(text)
             onClose()
         } catch {
