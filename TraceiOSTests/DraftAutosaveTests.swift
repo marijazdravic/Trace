@@ -120,6 +120,17 @@ struct DraftAutosaveTests {
         #expect(spy.messages.isEmpty)
     }
 
+    @Test
+    func persistChanges_doesNotDiscardDraftAfterSuccessfulDiscard() {
+        let (sut, spy) = makeSUT(initialText: anyText())
+        sut.textDidChange(emptyText())
+        #expect(spy.messages == [.discardDraft])
+
+        sut.persistChanges(emptyText())
+
+        #expect(spy.messages == [.discardDraft])
+    }
+
     // MARK: - Helpers
 
     private func makeSUT(initialText: String = "") -> (sut: DraftAutosave, spy: TextCaptureSpy) {
