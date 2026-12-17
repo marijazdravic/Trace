@@ -33,6 +33,23 @@ struct DraftAutosaveTests {
         #expect(spy.messages.isEmpty)
     }
 
+    @Test
+    func textChange_restartsDraftSaveDelayOnNextEdit() {
+        let (sut, spy) = makeSUT(initialText: anyText())
+        let firstEdit = anyEdit()
+        let secondEdit = anotherEdit()
+        sut.textDidChange(firstEdit)
+
+        sut.textDidChange(secondEdit)
+        withExtendedLifetime(sut) {
+            spy.fireTimer(at: 0)
+            #expect(spy.messages.isEmpty)
+
+            spy.fireTimer(at: 1)
+        }
+        #expect(spy.messages == [.saveDraft(secondEdit)])
+    }
+
     // MARK: - Helpers
 
     private func makeSUT(initialText: String = "") -> (sut: DraftAutosave, spy: TextCaptureSpy) {
