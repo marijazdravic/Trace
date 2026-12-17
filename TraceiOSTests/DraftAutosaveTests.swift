@@ -63,6 +63,20 @@ struct DraftAutosaveTests {
         #expect(spy.messages == [.discardDraft, .saveDraft(anyText())])
     }
 
+    @Test(arguments: ["", " ", "  \n"])
+    func blankText_requestsDraftDiscardImmediately(blankText: String) {
+        let (sut, spy) = makeSUT(initialText: anyText())
+        sut.textDidChange(anyEdit())
+
+        sut.textDidChange(blankText)
+        #expect(spy.messages == [.discardDraft])
+
+        withExtendedLifetime(sut) {
+            spy.fireAllTimers()
+        }
+        #expect(spy.messages == [.discardDraft])
+    }
+
     // MARK: - Helpers
 
     private func makeSUT(initialText: String = "") -> (sut: DraftAutosave, spy: TextCaptureSpy) {
