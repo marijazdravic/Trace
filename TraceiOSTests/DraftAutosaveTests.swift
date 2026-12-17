@@ -1,0 +1,36 @@
+//
+//  DraftAutosaveTests.swift
+//  TraceiOSTests
+//
+//  Created by Marija Zdravic on 17.12.2026..
+//
+
+import Testing
+@testable import TraceiOS
+
+struct DraftAutosaveTests {
+
+    @Test
+    func init_withInitialText_doesNotRequestDraftSave() {
+        let (sut, spy) = makeSUT(initialText: anyText())
+
+        withExtendedLifetime(sut) {
+            spy.fireAllTimers()
+        }
+
+        #expect(spy.messages.isEmpty)
+    }
+
+    // MARK: - Helpers
+
+    private func makeSUT(initialText: String = "") -> (sut: DraftAutosave, spy: TextCaptureSpy) {
+        let spy = TextCaptureSpy()
+        let sut = DraftAutosave(
+            initialText: initialText,
+            saveDraft: spy.saveDraft,
+            discardDraft: spy.discardDraft,
+            schedule: spy.schedule
+        )
+        return (sut, spy)
+    }
+}
