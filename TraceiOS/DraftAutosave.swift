@@ -80,11 +80,6 @@ final class DraftAutosave {
         }
     }
 
-    private func cancelScheduledDraftSave() {
-        cancelScheduledSave?()
-        cancelScheduledSave = nil
-    }
-
     private func scheduleNewDraftSave(_ text: String) {
         cancelScheduledSave = schedule { [weak self] in
             self?.saveDraftIfNeeded(text)
@@ -93,15 +88,28 @@ final class DraftAutosave {
 
     private func saveDraftIfNeeded(_ text: String) {
         guard text != lastSavedText else { return }
+
         cancelScheduledDraftSave()
-        let didSave = (try? saveDraft(text)) != nil
-        if didSave {
-            lastSavedText = text
+
+        updateLastSavedText(to: text) {
+            try saveDraft(text)
         }
     }
 
+    private func cancelScheduledDraftSave() {
+        cancelScheduledSave?()
+        cancelScheduledSave = nil
+    }
+
     private func deleteSavedDraft() {
-        guard (try? discardDraft()) != nil else { return }
-        lastSavedText = nil
+        updateLastSavedText(to: nil, after: discardDraft)
+    }
+
+    private func updateLastSavedText(
+        to text: String?,
+        after operation: () throws -> Void
+    ) {
+        guard (try? operation()) != nil else { return }
+        lastSavedText = text
     }
 }
