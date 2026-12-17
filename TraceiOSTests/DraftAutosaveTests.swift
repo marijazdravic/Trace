@@ -50,6 +50,19 @@ struct DraftAutosaveTests {
         #expect(spy.messages == [.saveDraft(secondEdit)])
     }
 
+    @Test
+    func textChange_savesPreviouslyDiscardedTextAfterDelay() {
+        let (sut, spy) = makeSUT(initialText: anyText())
+        sut.textDidChange(emptyText())
+
+        sut.textDidChange(anyText())
+        withExtendedLifetime(sut) {
+            spy.fireAllTimers()
+        }
+
+        #expect(spy.messages == [.discardDraft, .saveDraft(anyText())])
+    }
+
     // MARK: - Helpers
 
     private func makeSUT(initialText: String = "") -> (sut: DraftAutosave, spy: TextCaptureSpy) {
