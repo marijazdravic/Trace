@@ -21,6 +21,18 @@ struct DraftAutosaveTests {
         #expect(spy.messages.isEmpty)
     }
 
+    // MARK: - Text Changes
+
+    @Test
+    func textChange_doesNotRequestDraftSaveBeforeDelay() {
+        let (sut, spy) = makeSUT(initialText: anyText())
+        let edit = anyEdit()
+
+        sut.textDidChange(edit)
+
+        #expect(spy.messages.isEmpty)
+    }
+
     // MARK: - Helpers
 
     private func makeSUT(initialText: String = "") -> (sut: DraftAutosave, spy: TextCaptureSpy) {
