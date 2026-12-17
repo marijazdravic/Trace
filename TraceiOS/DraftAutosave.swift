@@ -55,9 +55,7 @@ final class DraftAutosave {
     }
 
     private func handle(_ event: Event, text: String) {
-        let action = action(for: event, text: text)
-
-        switch action {
+        switch action(for: event, text: text) {
         case .scheduleSave:
             scheduleNewDraftSave(text)
         case .saveIfNeeded:
@@ -71,23 +69,14 @@ final class DraftAutosave {
     
     private func action(for event: Event, text: String) -> Action {
         let hasTextContent = TextContent(text) != nil
+        let hasSavedText = lastSavedText != nil
 
-        if hasTextContent {
-            switch event {
-            case .textChanged:
-                return .scheduleSave
-                
-            case .persistRequested:
-                return .saveIfNeeded
-            }
-        }
-        
-        switch event {
-        case .textChanged:
-            return .deleteSavedDraft
-
-        case .persistRequested:
-            return lastSavedText != nil ? .deleteSavedDraft : .none
+        return switch (event, hasTextContent, hasSavedText) {
+        case (.textChanged, true, _): .scheduleSave
+        case (.textChanged, false, _): .deleteSavedDraft
+        case (.persistRequested, true, _): .saveIfNeeded
+        case (.persistRequested, false, true): .deleteSavedDraft
+        case (.persistRequested, false, false): .none
         }
     }
 
