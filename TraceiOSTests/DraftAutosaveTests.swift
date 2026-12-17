@@ -96,6 +96,21 @@ struct DraftAutosaveTests {
         #expect(spy.messages == [.saveDraft(firstEdit), .saveDraft(secondEdit)])
     }
 
+    // MARK: - Persist Changes
+
+    @Test
+    func persistChanges_doesNotSaveAlreadySavedDraft() {
+        let (sut, spy) = makeSUT(initialText: anyText())
+        let edit = anyEdit()
+        sut.textDidChange(edit)
+
+        spy.fireAllTimers()
+        #expect(spy.messages == [.saveDraft(edit)])
+
+        sut.persistChanges(edit)
+        #expect(spy.messages == [.saveDraft(edit)])
+    }
+
     // MARK: - Helpers
 
     private func makeSUT(initialText: String = "") -> (sut: DraftAutosave, spy: TextCaptureSpy) {
