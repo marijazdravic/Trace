@@ -28,7 +28,7 @@ final class DraftAutosave {
         self.schedule = schedule
     }
 
-    enum Event {
+    private enum Event {
         case textChanged
         case persistRequested
     }
@@ -38,6 +38,20 @@ final class DraftAutosave {
         case saveIfNeeded
         case deleteSavedDraft
         case none
+    }
+
+    func textDidChange(_ text: String) {
+        cancelScheduledDraftSave()
+        handle(.textChanged, text: text)
+    }
+
+    func persistChanges(_ text: String) {
+        handle(.persistRequested, text: text)
+    }
+
+    func textWasSavedAsTrace(_ text: String) {
+        cancelScheduledDraftSave()
+        lastSavedText = text
     }
 
     private func handle(_ event: Event, text: String) {
@@ -75,20 +89,6 @@ final class DraftAutosave {
         case .persistRequested:
             return lastSavedText != nil ? .deleteSavedDraft : .none
         }
-    }
-
-    func textDidChange(_ text: String) {
-        cancelScheduledDraftSave()
-        handle(.textChanged, text: text)
-    }
-
-    func persistChanges(_ text: String) {
-        handle(.persistRequested, text: text)
-    }
-
-    func textWasSavedAsTrace(_ text: String) {
-        cancelScheduledDraftSave()
-        lastSavedText = text
     }
 
     private func cancelScheduledDraftSave() {
