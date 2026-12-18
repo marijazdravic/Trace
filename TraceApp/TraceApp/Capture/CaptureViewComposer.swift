@@ -50,10 +50,18 @@ final class CaptureViewComposer {
         after delay: Duration,
         _ action: @escaping () -> Void
     ) -> CancelDraftSave {
-        let task = Task {
-            try await Task.sleep(for: delay)
+        let task = draftSaveTask(wait: { try await Task.sleep(for: delay) }, action: action)
+        return { task.cancel() }
+    }
+
+    static func draftSaveTask(
+        wait: @escaping () async throws -> Void,
+        action: @escaping () -> Void
+    ) -> Task<Void, Error> {
+        Task {
+            try await wait()
+            guard !Task.isCancelled else { return }
             action()
         }
-        return { task.cancel() }
     }
 }

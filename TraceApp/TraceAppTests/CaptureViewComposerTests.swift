@@ -144,25 +144,29 @@ struct CaptureViewComposerTests {
     }
 
     @Test
-    func scheduleDraftSave_doesNotSaveWhenCancelledAfterDelayEnds() async throws {
+    func scheduleDraftSave_savesOnceAfterDelayEnds() async throws {
         var saveCount = 0
-        let cancel = CaptureViewComposer.scheduleDraftSave(after: .milliseconds(10)) {
-            saveCount += 1
-        }
+        let task = CaptureViewComposer.draftSaveTask(wait: {}, action: { saveCount += 1 })
 
-        blockMainThread(for: 0.1)
-        cancel()
-        try await Task.sleep(for: .milliseconds(100))
+        try await task.value
+
+        #expect(saveCount == 1)
+    }
+
+    @Test
+    func scheduleDraftSave_doesNotSaveWhenCancelledAsDelayEnds() async throws {
+        var saveCount = 0
+        let task = CaptureViewComposer.draftSaveTask(wait: {
+            withUnsafeCurrentTask { $0?.cancel() }
+        }, action: { saveCount += 1 })
+
+        try await task.value
 
         #expect(saveCount == 0)
     }
 
     // MARK: - Helpers
 
-    private func blockMainThread(for interval: TimeInterval) {
-        Thread.sleep(forTimeInterval: interval)
-    }
-    
     private func makeSUT(
         save: @escaping (Trace) throws -> Void = { _ in },
         loadDraft: @escaping () throws -> String? = { nil },
