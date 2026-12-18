@@ -10,13 +10,21 @@ import TraceiOS
 final class CaptureViewComposer {
     static func composeCaptureView(
         save: @escaping (Trace) throws -> Void,
-        loadDraft: @escaping () -> String? = { nil },
+        loadDraft: @escaping () throws -> String?,
         saveDraft: @escaping (String) throws -> Void = { _ in },
         discardDraft: @escaping () throws -> Void = {}
     ) -> CaptureRootView {
         let navigation = CaptureNavigation()
         let capture = CaptureView(
             onTextTap: {
+                let initialText: String
+                do {
+                    initialText = try loadDraft() ?? ""
+                } catch {
+                    navigation.route = .draftLoadFailure
+                    return
+                }
+
                 let viewModel = TextCaptureUIComposer.composeTextCaptureViewModel(
                     save: save,
                     onClose: {
@@ -26,7 +34,7 @@ final class CaptureViewComposer {
                     onDiscardDraft: discardDraft,
                     schedule: scheduleDraftSave,
                     currentTime: { ContinuousClock.now },
-                    initialText: loadDraft() ?? "")
+                    initialText: initialText)
                 navigation.showTextCapture(viewModel)
             },
             onPhotoTap: {},

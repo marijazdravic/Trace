@@ -26,7 +26,7 @@ struct RootViewComposerTests {
 
     @Test
     func compose_showsCaptureScreenWhenOpeningStoreSucceeds() throws {
-        let sut = makeSUT(openStore: { TraceStoreDummy() })
+        let sut = makeSUT(openStore: { StoreSpy() })
 
         #expect(throws: Never.self) {
             try sut.inspect().find(CaptureView.self)
@@ -39,7 +39,7 @@ struct RootViewComposerTests {
         let sut = makeSUT(openStore: {
             attempts += 1
             if attempts == 1 { throw anyNSError() }
-            return TraceStoreDummy()
+            return StoreSpy()
         })
         #expect(attempts == 1)
 
@@ -51,13 +51,43 @@ struct RootViewComposerTests {
         }
     }
 
+    @Test
+    func tapText_showsErrorInsteadOfEditorOnDraftLoadFailure() throws {
+        let store = StoreSpy()
+        store.draftResult = .failure(anyNSError())
+        let sut = makeSUT(openStore: { store })
+        let capture = try sut.inspect().find(CaptureRootView.self).actualView()
+
+        try capture.tapButton(withId: AccessibilityID.textOption)
+
+        #expect(store.messages == [.retrieveDraft])
+        #expect(try capture.inspect().findAll(TextCaptureView.self).isEmpty)
+        _ = try capture.inspect().find(text: "Could not load your draft.")
+    }
+
     // MARK: - Helpers
 
-    private func makeSUT(openStore: @escaping () throws -> TraceStore) -> some View {
+    private func makeSUT(openStore: @escaping () throws -> AppStore) -> some View {
         RootViewComposer.composeRootView(openStore: openStore)
     }
 
-    private final class TraceStoreDummy: TraceStore {
+    private nonisolated final class StoreSpy: TraceStore, DraftStore {
+        enum Message: Equatable {
+            case retrieveDraft
+        }
+
+        private(set) var messages = [Message]()
+        var draftResult: Result<String?, Error> = .success(nil)
+
+        func retrieveDraft() throws -> String? {
+            messages.append(.retrieveDraft)
+            return try draftResult.get()
+        }
+
+        func insertDraft(_ text: String) throws {}
+
+        func deleteDraft() throws {}
+
         func insert(_ trace: LocalTrace) throws {}
 
         func retrieve() throws -> [LocalTrace] { [] }

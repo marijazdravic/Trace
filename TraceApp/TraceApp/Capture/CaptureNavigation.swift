@@ -8,10 +8,12 @@ import TraceiOS
 
 enum CaptureRoute: Identifiable {
     case text(TextCaptureViewModel)
+    case draftLoadFailure
 
     var id: String {
         switch self {
         case .text: "text"
+        case .draftLoadFailure: "draftLoadFailure"
         }
     }
 }

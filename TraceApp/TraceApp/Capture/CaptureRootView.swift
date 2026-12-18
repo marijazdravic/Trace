@@ -15,6 +15,8 @@ struct CaptureRootView: View {
             switch route {
             case .text(let viewModel):
                 TextCaptureView(model: viewModel)
+            case .draftLoadFailure:
+                Text("Could not load your draft.")
             }
         }
     }

@@ -136,7 +136,7 @@ struct CaptureViewComposerTests {
         weak var weakNavigation: CaptureNavigation?
 
         do {
-            let sut = CaptureViewComposer.composeCaptureView(save: { _ in })
+            let sut = makeSUT()
             weakNavigation = sut.navigation
             try sut.tapButton(withId: AccessibilityID.textOption)
         }
@@ -166,10 +166,10 @@ struct CaptureViewComposerTests {
     
     private func makeSUT(
         save: @escaping (Trace) throws -> Void = { _ in },
-        loadDraft: @escaping () -> String? = { nil },
+        loadDraft: @escaping () throws -> String? = { nil },
         saveDraft: @escaping (String) throws -> Void = { _ in },
         discardDraft: @escaping () throws -> Void = {}
-    ) -> some View {
+    ) -> CaptureRootView {
         CaptureViewComposer.composeCaptureView(
             save: save,
             loadDraft: loadDraft,

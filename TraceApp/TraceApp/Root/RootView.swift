@@ -11,7 +11,7 @@ import TraceiOS
 
 struct RootView<Content: View>: View {
     let viewModel: RootViewModel
-    let content: (TraceStore) -> Content
+    let content: (AppStore) -> Content
 
     var body: some View {
         switch viewModel.result {
