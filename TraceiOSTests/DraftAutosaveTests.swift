@@ -67,6 +67,20 @@ struct DraftAutosaveTests {
     }
 
     @Test
+    func textChange_savesDraftOnFirstEditAfterMaximumAutosaveDelay() {
+        let (sut, spy, scheduler) = makeSUT(initialText: anyText())
+
+        for editNumber in 1...60 {
+            sut.textDidChange("edit \(editNumber)")
+            scheduler.advance(by: .milliseconds(500))
+        }
+        #expect(spy.messages.isEmpty)
+
+        sut.textDidChange("edit 61")
+        #expect(spy.messages == [.saveDraft("edit 61")])
+    }
+
+    @Test
     func textChange_savesPreviouslyDiscardedTextAfterDelay() {
         let (sut, spy, scheduler) = makeSUT(initialText: anyText())
         sut.textDidChange(emptyText())
@@ -198,7 +212,8 @@ struct DraftAutosaveTests {
             initialText: initialText,
             saveDraft: spy.saveDraft,
             discardDraft: spy.discardDraft,
-            schedule: scheduler.schedule
+            schedule: scheduler.schedule,
+            currentDate: { scheduler.currentDate }
         )
         return (sut, spy, scheduler)
     }

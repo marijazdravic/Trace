@@ -5,6 +5,7 @@
 //  Created by Marija Zdravic on 16.12.2026..
 //
 
+import Foundation
 import TraceCore
 
 public typealias CancelDraftSave = () -> Void
@@ -17,15 +18,19 @@ final class DraftAutosave {
     private let saveDraft: (String) throws -> Void
     private let discardDraft: () throws -> Void
     private var lastSavedText: String?
+    private let currentDate: () -> Date
+    private var firstUnsavedEdit: Date?
 
     init(initialText: String,
          saveDraft: @escaping (String) throws -> Void,
          discardDraft: @escaping () throws -> Void,
-         schedule: @escaping ScheduleDraftSave) {
+         schedule: @escaping ScheduleDraftSave,
+         currentDate: @escaping () -> Date) {
         self.lastSavedText = TextContent(initialText)?.text
         self.saveDraft = saveDraft
         self.discardDraft = discardDraft
         self.schedule = schedule
+        self.currentDate = currentDate
     }
 
     func textDidChange(_ text: String) {
@@ -33,7 +38,7 @@ final class DraftAutosave {
 
         switch DraftAutosavePolicy.action(forEditedText: text) {
         case .scheduleSave:
-            scheduleNewDraftSave(text)
+            saveNowOrScheduleDraftSave(text)
         case .discard:
             discardSavedDraft()
         }
@@ -52,6 +57,18 @@ final class DraftAutosave {
             discardSavedDraft()
         case .none:
             break
+        }
+    }
+
+    private func saveNowOrScheduleDraftSave(_ text: String) {
+        let now = currentDate()
+        let firstUnsavedEdit = firstUnsavedEdit ?? now
+        self.firstUnsavedEdit = firstUnsavedEdit
+
+        if DraftAutosavePolicy.hasReachedMaximumAutosaveDelay(since: firstUnsavedEdit, now: now) {
+            persistChanges(text)
+        } else {
+            scheduleNewDraftSave(text)
         }
     }
 
