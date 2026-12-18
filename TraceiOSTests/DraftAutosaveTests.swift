@@ -175,16 +175,15 @@ struct DraftAutosaveTests {
     // MARK: - Trace Save
 
     @Test
-    func textWasSavedAsTrace_cancelsScheduledDraftSave() {
+    func textWasSavedAsTrace_cancelsScheduledDraftSave() throws {
         let (sut, spy, scheduler) = makeSUT()
         let text = anyText()
         sut.textDidChange(text)
+        try #require(scheduler.hasScheduledActions)
 
         sut.textWasSavedAsTrace(text)
-        withExtendedLifetime(sut) {
-            scheduler.advance(by: .seconds(1))
-        }
 
+        #expect(!scheduler.hasScheduledActions)
         #expect(spy.messages.isEmpty)
     }
 

@@ -16,6 +16,10 @@ final class TestScheduler {
     private var nextID = 0
     private var scheduled = [ScheduledAction]()
 
+    var hasScheduledActions: Bool {
+        !scheduled.isEmpty
+    }
+
     func schedule(after delay: Duration, _ action: @escaping () -> Void) -> () -> Void {
         let id = nextID
         nextID += 1
