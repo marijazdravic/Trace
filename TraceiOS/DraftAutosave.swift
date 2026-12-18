@@ -80,6 +80,7 @@ final class DraftAutosave {
 
     private func saveCurrentDraft(_ text: String) {
         cancelScheduledDraftSave()
+        firstUnsavedEdit = nil
 
         updateLastSavedText(to: text) {
             try saveDraft(text)
