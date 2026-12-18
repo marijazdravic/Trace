@@ -12,7 +12,7 @@ public final class TextCaptureUIComposer {
     public static func composeTextCaptureView(
     save: @escaping (Trace) throws -> Void,
     onClose: @escaping () -> Void,
-    onSaveDraft: @escaping (String) throws -> Void,
+    onSaveDraft: @escaping (TextContent) throws -> Void,
     onDiscardDraft: @escaping () throws -> Void,
     schedule: @escaping ScheduleDraftSave,
     currentTime: @escaping () -> ContinuousClock.Instant,
@@ -37,7 +37,7 @@ public final class TextCaptureUIComposer {
     public static func composeTextCaptureViewModel(
     save: @escaping (Trace) throws -> Void,
     onClose: @escaping () -> Void,
-    onSaveDraft: @escaping (String) throws -> Void,
+    onSaveDraft: @escaping (TextContent) throws -> Void,
     onDiscardDraft: @escaping () throws -> Void,
     schedule: @escaping ScheduleDraftSave,
     currentTime: @escaping () -> ContinuousClock.Instant,

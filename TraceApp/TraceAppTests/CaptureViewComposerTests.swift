@@ -111,7 +111,7 @@ struct CaptureViewComposerTests {
     @Test
     func onDisappear_requestsDraftSaveWithTypedText() throws {
         var savedDrafts = [String]()
-        let sut = makeSUT(saveDraft: { savedDrafts.append($0) })
+        let sut = makeSUT(saveDraft: { savedDrafts.append($0.text) })
         try sut.tapButton(withId: AccessibilityID.textOption)
         try sut.typeText(anyText())
 
@@ -207,7 +207,7 @@ struct CaptureViewComposerTests {
     private func makeSUT(
         save: @escaping (Trace) throws -> Void = { _ in },
         loadDraft: @escaping () throws -> String? = { nil },
-        saveDraft: @escaping (String) throws -> Void = { _ in },
+        saveDraft: @escaping (TextContent) throws -> Void = { _ in },
         discardDraft: @escaping () throws -> Void = {}
     ) -> CaptureRootView {
         CaptureViewComposer.composeCaptureView(

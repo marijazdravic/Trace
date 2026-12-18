@@ -34,8 +34,8 @@ final class TextCaptureSpy {
         try draftDiscardResults.simulateNextResult()
     }
 
-    func saveDraft(_ draft: String) throws {
-        messages.append(.saveDraft(draft))
+    func saveDraft(_ draft: TextContent) throws {
+        messages.append(.saveDraft(draft.text))
         try draftSaveResults.simulateNextResult()
     }
 }
