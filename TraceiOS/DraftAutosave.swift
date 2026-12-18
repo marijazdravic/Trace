@@ -8,7 +8,7 @@
 import TraceCore
 
 public typealias CancelDraftSave = () -> Void
-public typealias ScheduleDraftSave = (@escaping () -> Void) -> CancelDraftSave
+public typealias ScheduleDraftSave = (Duration, @escaping () -> Void) -> CancelDraftSave
 
 final class DraftAutosave {
     private let schedule: ScheduleDraftSave
@@ -56,7 +56,7 @@ final class DraftAutosave {
     }
 
     private func scheduleNewDraftSave(_ text: String) {
-        cancelScheduledSave = schedule { [weak self] in
+        cancelScheduledSave = schedule(.seconds(1)) { [weak self] in
             self?.persistChanges(text)
         }
     }

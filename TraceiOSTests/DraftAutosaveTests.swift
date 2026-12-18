@@ -32,6 +32,15 @@ struct DraftAutosaveTests {
 
         #expect(spy.messages.isEmpty)
     }
+    
+    @Test
+    func textChange_schedulesDraftSaveAfterOneSecond() {
+        let (sut, spy) = makeSUT(initialText: anyText())
+
+        sut.textDidChange(anyEdit())
+
+        #expect(spy.scheduledDelays == [.seconds(1)])
+    }
 
     @Test
     func textChange_restartsDraftSaveDelayOnNextEdit() {

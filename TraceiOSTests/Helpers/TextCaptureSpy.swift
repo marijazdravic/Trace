@@ -21,6 +21,7 @@ final class TextCaptureSpy {
     var draftSaveResults: [Result<Void, Error>] = []
     var draftDiscardResults: [Result<Void, Error>] = []
     private var scheduled: [(() -> Void)?] = []
+    private(set) var scheduledDelays = [Duration]()
 
     var hasScheduledDraftSave: Bool {
         scheduled.contains { $0 != nil }
@@ -45,7 +46,8 @@ final class TextCaptureSpy {
         try draftSaveResults.simulateNextResult()
     }
 
-    func schedule(_ action: @escaping () -> Void) -> () -> Void {
+    func schedule(after delay: Duration, _ action: @escaping () -> Void) -> () -> Void {
+        scheduledDelays.append(delay)
         let index = scheduled.count
         scheduled.append(action)
         return { self.scheduled[index] = nil }
