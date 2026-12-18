@@ -15,6 +15,7 @@ public final class TextCaptureUIComposer {
     onSaveDraft: @escaping (String) throws -> Void,
     onDiscardDraft: @escaping () throws -> Void,
     schedule: @escaping ScheduleDraftSave,
+    currentTime: @escaping () -> ContinuousClock.Instant,
     initialText: String = "",
     traceID: UUID = UUID(),
     blockID: UUID = UUID(),
@@ -25,6 +26,7 @@ public final class TextCaptureUIComposer {
             onSaveDraft: onSaveDraft,
             onDiscardDraft: onDiscardDraft,
             schedule: schedule,
+            currentTime: currentTime,
             initialText: initialText,
             traceID: traceID,
             blockID: blockID,
@@ -38,6 +40,7 @@ public final class TextCaptureUIComposer {
     onSaveDraft: @escaping (String) throws -> Void,
     onDiscardDraft: @escaping () throws -> Void,
     schedule: @escaping ScheduleDraftSave,
+    currentTime: @escaping () -> ContinuousClock.Instant,
     initialText: String = "",
     traceID: UUID = UUID(),
     blockID: UUID = UUID(),
@@ -46,7 +49,8 @@ public final class TextCaptureUIComposer {
             initialText: initialText,
             saveDraft: onSaveDraft,
             discardDraft: onDiscardDraft,
-            schedule: schedule
+            schedule: schedule,
+            currentTime: currentTime
         )
 
         return TextCaptureViewModel(text: initialText, saveTrace: { text in

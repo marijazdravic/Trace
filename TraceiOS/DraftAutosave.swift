@@ -8,24 +8,30 @@
 import TraceCore
 
 public typealias CancelDraftSave = () -> Void
-public typealias ScheduleDraftSave = (@escaping () -> Void) -> CancelDraftSave
+public typealias ScheduleDraftSave = (Duration, @escaping () -> Void) -> CancelDraftSave
 
 final class DraftAutosave {
+    private static let autosaveDelay: Duration = .seconds(1)
+
     private let schedule: ScheduleDraftSave
     private var cancelScheduledSave: CancelDraftSave?
     
     private let saveDraft: (String) throws -> Void
     private let discardDraft: () throws -> Void
     private var lastSavedText: String?
+    private let currentTime: () -> ContinuousClock.Instant
+    private var firstUnsavedEdit: ContinuousClock.Instant?
 
     init(initialText: String,
          saveDraft: @escaping (String) throws -> Void,
          discardDraft: @escaping () throws -> Void,
-         schedule: @escaping ScheduleDraftSave) {
+         schedule: @escaping ScheduleDraftSave,
+         currentTime: @escaping () -> ContinuousClock.Instant) {
         self.lastSavedText = TextContent(initialText)?.text
         self.saveDraft = saveDraft
         self.discardDraft = discardDraft
         self.schedule = schedule
+        self.currentTime = currentTime
     }
 
     func textDidChange(_ text: String) {
@@ -33,14 +39,16 @@ final class DraftAutosave {
 
         switch DraftAutosavePolicy.action(forEditedText: text) {
         case .scheduleSave:
-            scheduleNewDraftSave(text)
+            saveNowOrScheduleDraftSave(text)
         case .discard:
+            firstUnsavedEdit = nil
             discardSavedDraft()
         }
     }
 
     func textWasSavedAsTrace(_ text: String) {
         cancelScheduledDraftSave()
+        firstUnsavedEdit = nil
         lastSavedText = text
     }
 
@@ -55,14 +63,28 @@ final class DraftAutosave {
         }
     }
 
+    private func saveNowOrScheduleDraftSave(_ text: String) {
+        let now = currentTime()
+        let unsavedSince = firstUnsavedEdit ?? now
+        firstUnsavedEdit = unsavedSince
+
+        if DraftAutosavePolicy.hasReachedMaximumAutosaveDelay(since: unsavedSince, now: now) {
+            firstUnsavedEdit = nil
+            persistChanges(text)
+        } else {
+            scheduleNewDraftSave(text)
+        }
+    }
+
     private func scheduleNewDraftSave(_ text: String) {
-        cancelScheduledSave = schedule { [weak self] in
+        cancelScheduledSave = schedule(Self.autosaveDelay) { [weak self] in
             self?.persistChanges(text)
         }
     }
 
     private func saveCurrentDraft(_ text: String) {
         cancelScheduledDraftSave()
+        firstUnsavedEdit = nil
 
         updateLastSavedText(to: text) {
             try saveDraft(text)

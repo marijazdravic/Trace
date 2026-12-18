@@ -19,14 +19,14 @@ struct TextCaptureViewTests {
 
     @Test
     func init_doesNotRequestSave() throws {
-        let (_, spy) = makeSUT()
+        let (_, spy, _) = makeSUT()
 
         #expect(spy.messages.isEmpty)
     }
 
     @Test
     func done_isDisabledForBlankText() throws {
-        let (sut, _) = makeSUT()
+        let (sut, _, _) = makeSUT()
 
         try sut.textEditorAddText("  \n ")
 
@@ -36,7 +36,7 @@ struct TextCaptureViewTests {
 
     @Test
     func done_savesTraceThenRequestsClose() throws {
-        let (sut, spy) = makeSUT()
+        let (sut, spy, _) = makeSUT()
         try sut.textEditorAddText(anyText())
 
         try sut.tapDone()
@@ -47,7 +47,7 @@ struct TextCaptureViewTests {
 
     @Test
     func done_doesNotRequestCloseOnSaveFailure() throws {
-        let (sut, spy) = makeSUT()
+        let (sut, spy, _) = makeSUT()
         spy.traceSaveResults = [.failure(anyNSError())]
         try sut.textEditorAddText(anyText())
 
@@ -59,7 +59,7 @@ struct TextCaptureViewTests {
 
     @Test
     func done_showsErrorMessageOnSaveFailure() throws {
-        let (sut, spy) = makeSUT()
+        let (sut, spy, _) = makeSUT()
         spy.traceSaveResults = [.failure(anyNSError())]
         try sut.textEditorAddText(anyText())
         #expect(sut.errorMessage() == nil)
@@ -71,7 +71,7 @@ struct TextCaptureViewTests {
 
     @Test
     func done_keepsTypedTextOnSaveFailure() throws {
-        let (sut, spy) = makeSUT()
+        let (sut, spy, _) = makeSUT()
         spy.traceSaveResults = [.failure(anyNSError())]
         try sut.textEditorAddText(anyText())
 
@@ -83,7 +83,7 @@ struct TextCaptureViewTests {
 
     @Test
     func done_savesSameTraceOnRetry() throws {
-        let (sut, spy) = makeSUT()
+        let (sut, spy, _) = makeSUT()
         spy.traceSaveResults = [.failure(anyNSError()), .success(())]
         try sut.textEditorAddText(anyText())
         try sut.tapDone()
@@ -96,7 +96,7 @@ struct TextCaptureViewTests {
 
     @Test
     func done_savesEditedTextWithSameIdentityOnRetry() throws {
-        let (sut, spy) = makeSUT()
+        let (sut, spy, _) = makeSUT()
         spy.traceSaveResults = [.failure(anyNSError()), .success(())]
         try sut.textEditorAddText("a first version")
         try sut.tapDone()
@@ -111,20 +111,24 @@ struct TextCaptureViewTests {
 
     // MARK: - Helpers
 
-    func makeSUT(initialText: String = "") -> (sut: TextCaptureView, spy: TextCaptureSpy) {
+    func makeSUT(
+        initialText: String = ""
+    ) -> (sut: TextCaptureView, spy: TextCaptureSpy, scheduler: TestScheduler) {
         let spy = TextCaptureSpy()
+        let scheduler = TestScheduler()
         let sut = TextCaptureUIComposer.composeTextCaptureView(
             save: spy.save,
             onClose: spy.close,
             onSaveDraft: spy.saveDraft,
             onDiscardDraft: spy.discardDraft,
-            schedule: spy.schedule,
+            schedule: scheduler.schedule,
+            currentTime: { scheduler.currentInstant },
             initialText: initialText,
             traceID: traceID,
             blockID: blockID,
             createdAt: createdAt
         )
-        return (sut, spy)
+        return (sut, spy, scheduler)
     }
 
     func makeTrace(with text: String) throws -> Trace {

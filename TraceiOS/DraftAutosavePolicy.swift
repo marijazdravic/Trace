@@ -8,6 +8,8 @@
 import TraceCore
 
 enum DraftAutosavePolicy {
+    private static let maximumAutosaveDelay: Duration = .seconds(30)
+
     enum EditAction {
         case scheduleSave
         case discard
@@ -21,6 +23,13 @@ enum DraftAutosavePolicy {
 
     static func action(forEditedText text: String) -> EditAction {
         TextContent(text) != nil ? .scheduleSave : .discard
+    }
+
+    static func hasReachedMaximumAutosaveDelay(
+        since firstUnsavedEdit: ContinuousClock.Instant,
+        now: ContinuousClock.Instant
+    ) -> Bool {
+        firstUnsavedEdit.duration(to: now) >= maximumAutosaveDelay
     }
 
     static func change(for text: String, lastSavedText: String?) -> Change {

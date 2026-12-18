@@ -12,9 +12,9 @@ extension TextCaptureViewTests {
 
     @Test
     func init_showsInitialTextWithoutSavingIt() throws {
-        let (sut, spy) = makeSUT(initialText: anyText())
+        let (sut, spy, scheduler) = makeSUT(initialText: anyText())
 
-        spy.fireAllTimers()
+        scheduler.advance(by: .seconds(1))
 
         #expect(try sut.typedText() == anyText())
         #expect(spy.messages.isEmpty)
@@ -24,26 +24,26 @@ extension TextCaptureViewTests {
 
     @Test
     func textChange_requestsDraftSaveAfterDelay() throws {
-        let (sut, spy) = makeSUT(initialText: anyText())
+        let (sut, spy, scheduler) = makeSUT(initialText: anyText())
         let edit = anyEdit()
 
         try sut.textEditorAddText(edit)
         #expect(spy.messages.isEmpty)
 
         withExtendedLifetime(sut) {
-            spy.fireAllTimers()
+            scheduler.advance(by: .seconds(1))
         }
         #expect(spy.messages == [.saveDraft(edit)])
     }
 
     @Test
     func draftSaveFailure_showsNoError() throws {
-        let (sut, spy) = makeSUT(initialText: anyText())
+        let (sut, spy, scheduler) = makeSUT(initialText: anyText())
         spy.draftSaveResults = [.failure(anyNSError())]
         let edit = anyEdit()
         try sut.textEditorAddText(edit)
 
-        spy.fireAllTimers()
+        scheduler.advance(by: .seconds(1))
 
         #expect(spy.messages == [.saveDraft(edit)])
         #expect(sut.errorMessage() == nil)
@@ -51,7 +51,7 @@ extension TextCaptureViewTests {
 
     @Test
     func draftDiscardFailure_showsNoError() throws {
-        let (sut, spy) = makeSUT(initialText: anyText())
+        let (sut, spy, _) = makeSUT(initialText: anyText())
         spy.draftDiscardResults = [.failure(anyNSError())]
 
         try sut.textEditorAddText(emptyText())
@@ -64,7 +64,7 @@ extension TextCaptureViewTests {
 
     @Test
     func onDisappear_savesPendingDraftOnce() throws {
-        let (sut, spy) = makeSUT(initialText: anyText())
+        let (sut, spy, scheduler) = makeSUT(initialText: anyText())
         let edit = anyEdit()
         try sut.textEditorAddText(edit)
 
@@ -72,14 +72,14 @@ extension TextCaptureViewTests {
         #expect(spy.messages == [.saveDraft(edit)])
 
         withExtendedLifetime(sut) {
-            spy.fireAllTimers()
+            scheduler.advance(by: .seconds(1))
         }
         #expect(spy.messages == [.saveDraft(edit)])
     }
 
     @Test
     func onDisappear_savesDraftAfterFailedTraceSave() throws {
-        let (sut, spy) = makeSUT()
+        let (sut, spy, _) = makeSUT()
         spy.traceSaveResults = [.failure(anyNSError())]
         try sut.textEditorAddText(anyText())
         try sut.tapDone()
@@ -92,7 +92,7 @@ extension TextCaptureViewTests {
 
     @Test
     func sceneBackground_savesPendingDraftOnce() throws {
-        let (sut, spy) = makeSUT(initialText: anyText())
+        let (sut, spy, scheduler) = makeSUT(initialText: anyText())
         let edit = anyEdit()
         try sut.textEditorAddText(edit)
 
@@ -100,7 +100,7 @@ extension TextCaptureViewTests {
         #expect(spy.messages == [.saveDraft(edit)])
 
         withExtendedLifetime(sut) {
-            spy.fireAllTimers()
+            scheduler.advance(by: .seconds(1))
         }
         #expect(spy.messages == [.saveDraft(edit)])
     }
@@ -109,7 +109,7 @@ extension TextCaptureViewTests {
     func scenePhaseChange_preservesDraftSaveDelayWhenActiveOrInactive(
         phase: ScenePhase
     ) throws {
-        let (sut, spy) = makeSUT(initialText: anyText())
+        let (sut, spy, scheduler) = makeSUT(initialText: anyText())
         let edit = anyEdit()
         try sut.textEditorAddText(edit)
 
@@ -117,7 +117,7 @@ extension TextCaptureViewTests {
         #expect(spy.messages.isEmpty)
 
         withExtendedLifetime(sut) {
-            spy.fireAllTimers()
+            scheduler.advance(by: .seconds(1))
         }
         #expect(spy.messages == [.saveDraft(edit)])
     }
@@ -126,7 +126,7 @@ extension TextCaptureViewTests {
 
     @Test
     func done_doesNotSavePendingDraftAfterSuccessfulTraceSave() throws {
-        let (sut, spy) = makeSUT()
+        let (sut, spy, scheduler) = makeSUT()
         let expected = try makeTrace(with: anyText())
         try sut.textEditorAddText(anyText())
 
@@ -135,14 +135,14 @@ extension TextCaptureViewTests {
         #expect(spy.messages == [.save(expected), .close])
 
         withExtendedLifetime(sut) {
-            spy.fireAllTimers()
+            scheduler.advance(by: .seconds(1))
         }
         #expect(spy.messages == [.save(expected), .close])
     }
 
     @Test
     func done_savesPendingDraftAfterFailedTraceSave() throws {
-        let (sut, spy) = makeSUT()
+        let (sut, spy, scheduler) = makeSUT()
         let expected = try makeTrace(with: anyText())
         spy.traceSaveResults = [.failure(anyNSError())]
         try sut.textEditorAddText(anyText())
@@ -151,7 +151,7 @@ extension TextCaptureViewTests {
         #expect(spy.messages == [.save(expected)])
 
         withExtendedLifetime(sut) {
-            spy.fireAllTimers()
+            scheduler.advance(by: .seconds(1))
         }
         #expect(spy.messages == [.save(expected), .saveDraft(anyText())])
     }

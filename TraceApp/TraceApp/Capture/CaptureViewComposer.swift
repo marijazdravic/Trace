@@ -23,17 +23,24 @@ final class CaptureViewComposer {
                     },
                     onSaveDraft: saveDraft,
                     onDiscardDraft: discardDraft,
-                    schedule: { action in
-                        let timer = Timer.scheduledTimer(withTimeInterval: 1, repeats: false) { _ in
-                            MainActor.assumeIsolated { action() }
-                        }
-                        return { timer.invalidate() }
-                    })
+                    schedule: scheduleDraftSave,
+                    currentTime: { ContinuousClock.now })
                 navigation.showTextCapture(viewModel)
             },
             onPhotoTap: {},
             onCollectionTap: {})
 
         return CaptureRootView(navigation: navigation, capture: capture)
+    }
+
+    static func scheduleDraftSave(
+        after delay: Duration,
+        _ action: @escaping () -> Void
+    ) -> CancelDraftSave {
+        let task = Task {
+            try await Task.sleep(for: delay)
+            action()
+        }
+        return { task.cancel() }
     }
 }
