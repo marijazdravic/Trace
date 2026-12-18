@@ -47,6 +47,18 @@ struct CaptureViewComposerTests {
     }
 
     @Test
+    func compose_doesNotRequestDraftLoad() throws {
+        var loadCount = 0
+
+        _ = makeSUT(loadDraft: {
+            loadCount += 1
+            return nil
+        })
+
+        #expect(loadCount == 0)
+    }
+
+    @Test
     func done_dismissesTextCaptureScreen() throws {
         let sut = makeSUT()
         try sut.tapButton(withId: AccessibilityID.textOption)
