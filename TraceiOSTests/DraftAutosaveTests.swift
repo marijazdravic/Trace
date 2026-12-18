@@ -64,7 +64,7 @@ struct DraftAutosaveTests {
     }
 
     @Test(arguments: ["", " ", "  \n"])
-    func blankText_requestsDraftDiscardImmediately(blankText: String) {
+    func textChange_discardsDraftImmediatelyOnBlankText(blankText: String) {
         let (sut, spy) = makeSUT(initialText: anyText())
         sut.textDidChange(anyEdit())
 
@@ -78,7 +78,7 @@ struct DraftAutosaveTests {
     }
 
     @Test
-    func draftSaveFailure_retriesOnNextChange() {
+    func textChange_retriesDraftSaveAfterFailure() {
         let (sut, spy) = makeSUT(initialText: anyText())
         spy.draftSaveResults = [.failure(anyNSError()), .success(())]
         let firstEdit = anyEdit()
