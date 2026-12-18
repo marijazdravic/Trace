@@ -156,6 +156,21 @@ struct DraftAutosaveTests {
         #expect(spy.messages == [.discardDraft, .discardDraft])
     }
 
+    // MARK: - Trace Save
+
+    @Test
+    func textWasSavedAsTrace_cancelsScheduledDraftSave() throws {
+        let (sut, spy) = makeSUT()
+        let text = anyText()
+        sut.textDidChange(text)
+        try #require(spy.hasScheduledDraftSave)
+
+        sut.textWasSavedAsTrace(text)
+
+        #expect(!spy.hasScheduledDraftSave)
+        #expect(spy.messages.isEmpty)
+    }
+
     // MARK: - Helpers
 
     private func makeSUT(initialText: String = "") -> (sut: DraftAutosave, spy: TextCaptureSpy) {
