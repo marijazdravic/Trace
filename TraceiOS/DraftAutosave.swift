@@ -68,6 +68,7 @@ final class DraftAutosave {
         self.firstUnsavedEdit = firstUnsavedEdit
 
         if DraftAutosavePolicy.hasReachedMaximumAutosaveDelay(since: firstUnsavedEdit, now: now) {
+            self.firstUnsavedEdit = nil
             persistChanges(text)
         } else {
             scheduleNewDraftSave(text)
