@@ -22,6 +22,10 @@ final class TextCaptureSpy {
     var draftDiscardResults: [Result<Void, Error>] = []
     private var scheduled: [(() -> Void)?] = []
 
+    var hasScheduledDraftSave: Bool {
+        scheduled.contains { $0 != nil }
+    }
+
     func save(_ trace: Trace) throws {
         messages.append(.save(trace))
         try traceSaveResults.simulateNextResult()

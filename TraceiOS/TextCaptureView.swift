@@ -20,7 +20,7 @@ public struct TextCaptureView: View {
             TextEditor(text: $model.text)
                 .accessibilityIdentifier(AccessibilityID.textEditor)
 
-            Button("Done", action: model.save)
+            Button("Done", action: model.done)
                 .accessibilityIdentifier(AccessibilityID.doneButton)
                 .disabled(!model.canSave)
 
@@ -39,5 +39,11 @@ public struct TextCaptureView: View {
 }
 
 #Preview {
-    TextCaptureView(model: TextCaptureViewModel(onSave: { _ in }, onClose: {}, onSaveDraft: { _ in }, onDiscardDraft: {}, schedule: { _ in {} }))
+    TextCaptureUIComposer.composeTextCaptureView(
+        save: { _ in },
+        onClose: {},
+        onSaveDraft: { _ in },
+        onDiscardDraft: {},
+        schedule: { _ in {} }
+    )
 }

@@ -14,7 +14,7 @@ public final class TextCaptureUIComposer {
     onClose: @escaping () -> Void,
     onSaveDraft: @escaping (String) throws -> Void,
     onDiscardDraft: @escaping () throws -> Void,
-    schedule: @escaping (@escaping () -> Void) -> () -> Void,
+    schedule: @escaping ScheduleDraftSave,
     initialText: String = "",
     traceID: UUID = UUID(),
     blockID: UUID = UUID(),
@@ -37,16 +37,24 @@ public final class TextCaptureUIComposer {
     onClose: @escaping () -> Void,
     onSaveDraft: @escaping (String) throws -> Void,
     onDiscardDraft: @escaping () throws -> Void,
-    schedule: @escaping (@escaping () -> Void) -> () -> Void,
+    schedule: @escaping ScheduleDraftSave,
     initialText: String = "",
     traceID: UUID = UUID(),
     blockID: UUID = UUID(),
     createdAt: Date = Date()) -> TextCaptureViewModel {
-        TextCaptureViewModel(text: initialText, onSave: { text in
+        let autosave = DraftAutosave(
+            initialText: initialText,
+            saveDraft: onSaveDraft,
+            discardDraft: onDiscardDraft,
+            schedule: schedule
+        )
+
+        return TextCaptureViewModel(text: initialText, saveTrace: { text in
             guard let content = TextContent(text) else { throw InvalidTrace() }
             let block = Block(id: blockID, createdAt: createdAt, content: .text(content))
             guard let trace = Trace(id: traceID, createdAt: createdAt, blocks: [block]) else { throw InvalidTrace() }
-            try save(trace)},onClose: onClose, onSaveDraft: onSaveDraft, onDiscardDraft: onDiscardDraft, schedule: schedule)
+            try save(trace)
+        }, onClose: onClose, autosave: autosave)
     }
                              
 }
