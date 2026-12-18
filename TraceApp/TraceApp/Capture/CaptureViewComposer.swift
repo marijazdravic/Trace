@@ -24,10 +24,11 @@ final class CaptureViewComposer {
                     onSaveDraft: saveDraft,
                     onDiscardDraft: discardDraft,
                     schedule: { delay, action in
-                        let timer = Timer.scheduledTimer(withTimeInterval: delay / .seconds(1), repeats: false) { _ in
-                            MainActor.assumeIsolated { action() }
+                        let task = Task {
+                            try await Task.sleep(for: delay)
+                            action()
                         }
-                        return { timer.invalidate() }
+                        return { task.cancel() }
                     })
                 navigation.showTextCapture(viewModel)
             },
