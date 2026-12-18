@@ -47,6 +47,7 @@ final class DraftAutosave {
 
     func textWasSavedAsTrace(_ text: String) {
         cancelScheduledDraftSave()
+        firstUnsavedEdit = nil
         lastSavedText = text
     }
 
