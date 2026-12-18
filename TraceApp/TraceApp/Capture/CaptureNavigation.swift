@@ -2,6 +2,8 @@
 //  CaptureNavigation.swift
 //  TraceApp
 //
+//  Created by Marija Zdravic on 11.12.2026..
+//
 
 import Observation
 import TraceiOS
@@ -24,6 +26,10 @@ final class CaptureNavigation {
 
     func showTextCapture(_ viewModel: TextCaptureViewModel) {
         route = .text(viewModel)
+    }
+
+    func showDraftLoadFailure() {
+        route = .draftLoadFailure
     }
 
     func dismiss() {

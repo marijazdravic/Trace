@@ -2,6 +2,8 @@
 //  CaptureViewComposer.swift
 //  TraceApp
 //
+//  Created by Marija Zdravic on 11.12.2026..
+//
 
 import SwiftUI
 import TraceCore
@@ -21,7 +23,7 @@ final class CaptureViewComposer {
             do {
                 initialText = try loadDraft() ?? ""
             } catch {
-                navigation.route = .draftLoadFailure
+                navigation.showDraftLoadFailure()
                 return
             }
 

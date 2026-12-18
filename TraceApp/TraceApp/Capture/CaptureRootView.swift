@@ -2,6 +2,8 @@
 //  CaptureRootView.swift
 //  TraceApp
 //
+//  Created by Marija Zdravic on 11.12.2026..
+//
 
 import SwiftUI
 import TraceiOS
