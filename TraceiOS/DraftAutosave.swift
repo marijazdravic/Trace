@@ -28,25 +28,15 @@ final class DraftAutosave {
         self.schedule = schedule
     }
 
-    private enum Event {
-        case textChanged
-        case persistRequested
-    }
-
-    private enum Action {
-        case scheduleSave
-        case saveIfNeeded
-        case deleteSavedDraft
-        case none
-    }
-
     func textDidChange(_ text: String) {
         cancelScheduledDraftSave()
-        handle(.textChanged, text: text)
-    }
 
-    func persistChanges(_ text: String) {
-        handle(.persistRequested, text: text)
+        switch DraftAutosavePolicy.action(forEditedText: text) {
+        case .scheduleSave:
+            scheduleNewDraftSave(text)
+        case .discard:
+            discardSavedDraft()
+        }
     }
 
     func textWasSavedAsTrace(_ text: String) {
@@ -54,41 +44,24 @@ final class DraftAutosave {
         lastSavedText = text
     }
 
-    private func handle(_ event: Event, text: String) {
-        switch action(for: event, text: text) {
-        case .scheduleSave:
-            scheduleNewDraftSave(text)
-        case .saveIfNeeded:
-            saveDraftIfNeeded(text)
-        case .deleteSavedDraft:
-            deleteSavedDraft()
+    func persistChanges(_ text: String) {
+        switch DraftAutosavePolicy.change(for: text, lastSavedText: lastSavedText) {
+        case .save:
+            saveCurrentDraft(text)
+        case .discard:
+            discardSavedDraft()
         case .none:
             break
-        }
-    }
-    
-    private func action(for event: Event, text: String) -> Action {
-        let hasTextContent = TextContent(text) != nil
-        let hasSavedText = lastSavedText != nil
-
-        return switch (event, hasTextContent, hasSavedText) {
-        case (.textChanged, true, _): .scheduleSave
-        case (.textChanged, false, _): .deleteSavedDraft
-        case (.persistRequested, true, _): .saveIfNeeded
-        case (.persistRequested, false, true): .deleteSavedDraft
-        case (.persistRequested, false, false): .none
         }
     }
 
     private func scheduleNewDraftSave(_ text: String) {
         cancelScheduledSave = schedule { [weak self] in
-            self?.saveDraftIfNeeded(text)
+            self?.persistChanges(text)
         }
     }
 
-    private func saveDraftIfNeeded(_ text: String) {
-        guard text != lastSavedText else { return }
-
+    private func saveCurrentDraft(_ text: String) {
         cancelScheduledDraftSave()
 
         updateLastSavedText(to: text) {
@@ -101,7 +74,7 @@ final class DraftAutosave {
         cancelScheduledSave = nil
     }
 
-    private func deleteSavedDraft() {
+    private func discardSavedDraft() {
         updateLastSavedText(to: nil, after: discardDraft)
     }
 
