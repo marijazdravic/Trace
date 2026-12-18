@@ -85,6 +85,18 @@ struct CaptureViewComposerTests {
     }
 
     @Test
+    func clearText_requestsDraftDiscard() throws {
+        var discardCount = 0
+        let sut = makeSUT(loadDraft: { anyText() }, discardDraft: { discardCount += 1 })
+        try sut.tapButton(withId: AccessibilityID.textOption)
+        try #require(discardCount == 0)
+
+        try sut.typeText("")
+
+        #expect(discardCount == 1)
+    }
+
+    @Test
     func done_dismissesTextCaptureScreen() throws {
         let sut = makeSUT()
         try sut.tapButton(withId: AccessibilityID.textOption)
@@ -155,9 +167,15 @@ struct CaptureViewComposerTests {
     private func makeSUT(
         save: @escaping (Trace) throws -> Void = { _ in },
         loadDraft: @escaping () -> String? = { nil },
-        saveDraft: @escaping (String) throws -> Void = { _ in }
+        saveDraft: @escaping (String) throws -> Void = { _ in },
+        discardDraft: @escaping () throws -> Void = {}
     ) -> some View {
-        CaptureViewComposer.composeCaptureView(save: save, loadDraft: loadDraft, saveDraft: saveDraft)
+        CaptureViewComposer.composeCaptureView(
+            save: save,
+            loadDraft: loadDraft,
+            saveDraft: saveDraft,
+            discardDraft: discardDraft
+        )
     }
 
     private func anyText() -> String {
