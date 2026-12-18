@@ -5,7 +5,6 @@
 //  Created by Marija Zdravic on 16.12.2026..
 //
 
-import Testing
 import TraceCore
 
 final class TextCaptureSpy {
@@ -20,12 +19,6 @@ final class TextCaptureSpy {
     var traceSaveResults: [Result<Void, Error>] = []
     var draftSaveResults: [Result<Void, Error>] = []
     var draftDiscardResults: [Result<Void, Error>] = []
-    private var scheduled: [(() -> Void)?] = []
-    private(set) var scheduledDelays = [Duration]()
-
-    var hasScheduledDraftSave: Bool {
-        scheduled.contains { $0 != nil }
-    }
 
     func save(_ trace: Trace) throws {
         messages.append(.save(trace))
@@ -44,28 +37,6 @@ final class TextCaptureSpy {
     func saveDraft(_ draft: String) throws {
         messages.append(.saveDraft(draft))
         try draftSaveResults.simulateNextResult()
-    }
-
-    func schedule(after delay: Duration, _ action: @escaping () -> Void) -> () -> Void {
-        scheduledDelays.append(delay)
-        let index = scheduled.count
-        scheduled.append(action)
-        return { self.scheduled[index] = nil }
-    }
-
-    func fireTimer(at index: Int) {
-        guard scheduled.indices.contains(index) else {
-            Issue.record("No timer scheduled at index \(index)")
-            return
-        }
-
-        let action = scheduled[index]
-        scheduled[index] = nil
-        action?()
-    }
-
-    func fireAllTimers() {
-        scheduled.indices.forEach { fireTimer(at: $0) }
     }
 }
 
