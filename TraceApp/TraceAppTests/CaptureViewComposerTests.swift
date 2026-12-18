@@ -72,6 +72,43 @@ struct CaptureViewComposerTests {
     }
 
     @Test
+    func retry_displaysStoredDraftAfterLoadFailure() throws {
+        var attempts = 0
+        let draft = anyText()
+        let sut = makeSUT(loadDraft: {
+            attempts += 1
+            if attempts == 1 { throw anyNSError() }
+            return draft
+        })
+        try sut.tapButton(withId: AccessibilityID.textOption)
+        try #require(attempts == 1)
+
+        try sut.tapButton(withId: AccessibilityID.retryButton)
+
+        #expect(attempts == 2)
+        #expect(try sut.textEditor().input() == draft)
+    }
+
+    @Test
+    func cancel_dismissesDraftLoadErrorWithoutRetrying() throws {
+        var attempts = 0
+        let sut = makeSUT(loadDraft: {
+            attempts += 1
+            throw anyNSError()
+        })
+        try sut.tapButton(withId: AccessibilityID.textOption)
+        _ = try sut.inspect().find(viewWithAccessibilityIdentifier: AccessibilityID.draftLoadErrorMessage)
+
+        try sut.tapButton(withId: AccessibilityID.cancelButton)
+
+        #expect(try sut.inspect().findAll(where: {
+            try $0.accessibilityIdentifier() == AccessibilityID.draftLoadErrorMessage
+        }).isEmpty)
+        expectTextCaptureScreen(isShown: false, in: sut)
+        #expect(attempts == 1)
+    }
+
+    @Test
     func onDisappear_requestsDraftSaveWithTypedText() throws {
         var savedDrafts = [String]()
         let sut = makeSUT(saveDraft: { savedDrafts.append($0) })

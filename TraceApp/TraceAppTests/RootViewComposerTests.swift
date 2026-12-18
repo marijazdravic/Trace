@@ -61,35 +61,7 @@ struct RootViewComposerTests {
 
         #expect(store.messages == [.retrieveDraft])
         #expect(try capture.inspect().findAll(TextCaptureView.self).isEmpty)
-        _ = try capture.inspect().find(text: "Could not load your draft.")
-    }
-
-    @Test
-    func retry_displaysStoredDraftAfterLoadFailure() throws {
-        let store = StoreSpy()
-        store.draftResult = .failure(anyNSError())
-        let capture = try makeCaptureView(store: store)
-        try capture.tapButton(withId: AccessibilityID.textOption)
-        let draft = "stored draft"
-        store.draftResult = .success(draft)
-
-        try capture.inspect().find(button: "Try again").tap()
-
-        #expect(store.messages == [.retrieveDraft, .retrieveDraft])
-        #expect(try capture.textEditor().input() == draft)
-    }
-
-    @Test
-    func cancel_dismissesDraftLoadErrorWithoutRetrying() throws {
-        let store = StoreSpy()
-        store.draftResult = .failure(anyNSError())
-        let capture = try makeCaptureView(store: store)
-        try capture.tapButton(withId: AccessibilityID.textOption)
-
-        try capture.inspect().find(button: "Cancel").tap()
-
-        #expect(capture.navigation.route == nil)
-        #expect(store.messages == [.retrieveDraft])
+        _ = try capture.inspect().find(viewWithAccessibilityIdentifier: AccessibilityID.draftLoadErrorMessage)
     }
 
     @Test

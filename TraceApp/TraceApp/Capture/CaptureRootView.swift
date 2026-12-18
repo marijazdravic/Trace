@@ -19,9 +19,12 @@ struct CaptureRootView: View {
             case .draftLoadFailure:
                 ContentUnavailableView {
                     Label("Could not load your draft.", systemImage: "exclamationmark.triangle")
+                        .accessibilityIdentifier(AccessibilityID.draftLoadErrorMessage)
                 } actions: {
                     Button("Try again", action: retryDraftLoad)
+                        .accessibilityIdentifier(AccessibilityID.retryButton)
                     Button("Cancel", role: .cancel, action: navigation.dismiss)
+                        .accessibilityIdentifier(AccessibilityID.cancelButton)
                 }
             }
         }
