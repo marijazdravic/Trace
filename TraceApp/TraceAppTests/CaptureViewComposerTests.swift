@@ -59,6 +59,20 @@ struct CaptureViewComposerTests {
     }
 
     @Test
+    func tapText_reloadsDraftWhenReopeningEditor() throws {
+        var draft = anyText()
+        let sut = makeSUT(loadDraft: { draft })
+        try sut.tapButton(withId: AccessibilityID.textOption)
+        try #require(sut.textEditor().input() == draft)
+        try sut.tapButton(withId: AccessibilityID.doneButton)
+
+        draft = "another draft"
+        try sut.tapButton(withId: AccessibilityID.textOption)
+
+        #expect(try sut.textEditor().input() == draft)
+    }
+
+    @Test
     func done_dismissesTextCaptureScreen() throws {
         let sut = makeSUT()
         try sut.tapButton(withId: AccessibilityID.textOption)
