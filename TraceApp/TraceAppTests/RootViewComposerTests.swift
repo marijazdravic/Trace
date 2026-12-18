@@ -95,15 +95,36 @@ struct RootViewComposerTests {
         #expect(store.messages == [.retrieveDraft])
     }
 
+    @Test
+    func done_requestsTraceInsertionAndDraftDiscardWithEditedText() throws {
+        let store = StoreSpy()
+        let draft = "stored draft"
+        let edit = "edited draft"
+        store.draftResult = .success(draft)
+        let sut = makeSUT(openStore: { store })
+        let capture = try sut.inspect().find(CaptureRootView.self).actualView()
+        try capture.tapButton(withId: AccessibilityID.textOption)
+        let editor = try capture.inspect().find(ViewType.TextEditor.self)
+        try #require(editor.input() == draft)
+        try editor.setInput(edit)
+
+        try capture.tapButton(withId: AccessibilityID.doneButton)
+
+        #expect(store.messages == [.retrieveDraft, .insertTraceAndDiscardDraft([.text(edit)])])
+    }
+
     // MARK: - Helpers
 
     private func makeSUT(openStore: @escaping () throws -> AppStore) -> some View {
         RootViewComposer.composeRootView(openStore: openStore)
     }
 
-    private nonisolated final class StoreSpy: TraceStore, DraftStore {
+    private nonisolated final class StoreSpy: AppStore {
         enum Message: Equatable {
             case retrieveDraft
+            case insertTraceAndDiscardDraft([LocalBlockContent])
+            case insertDraft(String)
+            case deleteDraft
         }
 
         private(set) var messages = [Message]()
@@ -114,14 +135,16 @@ struct RootViewComposerTests {
             return try draftResult.get()
         }
 
-        func insertDraft(_ text: String) throws {}
+        func insertDraft(_ text: String) throws {
+            messages.append(.insertDraft(text))
+        }
 
-        func deleteDraft() throws {}
+        func deleteDraft() throws {
+            messages.append(.deleteDraft)
+        }
 
-        func insert(_ trace: LocalTrace) throws {}
-
-        func retrieve() throws -> [LocalTrace] { [] }
-
-        func delete(traceWith id: UUID) throws {}
+        func insertTraceAndDiscardDraft(_ trace: LocalTrace) throws {
+            messages.append(.insertTraceAndDiscardDraft(trace.blocks.map(\.content)))
+        }
     }
 }

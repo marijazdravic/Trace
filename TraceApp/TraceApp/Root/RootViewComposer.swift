@@ -8,7 +8,7 @@
 import SwiftUI
 import TraceCore
 
-typealias AppStore = TraceStore & DraftStore
+typealias AppStore = DraftStore & SaveTraceFromDraftStore
 
 enum RootViewComposer {
     static let storageErrorMessage = "Your saved data isn't available right now."
@@ -21,7 +21,7 @@ enum RootViewComposer {
             content: { store in
                 let drafts = DraftLoader(store: store)
                 return CaptureViewComposer.composeCaptureView(
-                    save: TraceLoader(store: store).saveTrace,
+                    save: SaveTraceFromDraftLoader(store: store).saveTrace,
                     loadDraft: { try drafts.loadDraft()?.text }
                 )
             })
