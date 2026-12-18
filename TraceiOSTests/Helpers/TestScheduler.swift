@@ -9,7 +9,7 @@ final class TestScheduler {
     private struct ScheduledAction {
         let id: Int
         let dueTime: Duration
-        let action: () -> Void
+        let run: () -> Void
     }
 
     private let start = ContinuousClock.now
@@ -28,25 +28,28 @@ final class TestScheduler {
     func schedule(after delay: Duration, _ action: @escaping () -> Void) -> () -> Void {
         let id = nextID
         nextID += 1
-        scheduled.append(ScheduledAction(id: id, dueTime: now + delay, action: action))
+        insertInDueOrder(ScheduledAction(id: id, dueTime: now + delay, run: action))
         return { [weak self] in self?.scheduled.removeAll { $0.id == id } }
     }
 
     func advance(by duration: Duration) {
         let targetTime = now + duration
 
-        while let next = nextDueAction(by: targetTime) {
-            scheduled.removeAll { $0.id == next.id }
+        while let next = takeNextAction(dueBy: targetTime) {
             now = next.dueTime
-            next.action()
+            next.run()
         }
 
         now = targetTime
     }
 
-    private func nextDueAction(by time: Duration) -> ScheduledAction? {
-        scheduled
-            .filter { $0.dueTime <= time }
-            .min { ($0.dueTime, $0.id) < ($1.dueTime, $1.id) }
+    private func insertInDueOrder(_ action: ScheduledAction) {
+        let index = scheduled.firstIndex { $0.dueTime > action.dueTime } ?? scheduled.endIndex
+        scheduled.insert(action, at: index)
+    }
+
+    private func takeNextAction(dueBy time: Duration) -> ScheduledAction? {
+        guard let next = scheduled.first, next.dueTime <= time else { return nil }
+        return scheduled.removeFirst()
     }
 }
