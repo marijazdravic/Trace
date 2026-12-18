@@ -28,6 +28,16 @@ struct CaptureViewComposerTests {
     }
     
     @Test
+    func tapText_displaysStoredDraft() throws {
+        let draft = anyText()
+        let sut = makeSUT(loadDraft: { draft })
+
+        try sut.tapButton(withId: AccessibilityID.textOption)
+
+        #expect(try sut.textEditor().input() == draft)
+    }
+
+    @Test
     func done_dismissesTextCaptureScreen() throws {
         let sut = makeSUT()
         try sut.tapButton(withId: AccessibilityID.textOption)
@@ -95,8 +105,11 @@ struct CaptureViewComposerTests {
         Thread.sleep(forTimeInterval: interval)
     }
     
-    private func makeSUT(save: @escaping (Trace) throws -> Void = { _ in }) -> some View {
-        CaptureViewComposer.composeCaptureView(save: save)
+    private func makeSUT(
+        save: @escaping (Trace) throws -> Void = { _ in },
+        loadDraft: @escaping () -> String? = { nil }
+    ) -> some View {
+        CaptureViewComposer.composeCaptureView(save: save, loadDraft: loadDraft)
     }
 
     private func anyText() -> String {
@@ -115,9 +128,13 @@ struct CaptureViewComposerTests {
 
 private extension View {
     func typeText(_ text: String) throws {
+        try textEditor().setInput(text)
+    }
+
+    func textEditor() throws -> InspectableView<ViewType.TextEditor> {
         try inspect().find(ViewType.TextEditor.self, where: {
             try $0.accessibilityIdentifier() == AccessibilityID.textEditor
-        }).setInput(text)
+        })
     }
 }
 
