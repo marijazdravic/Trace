@@ -38,6 +38,15 @@ struct CaptureViewComposerTests {
     }
 
     @Test
+    func tapText_displaysEmptyEditorWhenNoDraftExists() throws {
+        let sut = makeSUT(loadDraft: { nil })
+
+        try sut.tapButton(withId: AccessibilityID.textOption)
+
+        #expect(try sut.textEditor().input().isEmpty)
+    }
+
+    @Test
     func done_dismissesTextCaptureScreen() throws {
         let sut = makeSUT()
         try sut.tapButton(withId: AccessibilityID.textOption)
