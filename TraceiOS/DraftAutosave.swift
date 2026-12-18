@@ -12,6 +12,8 @@ public typealias CancelDraftSave = () -> Void
 public typealias ScheduleDraftSave = (Duration, @escaping () -> Void) -> CancelDraftSave
 
 final class DraftAutosave {
+    private static let autosaveDelay: Duration = .seconds(1)
+
     private let schedule: ScheduleDraftSave
     private var cancelScheduledSave: CancelDraftSave?
     
@@ -76,7 +78,7 @@ final class DraftAutosave {
     }
 
     private func scheduleNewDraftSave(_ text: String) {
-        cancelScheduledSave = schedule(.seconds(1)) { [weak self] in
+        cancelScheduledSave = schedule(Self.autosaveDelay) { [weak self] in
             self?.persistChanges(text)
         }
     }
