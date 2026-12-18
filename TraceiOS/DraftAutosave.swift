@@ -5,7 +5,6 @@
 //  Created by Marija Zdravic on 16.12.2026..
 //
 
-import Foundation
 import TraceCore
 
 public typealias CancelDraftSave = () -> Void
@@ -20,19 +19,19 @@ final class DraftAutosave {
     private let saveDraft: (String) throws -> Void
     private let discardDraft: () throws -> Void
     private var lastSavedText: String?
-    private let currentDate: () -> Date
-    private var firstUnsavedEdit: Date?
+    private let currentTime: () -> ContinuousClock.Instant
+    private var firstUnsavedEdit: ContinuousClock.Instant?
 
     init(initialText: String,
          saveDraft: @escaping (String) throws -> Void,
          discardDraft: @escaping () throws -> Void,
          schedule: @escaping ScheduleDraftSave,
-         currentDate: @escaping () -> Date) {
+         currentTime: @escaping () -> ContinuousClock.Instant) {
         self.lastSavedText = TextContent(initialText)?.text
         self.saveDraft = saveDraft
         self.discardDraft = discardDraft
         self.schedule = schedule
-        self.currentDate = currentDate
+        self.currentTime = currentTime
     }
 
     func textDidChange(_ text: String) {
@@ -65,12 +64,12 @@ final class DraftAutosave {
     }
 
     private func saveNowOrScheduleDraftSave(_ text: String) {
-        let now = currentDate()
-        let firstUnsavedEdit = firstUnsavedEdit ?? now
-        self.firstUnsavedEdit = firstUnsavedEdit
+        let now = currentTime()
+        let unsavedSince = firstUnsavedEdit ?? now
+        firstUnsavedEdit = unsavedSince
 
-        if DraftAutosavePolicy.hasReachedMaximumAutosaveDelay(since: firstUnsavedEdit, now: now) {
-            self.firstUnsavedEdit = nil
+        if DraftAutosavePolicy.hasReachedMaximumAutosaveDelay(since: unsavedSince, now: now) {
+            firstUnsavedEdit = nil
             persistChanges(text)
         } else {
             scheduleNewDraftSave(text)

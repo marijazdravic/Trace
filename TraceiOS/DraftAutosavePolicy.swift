@@ -5,7 +5,6 @@
 //  Created by Marija Zdravic on 17.12.2026..
 //
 
-import Foundation
 import TraceCore
 
 enum DraftAutosavePolicy {
@@ -26,8 +25,11 @@ enum DraftAutosavePolicy {
         TextContent(text) != nil ? .scheduleSave : .discard
     }
 
-    static func hasReachedMaximumAutosaveDelay(since firstUnsavedEdit: Date, now: Date) -> Bool {
-        .seconds(now.timeIntervalSince(firstUnsavedEdit)) >= maximumAutosaveDelay
+    static func hasReachedMaximumAutosaveDelay(
+        since firstUnsavedEdit: ContinuousClock.Instant,
+        now: ContinuousClock.Instant
+    ) -> Bool {
+        firstUnsavedEdit.duration(to: now) >= maximumAutosaveDelay
     }
 
     static func change(for text: String, lastSavedText: String?) -> Change {

@@ -5,8 +5,6 @@
 //  Created by Marija Zdravic on 18.12.2026..
 //
 
-import Foundation
-
 final class TestScheduler {
     private struct ScheduledAction {
         let id: Int
@@ -14,12 +12,13 @@ final class TestScheduler {
         let action: () -> Void
     }
 
+    private let start = ContinuousClock.now
     private var now: Duration = .zero
     private var nextID = 0
     private var scheduled = [ScheduledAction]()
 
-    var currentDate: Date {
-        Date(timeIntervalSinceReferenceDate: now / .seconds(1))
+    var currentInstant: ContinuousClock.Instant {
+        start.advanced(by: now)
     }
 
     var hasScheduledActions: Bool {

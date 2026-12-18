@@ -24,7 +24,7 @@ final class CaptureViewComposer {
                     onSaveDraft: saveDraft,
                     onDiscardDraft: discardDraft,
                     schedule: scheduleDraftSave,
-                    currentDate: Date.init)
+                    currentTime: { ContinuousClock.now })
                 navigation.showTextCapture(viewModel)
             },
             onPhotoTap: {},

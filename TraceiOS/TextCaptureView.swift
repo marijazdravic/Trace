@@ -45,6 +45,6 @@ public struct TextCaptureView: View {
         onSaveDraft: { _ in },
         onDiscardDraft: {},
         schedule: { _, _ in {} },
-        currentDate: Date.init
+        currentTime: { .now }
     )
 }

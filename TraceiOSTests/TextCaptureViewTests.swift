@@ -122,7 +122,7 @@ struct TextCaptureViewTests {
             onSaveDraft: spy.saveDraft,
             onDiscardDraft: spy.discardDraft,
             schedule: scheduler.schedule,
-            currentDate: { scheduler.currentDate },
+            currentTime: { scheduler.currentInstant },
             initialText: initialText,
             traceID: traceID,
             blockID: blockID,

@@ -5,7 +5,6 @@
 //  Created by Marija Zdravic on 18.12.2026..
 //
 
-import Foundation
 import Testing
 @testable import TraceiOS
 
@@ -13,11 +12,11 @@ struct DraftAutosavePolicyTests {
 
     @Test
     func maximumAutosaveDelay_isReachedThirtySecondsAfterFirstUnsavedEdit() {
-        let firstUnsavedEdit = Date()
+        let firstUnsavedEdit = ContinuousClock.now
 
         let isReached = DraftAutosavePolicy.hasReachedMaximumAutosaveDelay(
             since: firstUnsavedEdit,
-            now: firstUnsavedEdit.addingTimeInterval(30)
+            now: firstUnsavedEdit.advanced(by: .seconds(30))
         )
 
         #expect(isReached)
@@ -25,11 +24,11 @@ struct DraftAutosavePolicyTests {
 
     @Test
     func maximumAutosaveDelay_isNotReachedBeforeThirtySecondsAfterFirstUnsavedEdit() {
-        let firstUnsavedEdit = Date()
+        let firstUnsavedEdit = ContinuousClock.now
 
         let isReached = DraftAutosavePolicy.hasReachedMaximumAutosaveDelay(
             since: firstUnsavedEdit,
-            now: firstUnsavedEdit.addingTimeInterval(29.999)
+            now: firstUnsavedEdit.advanced(by: .milliseconds(29_999))
         )
 
         #expect(!isReached)

@@ -310,7 +310,7 @@ struct DraftAutosaveTests {
             saveDraft: spy.saveDraft,
             discardDraft: spy.discardDraft,
             schedule: scheduler.schedule,
-            currentDate: { scheduler.currentDate }
+            currentTime: { scheduler.currentInstant }
         )
         return (sut, spy, scheduler)
     }
