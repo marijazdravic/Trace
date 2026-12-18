@@ -40,6 +40,7 @@ final class DraftAutosave {
         case .scheduleSave:
             saveNowOrScheduleDraftSave(text)
         case .discard:
+            firstUnsavedEdit = nil
             discardSavedDraft()
         }
     }
