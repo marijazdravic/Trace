@@ -12,7 +12,7 @@ final class CaptureViewComposer {
         save: @escaping (Trace) throws -> Void,
         loadDraft: @escaping () throws -> String?,
         saveDraft: @escaping (String) throws -> Void = { _ in },
-        discardDraft: @escaping () throws -> Void = {}
+        discardDraft: @escaping () throws -> Void
     ) -> CaptureRootView {
         let navigation = CaptureNavigation()
 

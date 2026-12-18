@@ -113,6 +113,21 @@ struct RootViewComposerTests {
         #expect(store.messages == [.retrieveDraft, .insertTraceAndDiscardDraft([.text(edit)])])
     }
 
+    @Test
+    func clearText_discardsStoredDraft() throws {
+        let store = StoreSpy()
+        store.draftResult = .success("stored draft")
+        let sut = makeSUT(openStore: { store })
+        let capture = try sut.inspect().find(CaptureRootView.self).actualView()
+        try capture.tapButton(withId: AccessibilityID.textOption)
+        let editor = try capture.inspect().find(ViewType.TextEditor.self)
+        try #require(editor.input() == "stored draft")
+
+        try editor.setInput("")
+
+        #expect(store.messages == [.retrieveDraft, .deleteDraft])
+    }
+
     // MARK: - Helpers
 
     private func makeSUT(openStore: @escaping () throws -> AppStore) -> some View {
