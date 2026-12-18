@@ -10,11 +10,11 @@ import TraceCore
 
 @Observable
 final class RootViewModel {
-    private(set) var result: Result<TraceStore, Error>
-    private let reopen: () -> Result<TraceStore, Error>
+    private(set) var result: Result<CaptureStore, Error>
+    private let reopen: () -> Result<CaptureStore, Error>
 
-    init(result: Result<TraceStore, Error>,
-         reopen: @escaping () -> Result<TraceStore, Error>) {
+    init(result: Result<CaptureStore, Error>,
+         reopen: @escaping () -> Result<CaptureStore, Error>) {
         self.result = result
         self.reopen = reopen
     }

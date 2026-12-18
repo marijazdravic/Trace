@@ -11,18 +11,19 @@ enum DraftAutosavePolicy {
     private static let maximumAutosaveDelay: Duration = .seconds(30)
 
     enum EditAction {
-        case scheduleSave
+        case scheduleSave(TextContent)
         case discard
     }
 
     enum Change {
-        case save
+        case save(TextContent)
         case discard
         case none
     }
 
     static func action(forEditedText text: String) -> EditAction {
-        TextContent(text) != nil ? .scheduleSave : .discard
+        guard let content = TextContent(text) else { return .discard }
+        return .scheduleSave(content)
     }
 
     static func hasReachedMaximumAutosaveDelay(
@@ -32,9 +33,9 @@ enum DraftAutosavePolicy {
         firstUnsavedEdit.duration(to: now) >= maximumAutosaveDelay
     }
 
-    static func change(for text: String, lastSavedText: String?) -> Change {
-        if TextContent(text) != nil {
-            return text == lastSavedText ? .none : .save
+    static func change(for content: TextContent?, lastSavedText: String?) -> Change {
+        if let content {
+            return content.text == lastSavedText ? .none : .save(content)
         }
 
         return lastSavedText == nil ? .none : .discard

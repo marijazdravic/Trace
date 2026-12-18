@@ -26,7 +26,7 @@ struct RootViewComposerTests {
 
     @Test
     func compose_showsCaptureScreenWhenOpeningStoreSucceeds() throws {
-        let sut = makeSUT(openStore: { TraceStoreDummy() })
+        let sut = makeSUT(openStore: { StoreSpy() })
 
         #expect(throws: Never.self) {
             try sut.inspect().find(CaptureView.self)
@@ -39,7 +39,7 @@ struct RootViewComposerTests {
         let sut = makeSUT(openStore: {
             attempts += 1
             if attempts == 1 { throw anyNSError() }
-            return TraceStoreDummy()
+            return StoreSpy()
         })
         #expect(attempts == 1)
 
@@ -51,17 +51,101 @@ struct RootViewComposerTests {
         }
     }
 
+    @Test
+    func tapText_showsErrorInsteadOfEditorOnDraftLoadFailure() throws {
+        let store = StoreSpy()
+        store.draftResult = .failure(anyNSError())
+        let capture = try makeCaptureView(store: store)
+
+        try capture.tapButton(withId: AccessibilityID.textOption)
+
+        #expect(store.messages == [.retrieveDraft])
+        #expect(try capture.inspect().findAll(TextCaptureView.self).isEmpty)
+        _ = try capture.inspect().find(viewWithAccessibilityIdentifier: AccessibilityID.draftLoadErrorMessage)
+    }
+
+    @Test
+    func done_requestsTraceInsertionAndDraftDiscardWithEditedText() throws {
+        let store = StoreSpy()
+        let draft = "stored draft"
+        let edit = "edited draft"
+        store.draftResult = .success(draft)
+        let capture = try makeCaptureView(store: store)
+        try capture.tapButton(withId: AccessibilityID.textOption)
+        let editor = try capture.textEditor()
+        try #require(editor.input() == draft)
+        try editor.setInput(edit)
+
+        try capture.tapButton(withId: AccessibilityID.doneButton)
+
+        #expect(store.messages == [.retrieveDraft, .insertTraceAndDiscardDraft([.text(edit)])])
+    }
+
+    @Test
+    func clearText_discardsStoredDraft() throws {
+        let store = StoreSpy()
+        store.draftResult = .success("stored draft")
+        let capture = try makeCaptureView(store: store)
+        try capture.tapButton(withId: AccessibilityID.textOption)
+        let editor = try capture.textEditor()
+        try #require(editor.input() == "stored draft")
+
+        try editor.setInput("")
+
+        #expect(store.messages == [.retrieveDraft, .deleteDraft])
+    }
+
+    @Test
+    func onDisappear_savesTypedTextInDraftStore() throws {
+        let store = StoreSpy()
+        let text = "  first idea\nsecond idea  "
+        let capture = try makeCaptureView(store: store)
+        try capture.tapButton(withId: AccessibilityID.textOption)
+        let editor = try capture.textEditor()
+        try #require(editor.input().isEmpty)
+        try editor.setInput(text)
+
+        try capture.callTextCaptureOnDisappear()
+
+        #expect(store.messages == [.retrieveDraft, .insertDraft(text)])
+    }
+
     // MARK: - Helpers
 
-    private func makeSUT(openStore: @escaping () throws -> TraceStore) -> some View {
+    private func makeSUT(openStore: @escaping () throws -> CaptureStore) -> some View {
         RootViewComposer.composeRootView(openStore: openStore)
     }
 
-    private final class TraceStoreDummy: TraceStore {
-        func insert(_ trace: LocalTrace) throws {}
+    private func makeCaptureView(store: CaptureStore) throws -> CaptureRootView {
+        try makeSUT(openStore: { store }).inspect().find(CaptureRootView.self).actualView()
+    }
 
-        func retrieve() throws -> [LocalTrace] { [] }
+    private nonisolated final class StoreSpy: CaptureStore {
+        enum Message: Equatable {
+            case retrieveDraft
+            case insertTraceAndDiscardDraft([LocalBlockContent])
+            case insertDraft(String)
+            case deleteDraft
+        }
 
-        func delete(traceWith id: UUID) throws {}
+        private(set) var messages = [Message]()
+        var draftResult: Result<String?, Error> = .success(nil)
+
+        func retrieveDraft() throws -> String? {
+            messages.append(.retrieveDraft)
+            return try draftResult.get()
+        }
+
+        func insertDraft(_ text: String) throws {
+            messages.append(.insertDraft(text))
+        }
+
+        func deleteDraft() throws {
+            messages.append(.deleteDraft)
+        }
+
+        func insertTraceAndDiscardDraft(_ trace: LocalTrace) throws {
+            messages.append(.insertTraceAndDiscardDraft(trace.blocks.map(\.content)))
+        }
     }
 }

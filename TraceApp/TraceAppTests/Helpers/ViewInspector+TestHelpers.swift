@@ -6,9 +6,21 @@
 //
 
 import SwiftUI
+import TraceiOS
 import ViewInspector
 
 extension View {
+    func textEditor() throws -> InspectableView<ViewType.TextEditor> {
+        try inspect().find(ViewType.TextEditor.self, where: {
+            try $0.accessibilityIdentifier() == AccessibilityID.textEditor
+        })
+    }
+
+    func callTextCaptureOnDisappear() throws {
+        let screen = try inspect().find(TextCaptureView.self).actualView()
+        try screen.body.inspect().callOnDisappear()
+    }
+
     func text(withId identifier: String) throws -> String {
         try inspect().find(viewWithAccessibilityIdentifier: identifier).text().string()
     }

@@ -16,14 +16,14 @@ final class DraftAutosave {
     private let schedule: ScheduleDraftSave
     private var cancelScheduledSave: CancelDraftSave?
     
-    private let saveDraft: (String) throws -> Void
+    private let saveDraft: (TextContent) throws -> Void
     private let discardDraft: () throws -> Void
     private var lastSavedText: String?
     private let currentTime: () -> ContinuousClock.Instant
     private var firstUnsavedEdit: ContinuousClock.Instant?
 
     init(initialText: String,
-         saveDraft: @escaping (String) throws -> Void,
+         saveDraft: @escaping (TextContent) throws -> Void,
          discardDraft: @escaping () throws -> Void,
          schedule: @escaping ScheduleDraftSave,
          currentTime: @escaping () -> ContinuousClock.Instant) {
@@ -38,8 +38,8 @@ final class DraftAutosave {
         cancelScheduledDraftSave()
 
         switch DraftAutosavePolicy.action(forEditedText: text) {
-        case .scheduleSave:
-            saveNowOrScheduleDraftSave(text)
+        case let .scheduleSave(content):
+            saveNowOrScheduleDraftSave(content)
         case .discard:
             firstUnsavedEdit = nil
             discardSavedDraft()
@@ -53,9 +53,13 @@ final class DraftAutosave {
     }
 
     func persistChanges(_ text: String) {
-        switch DraftAutosavePolicy.change(for: text, lastSavedText: lastSavedText) {
-        case .save:
-            saveCurrentDraft(text)
+        persist(TextContent(text))
+    }
+
+    private func persist(_ content: TextContent?) {
+        switch DraftAutosavePolicy.change(for: content, lastSavedText: lastSavedText) {
+        case let .save(content):
+            saveCurrentDraft(content)
         case .discard:
             discardSavedDraft()
         case .none:
@@ -63,31 +67,31 @@ final class DraftAutosave {
         }
     }
 
-    private func saveNowOrScheduleDraftSave(_ text: String) {
+    private func saveNowOrScheduleDraftSave(_ content: TextContent) {
         let now = currentTime()
         let unsavedSince = firstUnsavedEdit ?? now
         firstUnsavedEdit = unsavedSince
 
         if DraftAutosavePolicy.hasReachedMaximumAutosaveDelay(since: unsavedSince, now: now) {
             firstUnsavedEdit = nil
-            persistChanges(text)
+            persist(content)
         } else {
-            scheduleNewDraftSave(text)
+            scheduleNewDraftSave(content)
         }
     }
 
-    private func scheduleNewDraftSave(_ text: String) {
+    private func scheduleNewDraftSave(_ content: TextContent) {
         cancelScheduledSave = schedule(Self.autosaveDelay) { [weak self] in
-            self?.persistChanges(text)
+            self?.persist(content)
         }
     }
 
-    private func saveCurrentDraft(_ text: String) {
+    private func saveCurrentDraft(_ content: TextContent) {
         cancelScheduledDraftSave()
         firstUnsavedEdit = nil
 
-        updateLastSavedText(to: text) {
-            try saveDraft(text)
+        updateLastSavedText(to: content.text) {
+            try saveDraft(content)
         }
     }
 

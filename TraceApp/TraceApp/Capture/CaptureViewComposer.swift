@@ -2,6 +2,8 @@
 //  CaptureViewComposer.swift
 //  TraceApp
 //
+//  Created by Marija Zdravic on 11.12.2026..
+//
 
 import SwiftUI
 import TraceCore
@@ -10,37 +12,58 @@ import TraceiOS
 final class CaptureViewComposer {
     static func composeCaptureView(
         save: @escaping (Trace) throws -> Void,
-        saveDraft: @escaping (String) throws -> Void = { _ in },
-        discardDraft: @escaping () throws -> Void = {}
+        loadDraft: @escaping () throws -> String?,
+        saveDraft: @escaping (TextContent) throws -> Void,
+        discardDraft: @escaping () throws -> Void
     ) -> CaptureRootView {
         let navigation = CaptureNavigation()
+
+        func openTextEditor() {
+            let initialText: String
+            do {
+                initialText = try loadDraft() ?? ""
+            } catch {
+                navigation.showDraftLoadFailure()
+                return
+            }
+
+            let viewModel = TextCaptureUIComposer.composeTextCaptureViewModel(
+                save: save,
+                onClose: {
+                    [weak navigation] in navigation?.dismiss()
+                },
+                onSaveDraft: saveDraft,
+                onDiscardDraft: discardDraft,
+                schedule: scheduleDraftSave,
+                currentTime: { ContinuousClock.now },
+                initialText: initialText)
+            navigation.showTextCapture(viewModel)
+        }
+
         let capture = CaptureView(
-            onTextTap: {
-                let viewModel = TextCaptureUIComposer.composeTextCaptureViewModel(
-                    save: save,
-                    onClose: {
-                        [weak navigation] in navigation?.dismiss()
-                    },
-                    onSaveDraft: saveDraft,
-                    onDiscardDraft: discardDraft,
-                    schedule: scheduleDraftSave,
-                    currentTime: { ContinuousClock.now })
-                navigation.showTextCapture(viewModel)
-            },
+            onTextTap: openTextEditor,
             onPhotoTap: {},
             onCollectionTap: {})
 
-        return CaptureRootView(navigation: navigation, capture: capture)
+        return CaptureRootView(navigation: navigation, capture: capture, retryDraftLoad: openTextEditor)
     }
 
     static func scheduleDraftSave(
         after delay: Duration,
         _ action: @escaping () -> Void
     ) -> CancelDraftSave {
-        let task = Task {
-            try await Task.sleep(for: delay)
+        let task = draftSaveTask(wait: { try await Task.sleep(for: delay) }, action: action)
+        return { task.cancel() }
+    }
+
+    static func draftSaveTask(
+        wait: @escaping () async throws -> Void,
+        action: @escaping () -> Void
+    ) -> Task<Void, Error> {
+        Task {
+            try await wait()
+            guard !Task.isCancelled else { return }
             action()
         }
-        return { task.cancel() }
     }
 }

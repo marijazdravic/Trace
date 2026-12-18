@@ -6,7 +6,6 @@
 //
 
 import Testing
-import TraceApp
 import TraceiOS
 import SwiftUI
 import ViewInspector
@@ -27,6 +26,112 @@ struct CaptureViewComposerTests {
         expectTextCaptureScreen(isShown: true, in: sut)
     }
     
+    @Test
+    func tapText_displaysStoredDraft() throws {
+        let draft = anyText()
+        let sut = makeSUT(loadDraft: { draft })
+
+        try sut.tapButton(withId: AccessibilityID.textOption)
+
+        #expect(try sut.textEditor().input() == draft)
+    }
+
+    @Test
+    func tapText_displaysEmptyEditorWhenNoDraftExists() throws {
+        let sut = makeSUT(loadDraft: { nil })
+
+        try sut.tapButton(withId: AccessibilityID.textOption)
+
+        #expect(try sut.textEditor().input().isEmpty)
+    }
+
+    @Test
+    func compose_doesNotRequestDraftLoad() throws {
+        var loadCount = 0
+
+        _ = makeSUT(loadDraft: {
+            loadCount += 1
+            return nil
+        })
+
+        #expect(loadCount == 0)
+    }
+
+    @Test
+    func tapText_reloadsDraftWhenReopeningEditor() throws {
+        var draft = anyText()
+        let sut = makeSUT(loadDraft: { draft })
+        try sut.tapButton(withId: AccessibilityID.textOption)
+        try #require(sut.textEditor().input() == draft)
+        try sut.tapButton(withId: AccessibilityID.doneButton)
+
+        draft = "another draft"
+        try sut.tapButton(withId: AccessibilityID.textOption)
+
+        #expect(try sut.textEditor().input() == draft)
+    }
+
+    @Test
+    func retry_displaysStoredDraftAfterLoadFailure() throws {
+        var attempts = 0
+        let draft = anyText()
+        let sut = makeSUT(loadDraft: {
+            attempts += 1
+            if attempts == 1 { throw anyNSError() }
+            return draft
+        })
+        try sut.tapButton(withId: AccessibilityID.textOption)
+        try #require(attempts == 1)
+
+        try sut.tapButton(withId: AccessibilityID.retryButton)
+
+        #expect(attempts == 2)
+        #expect(try sut.textEditor().input() == draft)
+    }
+
+    @Test
+    func cancel_dismissesDraftLoadErrorWithoutRetrying() throws {
+        var attempts = 0
+        let sut = makeSUT(loadDraft: {
+            attempts += 1
+            throw anyNSError()
+        })
+        try sut.tapButton(withId: AccessibilityID.textOption)
+        _ = try sut.inspect().find(viewWithAccessibilityIdentifier: AccessibilityID.draftLoadErrorMessage)
+
+        try sut.tapButton(withId: AccessibilityID.cancelButton)
+
+        #expect(try sut.inspect().findAll(where: {
+            try $0.accessibilityIdentifier() == AccessibilityID.draftLoadErrorMessage
+        }).isEmpty)
+        expectTextCaptureScreen(isShown: false, in: sut)
+        #expect(attempts == 1)
+    }
+
+    @Test
+    func onDisappear_requestsDraftSaveWithTypedText() throws {
+        var savedDrafts = [String]()
+        let sut = makeSUT(saveDraft: { savedDrafts.append($0.text) })
+        try sut.tapButton(withId: AccessibilityID.textOption)
+        try sut.typeText(anyText())
+
+        try sut.callTextCaptureOnDisappear()
+
+        #expect(savedDrafts == [anyText()])
+    }
+
+    @Test
+    func clearText_requestsDraftDiscard() throws {
+        var discardCount = 0
+        let sut = makeSUT(loadDraft: { anyText() }, discardDraft: { discardCount += 1 })
+        try sut.tapButton(withId: AccessibilityID.textOption)
+        try #require(discardCount == 0)
+
+        try sut.typeText("")
+
+        #expect(discardCount == 1)
+    }
+
     @Test
     func done_dismissesTextCaptureScreen() throws {
         let sut = makeSUT()
@@ -67,7 +172,7 @@ struct CaptureViewComposerTests {
         weak var weakNavigation: CaptureNavigation?
 
         do {
-            let sut = CaptureViewComposer.composeCaptureView(save: { _ in })
+            let sut = makeSUT()
             weakNavigation = sut.navigation
             try sut.tapButton(withId: AccessibilityID.textOption)
         }
@@ -76,27 +181,41 @@ struct CaptureViewComposerTests {
     }
 
     @Test
-    func scheduleDraftSave_doesNotSaveWhenCancelledAfterDelayEnds() async throws {
+    func scheduleDraftSave_savesOnceAfterDelayEnds() async throws {
         var saveCount = 0
-        let cancel = CaptureViewComposer.scheduleDraftSave(after: .milliseconds(10)) {
-            saveCount += 1
-        }
+        let task = CaptureViewComposer.draftSaveTask(wait: {}, action: { saveCount += 1 })
 
-        blockMainThread(for: 0.1)
-        cancel()
-        try await Task.sleep(for: .milliseconds(100))
+        try await task.value
+
+        #expect(saveCount == 1)
+    }
+
+    @Test
+    func scheduleDraftSave_doesNotSaveWhenCancelledAsDelayEnds() async throws {
+        var saveCount = 0
+        let task = CaptureViewComposer.draftSaveTask(wait: {
+            withUnsafeCurrentTask { $0?.cancel() }
+        }, action: { saveCount += 1 })
+
+        try await task.value
 
         #expect(saveCount == 0)
     }
 
     // MARK: - Helpers
 
-    private func blockMainThread(for interval: TimeInterval) {
-        Thread.sleep(forTimeInterval: interval)
-    }
-    
-    private func makeSUT(save: @escaping (Trace) throws -> Void = { _ in }) -> some View {
-        CaptureViewComposer.composeCaptureView(save: save)
+    private func makeSUT(
+        save: @escaping (Trace) throws -> Void = { _ in },
+        loadDraft: @escaping () throws -> String? = { nil },
+        saveDraft: @escaping (TextContent) throws -> Void = { _ in },
+        discardDraft: @escaping () throws -> Void = {}
+    ) -> CaptureRootView {
+        CaptureViewComposer.composeCaptureView(
+            save: save,
+            loadDraft: loadDraft,
+            saveDraft: saveDraft,
+            discardDraft: discardDraft
+        )
     }
 
     private func anyText() -> String {
@@ -115,9 +234,7 @@ struct CaptureViewComposerTests {
 
 private extension View {
     func typeText(_ text: String) throws {
-        try inspect().find(ViewType.TextEditor.self, where: {
-            try $0.accessibilityIdentifier() == AccessibilityID.textEditor
-        }).setInput(text)
+        try textEditor().setInput(text)
     }
 }
 
