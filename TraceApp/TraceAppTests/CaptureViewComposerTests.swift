@@ -74,8 +74,26 @@ struct CaptureViewComposerTests {
 
         #expect(weakNavigation == nil)
     }
-    
+
+    @Test
+    func scheduleDraftSave_doesNotSaveWhenCancelledAfterDelayEnds() async throws {
+        var saveCount = 0
+        let cancel = CaptureViewComposer.scheduleDraftSave(after: .milliseconds(10)) {
+            saveCount += 1
+        }
+
+        blockMainThread(for: 0.1)
+        cancel()
+        try await Task.sleep(for: .milliseconds(100))
+
+        #expect(saveCount == 0)
+    }
+
     // MARK: - Helpers
+
+    private func blockMainThread(for interval: TimeInterval) {
+        Thread.sleep(forTimeInterval: interval)
+    }
     
     private func makeSUT(save: @escaping (Trace) throws -> Void = { _ in }) -> some View {
         CaptureViewComposer.composeCaptureView(save: save)
