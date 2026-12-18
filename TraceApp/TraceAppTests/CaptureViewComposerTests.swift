@@ -6,7 +6,6 @@
 //
 
 import Testing
-import TraceApp
 import TraceiOS
 import SwiftUI
 import ViewInspector
@@ -79,7 +78,7 @@ struct CaptureViewComposerTests {
         try sut.tapButton(withId: AccessibilityID.textOption)
         try sut.typeText(anyText())
 
-        try sut.inspect().find(TextCaptureView.self).vStack().callOnDisappear()
+        try sut.callTextCaptureOnDisappear()
 
         #expect(savedDrafts == [anyText()])
     }
@@ -195,12 +194,6 @@ struct CaptureViewComposerTests {
 private extension View {
     func typeText(_ text: String) throws {
         try textEditor().setInput(text)
-    }
-
-    func textEditor() throws -> InspectableView<ViewType.TextEditor> {
-        try inspect().find(ViewType.TextEditor.self, where: {
-            try $0.accessibilityIdentifier() == AccessibilityID.textEditor
-        })
     }
 }
 

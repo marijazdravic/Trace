@@ -55,8 +55,7 @@ struct RootViewComposerTests {
     func tapText_showsErrorInsteadOfEditorOnDraftLoadFailure() throws {
         let store = StoreSpy()
         store.draftResult = .failure(anyNSError())
-        let sut = makeSUT(openStore: { store })
-        let capture = try sut.inspect().find(CaptureRootView.self).actualView()
+        let capture = try makeCaptureView(store: store)
 
         try capture.tapButton(withId: AccessibilityID.textOption)
 
@@ -69,8 +68,7 @@ struct RootViewComposerTests {
     func retry_displaysStoredDraftAfterLoadFailure() throws {
         let store = StoreSpy()
         store.draftResult = .failure(anyNSError())
-        let sut = makeSUT(openStore: { store })
-        let capture = try sut.inspect().find(CaptureRootView.self).actualView()
+        let capture = try makeCaptureView(store: store)
         try capture.tapButton(withId: AccessibilityID.textOption)
         let draft = "stored draft"
         store.draftResult = .success(draft)
@@ -78,15 +76,14 @@ struct RootViewComposerTests {
         try capture.inspect().find(button: "Try again").tap()
 
         #expect(store.messages == [.retrieveDraft, .retrieveDraft])
-        #expect(try capture.inspect().find(ViewType.TextEditor.self).input() == draft)
+        #expect(try capture.textEditor().input() == draft)
     }
 
     @Test
     func cancel_dismissesDraftLoadErrorWithoutRetrying() throws {
         let store = StoreSpy()
         store.draftResult = .failure(anyNSError())
-        let sut = makeSUT(openStore: { store })
-        let capture = try sut.inspect().find(CaptureRootView.self).actualView()
+        let capture = try makeCaptureView(store: store)
         try capture.tapButton(withId: AccessibilityID.textOption)
 
         try capture.inspect().find(button: "Cancel").tap()
@@ -101,10 +98,9 @@ struct RootViewComposerTests {
         let draft = "stored draft"
         let edit = "edited draft"
         store.draftResult = .success(draft)
-        let sut = makeSUT(openStore: { store })
-        let capture = try sut.inspect().find(CaptureRootView.self).actualView()
+        let capture = try makeCaptureView(store: store)
         try capture.tapButton(withId: AccessibilityID.textOption)
-        let editor = try capture.inspect().find(ViewType.TextEditor.self)
+        let editor = try capture.textEditor()
         try #require(editor.input() == draft)
         try editor.setInput(edit)
 
@@ -117,10 +113,9 @@ struct RootViewComposerTests {
     func clearText_discardsStoredDraft() throws {
         let store = StoreSpy()
         store.draftResult = .success("stored draft")
-        let sut = makeSUT(openStore: { store })
-        let capture = try sut.inspect().find(CaptureRootView.self).actualView()
+        let capture = try makeCaptureView(store: store)
         try capture.tapButton(withId: AccessibilityID.textOption)
-        let editor = try capture.inspect().find(ViewType.TextEditor.self)
+        let editor = try capture.textEditor()
         try #require(editor.input() == "stored draft")
 
         try editor.setInput("")
@@ -132,14 +127,13 @@ struct RootViewComposerTests {
     func onDisappear_savesTypedTextInDraftStore() throws {
         let store = StoreSpy()
         let text = "  first idea\nsecond idea  "
-        let sut = makeSUT(openStore: { store })
-        let capture = try sut.inspect().find(CaptureRootView.self).actualView()
+        let capture = try makeCaptureView(store: store)
         try capture.tapButton(withId: AccessibilityID.textOption)
-        let editor = try capture.inspect().find(ViewType.TextEditor.self)
+        let editor = try capture.textEditor()
         try #require(editor.input().isEmpty)
         try editor.setInput(text)
 
-        try capture.inspect().find(TextCaptureView.self).actualView().body.inspect().callOnDisappear()
+        try capture.callTextCaptureOnDisappear()
 
         #expect(store.messages == [.retrieveDraft, .insertDraft(text)])
     }
@@ -148,6 +142,10 @@ struct RootViewComposerTests {
 
     private func makeSUT(openStore: @escaping () throws -> AppStore) -> some View {
         RootViewComposer.composeRootView(openStore: openStore)
+    }
+
+    private func makeCaptureView(store: AppStore) throws -> CaptureRootView {
+        try makeSUT(openStore: { store }).inspect().find(CaptureRootView.self).actualView()
     }
 
     private nonisolated final class StoreSpy: AppStore {
