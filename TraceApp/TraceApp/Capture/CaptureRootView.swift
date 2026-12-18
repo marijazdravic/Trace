@@ -21,6 +21,7 @@ struct CaptureRootView: View {
                     Label("Could not load your draft.", systemImage: "exclamationmark.triangle")
                 } actions: {
                     Button("Try again", action: retryDraftLoad)
+                    Button("Cancel", role: .cancel, action: navigation.dismiss)
                 }
             }
         }

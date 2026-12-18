@@ -81,6 +81,20 @@ struct RootViewComposerTests {
         #expect(try capture.inspect().find(ViewType.TextEditor.self).input() == draft)
     }
 
+    @Test
+    func cancel_dismissesDraftLoadErrorWithoutRetrying() throws {
+        let store = StoreSpy()
+        store.draftResult = .failure(anyNSError())
+        let sut = makeSUT(openStore: { store })
+        let capture = try sut.inspect().find(CaptureRootView.self).actualView()
+        try capture.tapButton(withId: AccessibilityID.textOption)
+
+        try capture.inspect().find(button: "Cancel").tap()
+
+        #expect(capture.navigation.route == nil)
+        #expect(store.messages == [.retrieveDraft])
+    }
+
     // MARK: - Helpers
 
     private func makeSUT(openStore: @escaping () throws -> AppStore) -> some View {
