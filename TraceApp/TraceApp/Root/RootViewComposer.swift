@@ -23,6 +23,10 @@ enum RootViewComposer {
                 return CaptureViewComposer.composeCaptureView(
                     save: SaveTraceFromDraftLoader(store: store).saveTrace,
                     loadDraft: { try drafts.loadDraft()?.text },
+                    saveDraft: { text in
+                        guard let content = TextContent(text) else { throw DraftLoader.Error.saveFailure }
+                        try drafts.saveDraft(content)
+                    },
                     discardDraft: drafts.discardDraft
                 )
             })

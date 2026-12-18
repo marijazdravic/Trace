@@ -128,6 +128,22 @@ struct RootViewComposerTests {
         #expect(store.messages == [.retrieveDraft, .deleteDraft])
     }
 
+    @Test
+    func onDisappear_savesTypedTextInDraftStore() throws {
+        let store = StoreSpy()
+        let text = "  first idea\nsecond idea  "
+        let sut = makeSUT(openStore: { store })
+        let capture = try sut.inspect().find(CaptureRootView.self).actualView()
+        try capture.tapButton(withId: AccessibilityID.textOption)
+        let editor = try capture.inspect().find(ViewType.TextEditor.self)
+        try #require(editor.input().isEmpty)
+        try editor.setInput(text)
+
+        try capture.inspect().find(TextCaptureView.self).actualView().body.inspect().callOnDisappear()
+
+        #expect(store.messages == [.retrieveDraft, .insertDraft(text)])
+    }
+
     // MARK: - Helpers
 
     private func makeSUT(openStore: @escaping () throws -> AppStore) -> some View {
