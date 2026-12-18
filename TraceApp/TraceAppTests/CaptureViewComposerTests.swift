@@ -73,6 +73,18 @@ struct CaptureViewComposerTests {
     }
 
     @Test
+    func onDisappear_requestsDraftSaveWithTypedText() throws {
+        var savedDrafts = [String]()
+        let sut = makeSUT(saveDraft: { savedDrafts.append($0) })
+        try sut.tapButton(withId: AccessibilityID.textOption)
+        try sut.typeText(anyText())
+
+        try sut.inspect().find(TextCaptureView.self).vStack().callOnDisappear()
+
+        #expect(savedDrafts == [anyText()])
+    }
+
+    @Test
     func done_dismissesTextCaptureScreen() throws {
         let sut = makeSUT()
         try sut.tapButton(withId: AccessibilityID.textOption)
@@ -142,9 +154,10 @@ struct CaptureViewComposerTests {
     
     private func makeSUT(
         save: @escaping (Trace) throws -> Void = { _ in },
-        loadDraft: @escaping () -> String? = { nil }
+        loadDraft: @escaping () -> String? = { nil },
+        saveDraft: @escaping (String) throws -> Void = { _ in }
     ) -> some View {
-        CaptureViewComposer.composeCaptureView(save: save, loadDraft: loadDraft)
+        CaptureViewComposer.composeCaptureView(save: save, loadDraft: loadDraft, saveDraft: saveDraft)
     }
 
     private func anyText() -> String {
