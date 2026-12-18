@@ -15,32 +15,35 @@ final class CaptureViewComposer {
         discardDraft: @escaping () throws -> Void = {}
     ) -> CaptureRootView {
         let navigation = CaptureNavigation()
-        let capture = CaptureView(
-            onTextTap: {
-                let initialText: String
-                do {
-                    initialText = try loadDraft() ?? ""
-                } catch {
-                    navigation.route = .draftLoadFailure
-                    return
-                }
 
-                let viewModel = TextCaptureUIComposer.composeTextCaptureViewModel(
-                    save: save,
-                    onClose: {
-                        [weak navigation] in navigation?.dismiss()
-                    },
-                    onSaveDraft: saveDraft,
-                    onDiscardDraft: discardDraft,
-                    schedule: scheduleDraftSave,
-                    currentTime: { ContinuousClock.now },
-                    initialText: initialText)
-                navigation.showTextCapture(viewModel)
-            },
+        func openTextEditor() {
+            let initialText: String
+            do {
+                initialText = try loadDraft() ?? ""
+            } catch {
+                navigation.route = .draftLoadFailure
+                return
+            }
+
+            let viewModel = TextCaptureUIComposer.composeTextCaptureViewModel(
+                save: save,
+                onClose: {
+                    [weak navigation] in navigation?.dismiss()
+                },
+                onSaveDraft: saveDraft,
+                onDiscardDraft: discardDraft,
+                schedule: scheduleDraftSave,
+                currentTime: { ContinuousClock.now },
+                initialText: initialText)
+            navigation.showTextCapture(viewModel)
+        }
+
+        let capture = CaptureView(
+            onTextTap: openTextEditor,
             onPhotoTap: {},
             onCollectionTap: {})
 
-        return CaptureRootView(navigation: navigation, capture: capture)
+        return CaptureRootView(navigation: navigation, capture: capture, retryDraftLoad: openTextEditor)
     }
 
     static func scheduleDraftSave(

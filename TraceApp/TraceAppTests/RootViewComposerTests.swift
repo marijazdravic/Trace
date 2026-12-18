@@ -65,6 +65,22 @@ struct RootViewComposerTests {
         _ = try capture.inspect().find(text: "Could not load your draft.")
     }
 
+    @Test
+    func retry_displaysStoredDraftAfterLoadFailure() throws {
+        let store = StoreSpy()
+        store.draftResult = .failure(anyNSError())
+        let sut = makeSUT(openStore: { store })
+        let capture = try sut.inspect().find(CaptureRootView.self).actualView()
+        try capture.tapButton(withId: AccessibilityID.textOption)
+        let draft = "stored draft"
+        store.draftResult = .success(draft)
+
+        try capture.inspect().find(button: "Try again").tap()
+
+        #expect(store.messages == [.retrieveDraft, .retrieveDraft])
+        #expect(try capture.inspect().find(ViewType.TextEditor.self).input() == draft)
+    }
+
     // MARK: - Helpers
 
     private func makeSUT(openStore: @escaping () throws -> AppStore) -> some View {
