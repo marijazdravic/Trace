@@ -8,12 +8,12 @@
 import SwiftUI
 import TraceCore
 
-typealias AppStore = DraftStore & SaveTraceFromDraftStore
+typealias CaptureStore = DraftStore & SaveTraceFromDraftStore
 
 enum RootViewComposer {
     static let storageErrorMessage = "Your saved data isn't available right now."
 
-    static func composeRootView(openStore: @escaping () throws -> AppStore) -> RootView<CaptureRootView> {
+    static func composeRootView(openStore: @escaping () throws -> CaptureStore) -> RootView<CaptureRootView> {
         RootView(
             viewModel: RootViewModel(
                 result: Result(catching: openStore),

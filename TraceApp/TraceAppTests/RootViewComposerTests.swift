@@ -140,15 +140,15 @@ struct RootViewComposerTests {
 
     // MARK: - Helpers
 
-    private func makeSUT(openStore: @escaping () throws -> AppStore) -> some View {
+    private func makeSUT(openStore: @escaping () throws -> CaptureStore) -> some View {
         RootViewComposer.composeRootView(openStore: openStore)
     }
 
-    private func makeCaptureView(store: AppStore) throws -> CaptureRootView {
+    private func makeCaptureView(store: CaptureStore) throws -> CaptureRootView {
         try makeSUT(openStore: { store }).inspect().find(CaptureRootView.self).actualView()
     }
 
-    private nonisolated final class StoreSpy: AppStore {
+    private nonisolated final class StoreSpy: CaptureStore {
         enum Message: Equatable {
             case retrieveDraft
             case insertTraceAndDiscardDraft([LocalBlockContent])
