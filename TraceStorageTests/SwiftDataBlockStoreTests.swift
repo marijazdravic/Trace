@@ -128,6 +128,23 @@ struct SwiftDataBlockStoreTests {
         #expect(retrieved.contains(otherTrace))
     }
 
+    @Test
+    func insert_appendsAfterTheLastBlockWhenEarlierBlocksWereDeleted() throws {
+        let sut = try makeSUT()
+        let first = anyLocalTextBlock(text: "first")
+        let second = anyLocalPhotoBlock()
+        let last = anyLocalTextBlock(text: "last")
+        let trace = anyLocalTrace(blocks: [first, second, last])
+        let newBlock = anyLocalPhotoBlock()
+        try sut.insert(trace)
+        try sut.delete(blockWith: first.id)
+        try sut.delete(blockWith: second.id)
+
+        try sut.insert(newBlock, intoTraceWith: trace.id)
+
+        #expect(try sut.retrieve() == [anyLocalTrace(id: trace.id, createdAt: trace.createdAt, blocks: [last, newBlock])])
+    }
+
     // MARK: - Helpers
 
     private func makeSUT() throws -> BlockStore & TraceStore {

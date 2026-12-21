@@ -27,7 +27,8 @@ extension SwiftDataStore: BlockStore {
         guard let trace = try context.fetch(traceDescriptor(for: traceID)).first else {
             throw BlockStoreError.traceNotFound
         }
-        trace.blocks.append(block.toRecord(at: trace.blocks.count))
+        let nextPosition = trace.blocks.map(\.position).max().map { $0 + 1 } ?? 0
+        trace.blocks.append(block.toRecord(at: nextPosition))
         try context.save()
     }
 
