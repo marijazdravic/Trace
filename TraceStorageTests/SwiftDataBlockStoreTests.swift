@@ -79,6 +79,9 @@ struct SwiftDataBlockStoreTests {
             #expect(throws: anyNSError()) {
                 try sut.insert(anyLocalPhotoBlock(), intoTraceWith: trace.id)
             }
+            #expect(throws: anyNSError()) {
+                try sut.updateText("new text", ofBlockWith: trace.blocks[0].id)
+            }
         }
     }
 
@@ -225,6 +228,26 @@ struct SwiftDataBlockStoreTests {
 
         let updatedTextBlock = anyLocalTextBlock(id: textBlock.id, text: "new text", createdAt: textBlock.createdAt)
         #expect(try sut.retrieve() == [anyLocalTrace(id: trace.id, createdAt: trace.createdAt, blocks: [first, updatedTextBlock, last])])
+    }
+
+    @Test
+    func updateText_changesNothingOnSaveErrorAndAllowsRetry() throws {
+        let sut = try makeSUT()
+        let textBlock = anyLocalTextBlock(text: "old text")
+        let trace = anyLocalTrace(blocks: [textBlock])
+        try sut.insert(trace)
+
+        withFailingSave {
+            #expect(throws: anyNSError()) {
+                try sut.updateText("new text", ofBlockWith: textBlock.id)
+            }
+        }
+        #expect(try sut.retrieve() == [trace])
+
+        try sut.updateText("new text", ofBlockWith: textBlock.id)
+
+        let updatedTextBlock = anyLocalTextBlock(id: textBlock.id, text: "new text", createdAt: textBlock.createdAt)
+        #expect(try sut.retrieve() == [anyLocalTrace(id: trace.id, createdAt: trace.createdAt, blocks: [updatedTextBlock])])
     }
 
     // MARK: - Helpers
