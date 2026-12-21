@@ -10,13 +10,16 @@ import UIKit
 
 public nonisolated enum PhotoPreparation {
     public enum Failure: Error {
-        case failed
+        case invalidImage
+        case encodingFailed
     }
 
     public static func mainImage(from image: UIImage) throws(Failure) -> Photo {
+        guard image.size.width > 0, image.size.height > 0 else { throw .invalidImage }
+
         let resized = resizedImage(image)
         guard let data = resized.jpegData(compressionQuality: 0.8), let photo = Photo(data: data) else {
-            throw .failed
+            throw .encodingFailed
         }
         return photo
     }

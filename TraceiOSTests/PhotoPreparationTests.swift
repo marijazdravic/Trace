@@ -54,4 +54,11 @@ struct PhotoPreparationTests {
         #expect(main.height == 160)
         #expect(prepared.data == image.jpegData(compressionQuality: 0.8))
     }
+
+    @Test
+    func prepare_reportsInvalidImageForEmptyCapture() {
+        #expect(throws: PhotoPreparation.Failure.invalidImage) {
+            try PhotoPreparation.mainImage(from: UIImage())
+        }
+    }
 }
