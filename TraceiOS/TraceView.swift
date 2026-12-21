@@ -21,6 +21,9 @@ public struct TraceView<PreparedPhoto>: View {
             if let errorMessage = model.errorMessage {
                 Text(errorMessage)
                     .accessibilityIdentifier(AccessibilityID.errorMessage)
+
+                Button("Try again", action: model.tryAgain)
+                    .accessibilityIdentifier(AccessibilityID.retryButton)
             }
         }
         .onAppear(perform: model.startSaving)

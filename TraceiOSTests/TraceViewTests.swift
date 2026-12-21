@@ -9,6 +9,7 @@ import Foundation
 import Testing
 import TraceiOS
 import SwiftUI
+import ViewInspector
 
 struct TraceViewTests {
 
@@ -68,6 +69,23 @@ struct TraceViewTests {
 
         #expect(sut.errorMessage() == "Could not save the photo.")
         #expect(try sut.shownImage() == capturedImage)
+    }
+
+    @Test
+    func tryAgainAfterPhotoSaveFailure_savesSamePreparedPhotoOnce() throws {
+        let (sut, spy) = makeSUT(capturedImage: Image("captured image"))
+        let preparedPhoto = PreparedPhotoStub()
+        try sut.callOnAppear()
+        spy.completePreparation(with: .success(preparedPhoto))
+        spy.completeTraceSave(with: .success(()))
+        spy.completePhotoSave(with: .failure(anyNSError()))
+        let tryAgainButton = try sut.tryAgainButton()
+
+        try tryAgainButton.tap()
+        try tryAgainButton.tap()
+
+        #expect(spy.messages == [.prepare, .saveTrace, .savePhoto(preparedPhoto), .savePhoto(preparedPhoto)])
+        #expect(sut.errorMessage() == nil)
     }
 
     // MARK: - Helpers

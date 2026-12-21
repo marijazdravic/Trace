@@ -20,6 +20,7 @@ public final class TraceViewModel<PreparedPhoto> {
     private let saveTrace: (@escaping Completion<Void>) -> Void
     private let savePhoto: (PreparedPhoto, @escaping Completion<Void>) -> Void
     private var hasStartedSaving = false
+    private var failedPhotoSave: PreparedPhoto?
 
     public init(
         capturedImage: Image,
@@ -40,11 +41,23 @@ public final class TraceViewModel<PreparedPhoto> {
             guard case let .success(preparedPhoto) = result else { return }
             self?.saveTrace { [weak self] result in
                 guard case .success = result else { return }
-                self?.savePhoto(preparedPhoto) { [weak self] result in
-                    guard case .failure = result else { return }
-                    self?.errorMessage = Self.saveErrorMessage
-                }
+                self?.save(preparedPhoto)
             }
+        }
+    }
+
+    func tryAgain() {
+        guard let preparedPhoto = failedPhotoSave else { return }
+        failedPhotoSave = nil
+        errorMessage = nil
+        save(preparedPhoto)
+    }
+
+    private func save(_ preparedPhoto: PreparedPhoto) {
+        savePhoto(preparedPhoto) { [weak self] result in
+            guard case .failure = result else { return }
+            self?.failedPhotoSave = preparedPhoto
+            self?.errorMessage = Self.saveErrorMessage
         }
     }
 }
