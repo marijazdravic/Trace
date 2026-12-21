@@ -35,4 +35,19 @@ final class PhotoStorageIntegrationTests {
         #expect(record.mainImage == mainImage)
         #expect(record.thumbnail == thumbnail)
     }
+
+    @Test(arguments: [false, true])
+    func insert_rejectsIDWithoutPhotoBlock(hasTextBlock: Bool) throws {
+        let temporaryStore = try TemporaryStore()
+        let sut = try temporaryStore.makeStore()
+        let blockID = UUID()
+        if hasTextBlock {
+            let block = LocalBlock(id: blockID, createdAt: anyDate(), content: .text("text"))
+            try sut.insert(LocalTrace(id: UUID(), createdAt: anyDate(), blocks: [block]))
+        }
+
+        #expect(throws: (any Error).self) {
+            try sut.insert(blockID: blockID, mainImage: Data([1, 2]), thumbnail: Data([3]))
+        }
+    }
 }

@@ -10,3 +10,7 @@ import Foundation
 public protocol PhotoStore {
     func insert(blockID: UUID, mainImage: Data, thumbnail: Data) throws
 }
+
+public enum PhotoStoreError: Error {
+    case photoBlockNotFound
+}
