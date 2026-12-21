@@ -62,6 +62,22 @@ struct SwiftDataBlockStoreTests {
         #expect(retrieved.contains(otherTrace))
     }
 
+    @Test
+    func blockOperations_deliverTheFetchError() throws {
+        let sut = try makeSUT()
+        let block = anyLocalPhotoBlock()
+        try sut.insert(anyLocalTrace(blocks: [anyLocalTextBlock(), block]))
+
+        withFailingFetch {
+            #expect(throws: anyNSError()) {
+                try sut.retrieveTrace(containingBlockWith: block.id)
+            }
+            #expect(throws: anyNSError()) {
+                try sut.delete(blockWith: block.id)
+            }
+        }
+    }
+
     // MARK: - Helpers
 
     private func makeSUT() throws -> BlockStore & TraceStore {
