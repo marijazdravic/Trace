@@ -57,10 +57,30 @@ final class BlockStorageIntegrationTests {
         #expect(try makeTraceLoader().loadTraces() == [trace])
     }
 
+    @Test
+    func removeBlock_removesTheSavedPhotoOfTheRemovedBlock() throws {
+        let photoBlock = anyPhotoBlock()
+        let mainImage = try #require(Photo(data: Data([1, 2])))
+        let thumbnail = try #require(Photo(data: Data([3])))
+        try makeTraceLoader().saveTrace(trace: anyTrace(blocks: [anyTextBlock(), photoBlock]))
+        try makePhotoLoader().save(blockID: photoBlock.id, mainImage: mainImage, thumbnail: thumbnail)
+
+        try makeSUT().removeBlock(with: photoBlock.id)
+
+        let photoStore: PhotoStore = try temporaryStore.makeStore()
+        #expect(throws: PhotoStoreError.photoBlockNotFound) {
+            try photoStore.retrieve(blockID: photoBlock.id, version: .thumbnail)
+        }
+    }
+
     // MARK: - Helpers
 
     private func makeSUT() throws -> BlockLoader {
         BlockLoader(store: try temporaryStore.makeStore())
+    }
+
+    private func makePhotoLoader() throws -> PhotoLoader {
+        PhotoLoader(store: try temporaryStore.makeStore())
     }
 
     private func makeTraceLoader() throws -> TraceLoader {
