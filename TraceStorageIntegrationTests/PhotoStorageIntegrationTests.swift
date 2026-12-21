@@ -81,4 +81,27 @@ final class PhotoStorageIntegrationTests {
             try sut.retrieve(blockID: UUID(), version: .mainImage)
         }
     }
+
+    @Test
+    func insert_preservesBothVersionsOnSaveFailureAndAllowsRetry() throws {
+        let temporaryStore = try TemporaryStore()
+        let block = LocalBlock(id: UUID(), createdAt: anyDate(), content: .photo)
+        let writer = try temporaryStore.makeStore()
+        try writer.insert(LocalTrace(id: UUID(), createdAt: anyDate(), blocks: [block]))
+        try writer.insert(blockID: block.id, mainImage: Data([1, 2]), thumbnail: Data([3]))
+
+        let readOnlyStore = try temporaryStore.makeStore(allowsSave: false)
+        #expect(throws: (any Error).self) {
+            try readOnlyStore.insert(blockID: block.id, mainImage: Data([4, 5]), thumbnail: Data([6]))
+        }
+        let reopenedStore = try temporaryStore.makeStore()
+        #expect(try reopenedStore.retrieve(blockID: block.id, version: .mainImage) == Data([1, 2]))
+        #expect(try reopenedStore.retrieve(blockID: block.id, version: .thumbnail) == Data([3]))
+
+        try reopenedStore.insert(blockID: block.id, mainImage: Data([4, 5]), thumbnail: Data([6]))
+
+        let retriedStore = try temporaryStore.makeStore()
+        #expect(try retriedStore.retrieve(blockID: block.id, version: .mainImage) == Data([4, 5]))
+        #expect(try retriedStore.retrieve(blockID: block.id, version: .thumbnail) == Data([6]))
+    }
 }
