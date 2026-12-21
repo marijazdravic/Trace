@@ -29,6 +29,10 @@ public struct BlockLoader {
         }
     }
 
+    public func appendPhotoBlock(id: UUID, createdAt: Date, toTraceWith traceID: UUID) throws {
+        try store.insert(LocalBlock(id: id, createdAt: createdAt, content: .photo), intoTraceWith: traceID)
+    }
+
     private func retrieveTrace(containingBlockWith id: UUID) throws -> Trace? {
         guard let localTrace = try store.retrieveTrace(containingBlockWith: id) else { return nil }
         guard let trace = localTrace.toModel() else { throw RemoveError.failed }

@@ -13,6 +13,7 @@ final class BlockStoreSpy: BlockStore {
         case retrieveTrace(containingBlockWith: UUID)
         case deleteTrace(UUID)
         case deleteBlock(UUID)
+        case insert(LocalBlock, intoTraceWith: UUID)
     }
 
     private var retrievalResult: Result<LocalTrace?, Error> = .success(nil)
@@ -36,7 +37,9 @@ final class BlockStoreSpy: BlockStore {
         receivedMessages.append(.deleteBlock(id))
     }
 
-    func insert(_ block: LocalBlock, intoTraceWith traceID: UUID) throws {}
+    func insert(_ block: LocalBlock, intoTraceWith traceID: UUID) throws {
+        receivedMessages.append(.insert(block, intoTraceWith: traceID))
+    }
 
     func completeRetrieval(with trace: LocalTrace) {
         retrievalResult = .success(trace)
