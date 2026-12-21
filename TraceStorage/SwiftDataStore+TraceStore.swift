@@ -58,7 +58,7 @@ extension SwiftDataStore: TraceStore {
         }
     }
 
-    private func traceDescriptor(for id: UUID) -> FetchDescriptor<TraceRecord> {
+    func traceDescriptor(for id: UUID) -> FetchDescriptor<TraceRecord> {
         FetchDescriptor(predicate: #Predicate { $0.id == id })
     }
 }

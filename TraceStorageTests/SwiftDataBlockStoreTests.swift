@@ -110,6 +110,24 @@ struct SwiftDataBlockStoreTests {
         #expect(try sut.retrieve() == [storedTrace])
     }
 
+    @Test
+    func insert_appendsTheBlockAtTheEndOfItsTrace() throws {
+        let sut = try makeSUT()
+        let savedBlock = anyLocalTextBlock()
+        let trace = anyLocalTrace(blocks: [savedBlock])
+        let otherTrace = anyLocalTrace()
+        let newBlock = anyLocalPhotoBlock()
+        try sut.insert(trace)
+        try sut.insert(otherTrace)
+
+        try sut.insert(newBlock, intoTraceWith: trace.id)
+
+        let retrieved = try sut.retrieve()
+        #expect(retrieved.count == 2)
+        #expect(retrieved.contains(anyLocalTrace(id: trace.id, createdAt: trace.createdAt, blocks: [savedBlock, newBlock])))
+        #expect(retrieved.contains(otherTrace))
+    }
+
     // MARK: - Helpers
 
     private func makeSUT() throws -> BlockStore & TraceStore {

@@ -23,7 +23,12 @@ extension SwiftDataStore: BlockStore {
     }
 
     public func insert(_ block: LocalBlock, intoTraceWith traceID: UUID) throws {
-        throw BlockStoreError.traceNotFound
+        let context = makeContext()
+        guard let trace = try context.fetch(traceDescriptor(for: traceID)).first else {
+            throw BlockStoreError.traceNotFound
+        }
+        trace.blocks.append(block.toRecord(at: trace.blocks.count))
+        try context.save()
     }
 
     private func block(with id: UUID, in context: ModelContext) throws -> BlockRecord? {
