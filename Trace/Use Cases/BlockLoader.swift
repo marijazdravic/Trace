@@ -14,6 +14,10 @@ public struct BlockLoader {
         case failed
     }
 
+    public enum SaveError: Error {
+        case failed
+    }
+
     public init(store: BlockStore) {
         self.store = store
     }
@@ -30,7 +34,11 @@ public struct BlockLoader {
     }
 
     public func appendPhotoBlock(id: UUID, createdAt: Date, toTraceWith traceID: UUID) throws {
-        try store.insert(LocalBlock(id: id, createdAt: createdAt, content: .photo), intoTraceWith: traceID)
+        do {
+            try store.insert(LocalBlock(id: id, createdAt: createdAt, content: .photo), intoTraceWith: traceID)
+        } catch {
+            throw SaveError.failed
+        }
     }
 
     private func retrieveTrace(containingBlockWith id: UUID) throws -> Trace? {

@@ -18,6 +18,7 @@ final class BlockStoreSpy: BlockStore {
 
     private var retrievalResult: Result<LocalTrace?, Error> = .success(nil)
     private var traceDeletionError: Error?
+    private var insertionError: Error?
 
     private(set) var receivedMessages = [Message]()
 
@@ -39,6 +40,9 @@ final class BlockStoreSpy: BlockStore {
 
     func insert(_ block: LocalBlock, intoTraceWith traceID: UUID) throws {
         receivedMessages.append(.insert(block, intoTraceWith: traceID))
+        if let insertionError {
+            throw insertionError
+        }
     }
 
     func completeRetrieval(with trace: LocalTrace) {
@@ -51,5 +55,9 @@ final class BlockStoreSpy: BlockStore {
 
     func completeTraceDeletion(with error: Error) {
         traceDeletionError = error
+    }
+
+    func completeInsertion(with error: Error) {
+        insertionError = error
     }
 }

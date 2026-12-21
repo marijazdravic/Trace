@@ -23,6 +23,16 @@ struct AppendPhotoBlockUseCaseTests {
         ])
     }
 
+    @Test
+    func appendPhotoBlock_failsOnInsertionError() {
+        let (sut, store) = makeSUT()
+        store.completeInsertion(with: anyNSError())
+
+        #expect(throws: BlockLoader.SaveError.failed) {
+            try sut.appendPhotoBlock(id: UUID(), createdAt: anyDate(), toTraceWith: UUID())
+        }
+    }
+
     // MARK: - Helpers
 
     private func makeSUT() -> (sut: BlockLoader, store: BlockStoreSpy) {
