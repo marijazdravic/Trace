@@ -20,7 +20,7 @@ public struct PhotoLoader {
 
     public func save(blockID: UUID, mainImage: Photo, thumbnail: Photo) throws {
         do {
-            try store.insert(blockID: blockID, mainImage: mainImage, thumbnail: thumbnail)
+            try store.insert(blockID: blockID, mainImage: mainImage.data, thumbnail: thumbnail.data)
         } catch {
             throw SaveError.failed
         }
