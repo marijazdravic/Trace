@@ -42,7 +42,7 @@ final class DraftAutosave {
             saveNowOrScheduleSave(content)
         case .discard:
             firstUnsavedEdit = nil
-            discardSavedText()
+            autosave(discardSavedText)
         }
     }
 
@@ -53,15 +53,19 @@ final class DraftAutosave {
     }
 
     func persistChanges(_ text: String) {
-        persist(TextContent(text))
+        autosave { try persist(TextContent(text)) }
     }
 
-    private func persist(_ content: TextContent?) {
+    func saveChanges(_ text: String) throws {
+        try persist(TextContent(text))
+    }
+
+    private func persist(_ content: TextContent?) throws {
         switch DraftAutosavePolicy.change(for: content, lastSavedText: lastSavedText) {
         case let .save(content):
-            saveCurrentText(content)
+            try saveCurrentText(content)
         case .discard:
-            discardSavedText()
+            try discardSavedText()
         case .none:
             break
         }
@@ -74,7 +78,7 @@ final class DraftAutosave {
 
         if DraftAutosavePolicy.hasReachedMaximumAutosaveDelay(since: unsavedSince, now: now) {
             firstUnsavedEdit = nil
-            persist(content)
+            autosave { try persist(content) }
         } else {
             scheduleNewSave(content)
         }
@@ -82,17 +86,15 @@ final class DraftAutosave {
 
     private func scheduleNewSave(_ content: TextContent) {
         cancelScheduledSave = schedule(Self.autosaveDelay) { [weak self] in
-            self?.persist(content)
+            self?.autosave { try self?.persist(content) }
         }
     }
 
-    private func saveCurrentText(_ content: TextContent) {
+    private func saveCurrentText(_ content: TextContent) throws {
         cancelPendingSave()
         firstUnsavedEdit = nil
-
-        updateLastSavedText(to: content.text) {
-            try save(content)
-        }
+        try save(content)
+        lastSavedText = content.text
     }
 
     private func cancelPendingSave() {
@@ -100,15 +102,12 @@ final class DraftAutosave {
         cancelScheduledSave = nil
     }
 
-    private func discardSavedText() {
-        updateLastSavedText(to: nil, after: discard)
+    private func discardSavedText() throws {
+        try discard()
+        lastSavedText = nil
     }
 
-    private func updateLastSavedText(
-        to text: String?,
-        after operation: () throws -> Void
-    ) {
-        guard (try? operation()) != nil else { return }
-        lastSavedText = text
+    private func autosave(_ change: () throws -> Void) {
+        try? change()
     }
 }
