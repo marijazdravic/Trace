@@ -29,7 +29,7 @@ struct SavePhotoUseCaseTests {
         let mainImage = try #require(Photo(data: Data([1])))
         let thumbnail = try #require(Photo(data: Data([2])))
         let (sut, store) = makeSUT()
-        store.completeInsertion(with: NSError(domain: "Test", code: 0))
+        store.completeInsertion(with: anyNSError())
 
         #expect(throws: PhotoLoader.SaveError.failed) {
             try sut.save(blockID: UUID(), mainImage: mainImage, thumbnail: thumbnail)
