@@ -1,0 +1,50 @@
+//
+//  BlockStoreSpy.swift
+//  TraceTests
+//
+//  Created by Marija Zdravic on 22.12.2026..
+//
+
+import Foundation
+import TraceCore
+
+final class BlockStoreSpy: BlockStore {
+    enum Message: Equatable {
+        case retrieveTrace(containingBlockWith: UUID)
+        case deleteTrace(UUID)
+        case deleteBlock(UUID)
+    }
+
+    private var retrievalResult: Result<LocalTrace?, Error> = .success(nil)
+    private var traceDeletionError: Error?
+
+    private(set) var receivedMessages = [Message]()
+
+    func retrieveTrace(containingBlockWith blockID: UUID) throws -> LocalTrace? {
+        receivedMessages.append(.retrieveTrace(containingBlockWith: blockID))
+        return try retrievalResult.get()
+    }
+
+    func delete(traceWith id: UUID) throws {
+        receivedMessages.append(.deleteTrace(id))
+        if let traceDeletionError {
+            throw traceDeletionError
+        }
+    }
+
+    func delete(blockWith id: UUID) throws {
+        receivedMessages.append(.deleteBlock(id))
+    }
+
+    func completeRetrieval(with trace: LocalTrace) {
+        retrievalResult = .success(trace)
+    }
+
+    func completeRetrieval(with error: Error) {
+        retrievalResult = .failure(error)
+    }
+
+    func completeTraceDeletion(with error: Error) {
+        traceDeletionError = error
+    }
+}
