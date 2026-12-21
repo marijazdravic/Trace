@@ -11,10 +11,10 @@ import ViewInspector
 
 extension TraceView {
     func callOnAppear() throws {
-        try inspect().image().callOnAppear()
+        try inspect().vStack().callOnAppear()
     }
 
     func shownImage() throws -> Image {
-        try inspect().image().actualImage()
+        try inspect().find(ViewType.Image.self).actualImage()
     }
 }

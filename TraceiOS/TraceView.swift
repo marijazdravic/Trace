@@ -15,7 +15,9 @@ public struct TraceView<PreparedPhoto>: View {
     }
 
     public var body: some View {
-        model.capturedImage
-            .onAppear(perform: model.startSaving)
+        VStack {
+            model.capturedImage
+        }
+        .onAppear(perform: model.startSaving)
     }
 }
