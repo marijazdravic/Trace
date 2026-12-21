@@ -73,6 +73,36 @@ final class BlockStorageIntegrationTests {
         }
     }
 
+    @Test
+    func appendPhotoBlock_addsTheBlockAtTheEndWithoutRewritingSavedBlocks() throws {
+        let savedBlocks = [anyPhotoBlock(), anyTextBlock()]
+        let trace = anyTrace(blocks: savedBlocks)
+        let newPhotoBlock = anyPhotoBlock()
+        try makeTraceLoader().saveTrace(trace: trace)
+
+        try makeSUT().appendPhotoBlock(id: newPhotoBlock.id, createdAt: newPhotoBlock.createdAt, toTraceWith: trace.id)
+
+        #expect(try makeTraceLoader().loadTraces() == [anyTrace(id: trace.id, createdAt: trace.createdAt, blocks: savedBlocks + [newPhotoBlock])])
+    }
+
+    @Test
+    func appendPhotoBlock_failureChangesNothingAndRetryWithTheSameIDAppendsOnce() throws {
+        let savedBlock = anyPhotoBlock()
+        let trace = anyTrace(blocks: [savedBlock])
+        let newPhotoBlock = anyPhotoBlock()
+        try makeTraceLoader().saveTrace(trace: trace)
+        let sutThatCannotSave = BlockLoader(store: try temporaryStore.makeStore(allowsSave: false))
+
+        #expect(throws: BlockLoader.SaveError.failed) {
+            try sutThatCannotSave.appendPhotoBlock(id: newPhotoBlock.id, createdAt: newPhotoBlock.createdAt, toTraceWith: trace.id)
+        }
+        #expect(try makeTraceLoader().loadTraces() == [trace])
+
+        try makeSUT().appendPhotoBlock(id: newPhotoBlock.id, createdAt: newPhotoBlock.createdAt, toTraceWith: trace.id)
+
+        #expect(try makeTraceLoader().loadTraces() == [anyTrace(id: trace.id, createdAt: trace.createdAt, blocks: [savedBlock, newPhotoBlock])])
+    }
+
     // MARK: - Helpers
 
     private func makeSUT() throws -> BlockLoader {
