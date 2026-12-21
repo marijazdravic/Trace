@@ -67,4 +67,18 @@ final class PhotoStorageIntegrationTests {
         #expect(try sut.retrieve(blockID: firstBlock.id, version: .mainImage) == Data([1, 2]))
         #expect(try sut.retrieve(blockID: firstBlock.id, version: .thumbnail) == Data([3]))
     }
+
+    @Test
+    func retrieve_distinguishesUnsavedPhotoFromUnknownBlock() throws {
+        let temporaryStore = try TemporaryStore()
+        let sut = try temporaryStore.makeStore()
+        let block = LocalBlock(id: UUID(), createdAt: anyDate(), content: .photo)
+        try sut.insert(LocalTrace(id: UUID(), createdAt: anyDate(), blocks: [block]))
+
+        #expect(try sut.retrieve(blockID: block.id, version: .mainImage) == nil)
+        #expect(try sut.retrieve(blockID: block.id, version: .thumbnail) == nil)
+        #expect(throws: PhotoStoreError.photoBlockNotFound) {
+            try sut.retrieve(blockID: UUID(), version: .mainImage)
+        }
+    }
 }
