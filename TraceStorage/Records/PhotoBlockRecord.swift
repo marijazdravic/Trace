@@ -9,10 +9,7 @@ import SwiftData
 @available(iOS 26, macOS 26, *)
 @Model
 final class PhotoBlockRecord: BlockRecord {
-    @Attribute(.externalStorage) var data: Data
-
-    init(id: UUID, createdAt: Date, position: Int, data: Data) {
-        self.data = data
+    override init(id: UUID, createdAt: Date, position: Int) {
         super.init(id: id, createdAt: createdAt, position: position)
     }
 }

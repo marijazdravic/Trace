@@ -25,7 +25,7 @@ extension Block {
 extension BlockContent {
     fileprivate func toLocal() -> LocalBlockContent? {
         switch self {
-        case let .photo(photo): return .photo(photo.data)
+        case .photo: return .photo
         case let .text(textContent): return .text(textContent.text)
         case .unreadable: return nil
         }
@@ -55,8 +55,8 @@ extension LocalBlock {
 extension LocalBlockContent {
     fileprivate func toModel() -> BlockContent {
         switch self {
-        case let .photo(data):
-            return Photo(data: data).map(BlockContent.photo) ?? .unreadable(.photo)
+        case .photo:
+            return .photo
         case let .text(text):
             return TextContent(text).map(BlockContent.text) ?? .unreadable(.text)
         }

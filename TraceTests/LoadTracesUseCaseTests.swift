@@ -77,13 +77,11 @@ struct LoadTracesUseCaseTests {
     @Test
     func load_deliversTraceWithUnreadableBlocksWhenAllStoredBlocksAreInvalid() {
         let (sut, store) = makeSUT()
-        let invalidPhoto = anyInvalidLocalPhotoBlock()
         let invalidText = anyLocalTextBlock(text: "")
-        let storedTrace = anyLocalTrace(blocks: [invalidPhoto, invalidText])
+        let storedTrace = anyLocalTrace(blocks: [invalidText])
         store.completeRetrieval(with: [storedTrace])
 
         let expectedTrace = anyTrace(matching: storedTrace, blocks: [
-            unreadableBlock(.photo, from: invalidPhoto),
             unreadableBlock(.text, from: invalidText)
         ])
 
@@ -94,13 +92,13 @@ struct LoadTracesUseCaseTests {
     func load_deliversValidTracesWhenSomeStoredBlocksAreInvalid() {
         let (sut, store) = makeSUT()
         let validText = anyLocalTextBlock()
-        let invalidPhoto = anyInvalidLocalPhotoBlock(createdAt: Date())
-        let partiallyValidTrace = anyLocalTrace(blocks: [validText, invalidPhoto])
+        let invalidText = anyLocalTextBlock(text: "", createdAt: Date())
+        let partiallyValidTrace = anyLocalTrace(blocks: [validText, invalidText])
         store.completeRetrieval(with: [partiallyValidTrace])
 
         let expectedTrace = anyTrace(matching: partiallyValidTrace, blocks: [
             anyTextBlock(id: validText.id),
-            unreadableBlock(.photo, from: invalidPhoto)
+            unreadableBlock(.text, from: invalidText)
         ])
 
         expect(sut, toLoad: [expectedTrace])
