@@ -35,6 +35,16 @@ struct RemoveBlockUseCaseTests {
         ])
     }
 
+    @Test
+    func removeBlock_failsOnRetrievalError() {
+        let (sut, store) = makeSUT()
+        store.completeRetrieval(with: anyNSError())
+
+        #expect(throws: BlockLoader.RemoveError.failed) {
+            try sut.removeBlock(with: UUID())
+        }
+    }
+
     // MARK: - Helpers
 
     private func makeSUT() -> (sut: BlockLoader, store: BlockStoreSpy) {
@@ -50,13 +60,13 @@ private final class BlockStoreSpy: BlockStore {
         case deleteTrace(UUID)
     }
 
-    private var retrievedTrace: LocalTrace?
+    private var retrievalResult: Result<LocalTrace?, Error> = .success(nil)
 
     private(set) var receivedMessages = [Message]()
 
     func retrieveTrace(containingBlockWith blockID: UUID) throws -> LocalTrace? {
         receivedMessages.append(.retrieveTrace(containingBlockWith: blockID))
-        return retrievedTrace
+        return try retrievalResult.get()
     }
 
     func delete(traceWith id: UUID) throws {
@@ -64,6 +74,10 @@ private final class BlockStoreSpy: BlockStore {
     }
 
     func completeRetrieval(with trace: LocalTrace) {
-        retrievedTrace = trace
+        retrievalResult = .success(trace)
+    }
+
+    func completeRetrieval(with error: Error) {
+        retrievalResult = .failure(error)
     }
 }
