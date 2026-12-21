@@ -261,13 +261,37 @@ struct TraceViewTests {
         #expect(spy.messages == messagesBeforeRetry + [.removePhotoBlock, .close])
     }
 
+    @Test(arguments: [PendingStep.preparation, .traceSave, .photoSave, .photoBlockRemoval])
+    func pendingStep_doesNotKeepViewModelAlive(pendingStep: PendingStep) throws {
+        let spy = TraceViewSpy()
+        weak var weakViewModel: TraceViewModel<PreparedPhotoStub>?
+
+        do {
+            let viewModel = makeViewModel(capturedImage: Image("captured image"), spy: spy)
+            weakViewModel = viewModel
+            try wait(for: pendingStep, sut: TraceView(model: viewModel), spy: spy)
+        }
+
+        #expect(weakViewModel == nil)
+    }
+
     // MARK: - Helpers
 
     private func makeSUT(capturedImage: Image = Image("captured image")) -> (sut: TraceView<PreparedPhotoStub>, spy: TraceViewSpy) {
         let spy = TraceViewSpy()
-        let viewModel = TraceViewModel(capturedImage: capturedImage, prepare: spy.prepare, saveTrace: spy.saveTrace, savePhoto: spy.savePhoto, removePhotoBlock: spy.removePhotoBlock, onClose: spy.close)
-        let sut = TraceView(model: viewModel)
+        let sut = TraceView(model: makeViewModel(capturedImage: capturedImage, spy: spy))
         return (sut, spy)
+    }
+
+    private func makeViewModel(capturedImage: Image, spy: TraceViewSpy) -> TraceViewModel<PreparedPhotoStub> {
+        TraceViewModel(
+            capturedImage: capturedImage,
+            prepare: spy.prepare,
+            saveTrace: spy.saveTrace,
+            savePhoto: spy.savePhoto,
+            removePhotoBlock: spy.removePhotoBlock,
+            onClose: spy.close
+        )
     }
 
     enum FailedStep {
@@ -287,6 +311,30 @@ struct TraceViewTests {
             spy.completePreparation(with: .success(PreparedPhotoStub()))
             spy.completeTraceSave(with: .success(()))
             spy.completePhotoSave(with: .failure(anyNSError()))
+        }
+    }
+
+    enum PendingStep {
+        case preparation
+        case traceSave
+        case photoSave
+        case photoBlockRemoval
+    }
+
+    private func wait(for step: PendingStep, sut: TraceView<PreparedPhotoStub>, spy: TraceViewSpy) throws {
+        try sut.callOnAppear()
+        switch step {
+        case .preparation:
+            break
+        case .traceSave:
+            spy.completePreparation(with: .success(PreparedPhotoStub()))
+        case .photoSave:
+            spy.completePreparation(with: .success(PreparedPhotoStub()))
+            spy.completeTraceSave(with: .success(()))
+        case .photoBlockRemoval:
+            fail(.photoSave, on: spy)
+            try sut.tapLeave()
+            try sut.tapLeaveWithoutSaving()
         }
     }
 
