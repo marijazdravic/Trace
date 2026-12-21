@@ -245,6 +245,26 @@ struct TraceViewTests {
         #expect(!sut.showsLeaveButton())
     }
 
+    @Test
+    func tryAgainAfterPhotoBlockRemovalFailure_removesPhotoBlockOnceThenCloses() throws {
+        let (sut, spy) = makeSUT(capturedImage: Image("captured image"))
+        try sut.callOnAppear()
+        fail(.photoSave, on: spy)
+        try sut.tapLeave()
+        try sut.tapLeaveWithoutSaving()
+        spy.completePhotoBlockRemoval(with: .failure(anyNSError()))
+        let messagesBeforeRetry = spy.messages
+        let tryAgainButton = try sut.tryAgainButton()
+
+        try tryAgainButton.tap()
+        try tryAgainButton.tap()
+        #expect(spy.messages == messagesBeforeRetry + [.removePhotoBlock])
+        #expect(sut.errorMessage() == nil)
+
+        spy.completePhotoBlockRemoval(with: .success(()), at: 1)
+        #expect(spy.messages == messagesBeforeRetry + [.removePhotoBlock, .close])
+    }
+
     // MARK: - Helpers
 
     private func makeSUT(capturedImage: Image) -> (sut: TraceView<PreparedPhotoStub>, spy: TraceViewSpy) {

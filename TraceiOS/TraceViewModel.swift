@@ -87,7 +87,9 @@ public final class TraceViewModel<PreparedPhoto> {
             startSavingTrace(preparedPhoto)
         case let .photoSaveFailed(preparedPhoto):
             startSavingPhoto(preparedPhoto)
-        case .notStarted, .preparing, .savingTrace, .savingPhoto, .saved, .removingPhotoBlock, .photoBlockRemovalFailed, .closed:
+        case .photoBlockRemovalFailed:
+            startRemovingPhotoBlock()
+        case .notStarted, .preparing, .savingTrace, .savingPhoto, .saved, .removingPhotoBlock, .closed:
             break
         }
     }
