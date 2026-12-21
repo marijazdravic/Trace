@@ -359,6 +359,22 @@ struct SwiftDataTraceStoreTests {
 
     //MARK: - Helpers
     
+    @Test
+    func photoOperations_deliverTheFetchError() throws {
+        let sut = try SwiftDataStore(configuration: ModelConfiguration(isStoredInMemoryOnly: true))
+        let block = LocalBlock(id: UUID(), createdAt: anyDate(), content: .photo)
+        try sut.insert(LocalTrace(id: UUID(), createdAt: anyDate(), blocks: [block]))
+
+        withFailingFetch {
+            #expect(throws: anyNSError()) {
+                try sut.insert(blockID: block.id, mainImage: Data([1, 2]), thumbnail: Data([3]))
+            }
+            #expect(throws: anyNSError()) {
+                try sut.retrieve(blockID: block.id, version: .thumbnail)
+            }
+        }
+    }
+
     private func makeSUT() throws -> TraceStore {
         let configuration = ModelConfiguration(isStoredInMemoryOnly: true)
         return try SwiftDataStore(configuration: configuration)
