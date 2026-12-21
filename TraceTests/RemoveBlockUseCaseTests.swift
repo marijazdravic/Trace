@@ -45,6 +45,18 @@ struct RemoveBlockUseCaseTests {
         }
     }
 
+    @Test
+    func removeBlock_failsOnTraceDeletionError() {
+        let onlyBlock = anyLocalPhotoBlock()
+        let (sut, store) = makeSUT()
+        store.completeRetrieval(with: anyLocalTrace(blocks: [onlyBlock]))
+        store.completeTraceDeletion(with: anyNSError())
+
+        #expect(throws: BlockLoader.RemoveError.failed) {
+            try sut.removeBlock(with: onlyBlock.id)
+        }
+    }
+
     // MARK: - Helpers
 
     private func makeSUT() -> (sut: BlockLoader, store: BlockStoreSpy) {
@@ -61,6 +73,7 @@ private final class BlockStoreSpy: BlockStore {
     }
 
     private var retrievalResult: Result<LocalTrace?, Error> = .success(nil)
+    private var traceDeletionError: Error?
 
     private(set) var receivedMessages = [Message]()
 
@@ -71,6 +84,9 @@ private final class BlockStoreSpy: BlockStore {
 
     func delete(traceWith id: UUID) throws {
         receivedMessages.append(.deleteTrace(id))
+        if let traceDeletionError {
+            throw traceDeletionError
+        }
     }
 
     func completeRetrieval(with trace: LocalTrace) {
@@ -79,5 +95,9 @@ private final class BlockStoreSpy: BlockStore {
 
     func completeRetrieval(with error: Error) {
         retrievalResult = .failure(error)
+    }
+
+    func completeTraceDeletion(with error: Error) {
+        traceDeletionError = error
     }
 }

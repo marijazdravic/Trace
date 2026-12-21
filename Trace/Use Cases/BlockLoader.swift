@@ -19,13 +19,9 @@ public struct BlockLoader {
     }
 
     public func removeBlock(with id: UUID) throws {
-        guard let trace = try retrieveTrace(containingBlockWith: id) else { return }
-        try store.delete(traceWith: trace.id)
-    }
-
-    private func retrieveTrace(containingBlockWith id: UUID) throws -> LocalTrace? {
         do {
-            return try store.retrieveTrace(containingBlockWith: id)
+            guard let trace = try store.retrieveTrace(containingBlockWith: id) else { return }
+            try store.delete(traceWith: trace.id)
         } catch {
             throw RemoveError.failed
         }
