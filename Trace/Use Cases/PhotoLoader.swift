@@ -23,11 +23,15 @@ public struct PhotoLoader {
         self.store = store
     }
 
-    public func load(blockID: UUID, version: PhotoVersion) throws -> Photo {
-        guard let data = try store.retrieve(blockID: blockID, version: version) else {
-            throw LoadError.notFound
+    public func load(blockID: UUID, version: PhotoVersion) throws(LoadError) -> Photo {
+        let data: Data?
+        do {
+            data = try store.retrieve(blockID: blockID, version: version)
+        } catch {
+            throw .failed
         }
-        guard let photo = Photo(data: data) else { throw LoadError.failed }
+        guard let data else { throw .notFound }
+        guard let photo = Photo(data: data) else { throw .failed }
         return photo
     }
 

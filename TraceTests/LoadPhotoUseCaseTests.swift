@@ -34,6 +34,19 @@ struct LoadPhotoUseCaseTests {
             try sut.load(blockID: UUID(), version: .thumbnail)
         }
     }
+
+    @Test
+    func load_failsOnAnyStoreError() {
+        for error in [PhotoStoreError.photoBlockNotFound, anyNSError()] as [any Error] {
+            let store = PhotoStoreSpy()
+            store.error = error
+            let sut = PhotoLoader(store: store)
+
+            #expect(throws: PhotoLoader.LoadError.failed) {
+                try sut.load(blockID: UUID(), version: .mainImage)
+            }
+        }
+    }
 }
 
 private final class PhotoStoreSpy: PhotoStore {
@@ -43,10 +56,12 @@ private final class PhotoStoreSpy: PhotoStore {
     }
 
     var data: Data?
+    var error: Error?
     private(set) var requests = [Request]()
 
     func retrieve(blockID: UUID, version: PhotoVersion) throws -> Data? {
         requests.append(Request(blockID: blockID, version: version))
+        if let error { throw error }
         return data
     }
 
