@@ -59,11 +59,13 @@ public final class TraceViewModel<PreparedPhoto> {
 
     func tryAgain() {
         switch state {
+        case .preparationFailed:
+            startPreparing()
         case let .traceSaveFailed(preparedPhoto):
             startSavingTrace(preparedPhoto)
         case let .photoSaveFailed(preparedPhoto):
             startSavingPhoto(preparedPhoto)
-        case .notStarted, .preparing, .preparationFailed, .savingTrace, .savingPhoto, .saved:
+        case .notStarted, .preparing, .savingTrace, .savingPhoto, .saved:
             break
         }
     }

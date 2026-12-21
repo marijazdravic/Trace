@@ -133,6 +133,22 @@ struct TraceViewTests {
         #expect(try sut.shownImage() == capturedImage)
     }
 
+    @Test
+    func tryAgainAfterPreparationFailure_preparesOnceThenSavesTrace() throws {
+        let (sut, spy) = makeSUT(capturedImage: Image("captured image"))
+        try sut.callOnAppear()
+        spy.completePreparation(with: .failure(anyNSError()))
+        let tryAgainButton = try sut.tryAgainButton()
+
+        try tryAgainButton.tap()
+        try tryAgainButton.tap()
+        #expect(spy.messages == [.prepare, .prepare])
+        #expect(sut.errorMessage() == nil)
+
+        spy.completePreparation(with: .success(PreparedPhotoStub()), at: 1)
+        #expect(spy.messages == [.prepare, .prepare, .saveTrace])
+    }
+
     // MARK: - Helpers
 
     private func makeSUT(capturedImage: Image) -> (sut: TraceView<PreparedPhotoStub>, spy: TraceViewSpy) {
