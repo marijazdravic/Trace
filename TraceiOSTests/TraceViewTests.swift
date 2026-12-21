@@ -197,6 +197,20 @@ struct TraceViewTests {
     }
 
     @Test
+    func leaveWithoutSavingTappedTwiceBeforeBlockIsSaved_closesOnce() throws {
+        let (sut, spy) = makeSUT(capturedImage: Image("captured image"))
+        try sut.callOnAppear()
+        fail(.preparation, on: spy)
+        try sut.tapLeave()
+        let leaveWithoutSavingButton = try sut.leaveWithoutSavingButton()
+
+        try leaveWithoutSavingButton.tap()
+        try leaveWithoutSavingButton.tap()
+
+        #expect(spy.messages == [.prepare, .close])
+    }
+
+    @Test
     func leaveWithoutSavingAfterPhotoSaveFailure_removesPhotoBlockOnceThenCloses() throws {
         let (sut, spy) = makeSUT(capturedImage: Image("captured image"))
         try sut.callOnAppear()

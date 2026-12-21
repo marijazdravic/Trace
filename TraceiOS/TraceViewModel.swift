@@ -22,6 +22,7 @@ public final class TraceViewModel<PreparedPhoto> {
         case photoSaveFailed(PreparedPhoto)
         case saved
         case removingPhotoBlock
+        case closed
     }
 
     private static var saveErrorMessage: String { "Could not save the photo." }
@@ -39,7 +40,7 @@ public final class TraceViewModel<PreparedPhoto> {
         switch state {
         case .preparationFailed, .traceSaveFailed, .photoSaveFailed:
             Self.saveErrorMessage
-        case .notStarted, .preparing, .savingTrace, .savingPhoto, .saved, .removingPhotoBlock:
+        case .notStarted, .preparing, .savingTrace, .savingPhoto, .saved, .removingPhotoBlock, .closed:
             nil
         }
     }
@@ -73,7 +74,7 @@ public final class TraceViewModel<PreparedPhoto> {
             startSavingTrace(preparedPhoto)
         case let .photoSaveFailed(preparedPhoto):
             startSavingPhoto(preparedPhoto)
-        case .notStarted, .preparing, .savingTrace, .savingPhoto, .saved, .removingPhotoBlock:
+        case .notStarted, .preparing, .savingTrace, .savingPhoto, .saved, .removingPhotoBlock, .closed:
             break
         }
     }
@@ -90,10 +91,11 @@ public final class TraceViewModel<PreparedPhoto> {
         isConfirmingLeave = false
         switch state {
         case .preparationFailed, .traceSaveFailed:
+            state = .closed
             onClose()
         case .photoSaveFailed:
             startRemovingPhotoBlock()
-        case .notStarted, .preparing, .savingTrace, .savingPhoto, .saved, .removingPhotoBlock:
+        case .notStarted, .preparing, .savingTrace, .savingPhoto, .saved, .removingPhotoBlock, .closed:
             break
         }
     }
