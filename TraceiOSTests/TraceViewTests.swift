@@ -5,6 +5,7 @@
 //  Created by Marija Zdravic on 21.12.2026..
 //
 
+import Foundation
 import Testing
 import TraceiOS
 import SwiftUI
@@ -42,25 +43,41 @@ struct TraceViewTests {
         #expect(spy.messages == [.prepare, .saveTrace])
     }
 
+    @Test
+    func traceSaveSuccess_requestsPhotoSaveWithPreparedPhoto() throws {
+        let (sut, spy) = makeSUT(capturedImage: Image("captured image"))
+        let preparedPhoto = PreparedPhotoStub()
+        try sut.callOnAppear()
+        spy.completePreparation(with: .success(preparedPhoto))
+
+        spy.completeTraceSave(with: .success(()))
+
+        #expect(spy.messages == [.prepare, .saveTrace, .savePhoto(preparedPhoto)])
+    }
+
     // MARK: - Helpers
 
     private func makeSUT(capturedImage: Image) -> (sut: TraceView<PreparedPhotoStub>, spy: TraceViewSpy) {
         let spy = TraceViewSpy()
-        let viewModel = TraceViewModel(capturedImage: capturedImage, prepare: spy.prepare, saveTrace: spy.saveTrace)
+        let viewModel = TraceViewModel(capturedImage: capturedImage, prepare: spy.prepare, saveTrace: spy.saveTrace, savePhoto: spy.savePhoto)
         let sut = TraceView(model: viewModel)
         return (sut, spy)
     }
 
-    private struct PreparedPhotoStub {}
+    private struct PreparedPhotoStub: Equatable {
+        let id = UUID()
+    }
 
     private final class TraceViewSpy {
         enum Message: Equatable {
             case prepare
             case saveTrace
+            case savePhoto(PreparedPhotoStub)
         }
 
         private(set) var messages = [Message]()
         private var preparationCompletions = [@MainActor (Result<PreparedPhotoStub, Error>) -> Void]()
+        private var traceSaveCompletions = [@MainActor (Result<Void, Error>) -> Void]()
 
         func prepare(completion: @escaping @MainActor (Result<PreparedPhotoStub, Error>) -> Void) {
             messages.append(.prepare)
@@ -69,10 +86,19 @@ struct TraceViewTests {
 
         func saveTrace(completion: @escaping @MainActor (Result<Void, Error>) -> Void) {
             messages.append(.saveTrace)
+            traceSaveCompletions.append(completion)
+        }
+
+        func savePhoto(_ preparedPhoto: PreparedPhotoStub, completion: @escaping @MainActor (Result<Void, Error>) -> Void) {
+            messages.append(.savePhoto(preparedPhoto))
         }
 
         func completePreparation(with result: Result<PreparedPhotoStub, Error>, at index: Int = 0) {
             preparationCompletions[index](result)
+        }
+
+        func completeTraceSave(with result: Result<Void, Error>, at index: Int = 0) {
+            traceSaveCompletions[index](result)
         }
     }
 }
