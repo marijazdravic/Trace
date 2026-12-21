@@ -78,6 +78,26 @@ struct SwiftDataBlockStoreTests {
         }
     }
 
+    @Test
+    func deleteBlock_changesNothingOnSaveErrorAndAllowsRetry() throws {
+        let sut = try makeSUT()
+        let remainingBlock = anyLocalTextBlock()
+        let blockToDelete = anyLocalPhotoBlock()
+        let trace = anyLocalTrace(blocks: [remainingBlock, blockToDelete])
+        try sut.insert(trace)
+
+        withFailingSave {
+            #expect(throws: anyNSError()) {
+                try sut.delete(blockWith: blockToDelete.id)
+            }
+        }
+        #expect(try sut.retrieve() == [trace])
+
+        try sut.delete(blockWith: blockToDelete.id)
+
+        #expect(try sut.retrieve() == [anyLocalTrace(id: trace.id, createdAt: trace.createdAt, blocks: [remainingBlock])])
+    }
+
     // MARK: - Helpers
 
     private func makeSUT() throws -> BlockStore & TraceStore {
