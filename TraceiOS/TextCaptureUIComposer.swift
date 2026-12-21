@@ -47,8 +47,8 @@ public final class TextCaptureUIComposer {
     createdAt: Date = Date()) -> TextCaptureViewModel {
         let autosave = DraftAutosave(
             initialText: initialText,
-            saveDraft: onSaveDraft,
-            discardDraft: onDiscardDraft,
+            save: onSaveDraft,
+            discard: onDiscardDraft,
             schedule: schedule,
             currentTime: currentTime
         )

@@ -307,8 +307,8 @@ struct DraftAutosaveTests {
         let scheduler = TestScheduler()
         let sut = DraftAutosave(
             initialText: initialText,
-            saveDraft: spy.saveDraft,
-            discardDraft: spy.discardDraft,
+            save: spy.saveDraft,
+            discard: spy.discardDraft,
             schedule: scheduler.schedule,
             currentTime: { scheduler.currentInstant }
         )

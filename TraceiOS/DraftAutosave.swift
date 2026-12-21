@@ -16,38 +16,38 @@ final class DraftAutosave {
     private let schedule: ScheduleDraftSave
     private var cancelScheduledSave: CancelDraftSave?
     
-    private let saveDraft: (TextContent) throws -> Void
-    private let discardDraft: () throws -> Void
+    private let save: (TextContent) throws -> Void
+    private let discard: () throws -> Void
     private var lastSavedText: String?
     private let currentTime: () -> ContinuousClock.Instant
     private var firstUnsavedEdit: ContinuousClock.Instant?
 
     init(initialText: String,
-         saveDraft: @escaping (TextContent) throws -> Void,
-         discardDraft: @escaping () throws -> Void,
+         save: @escaping (TextContent) throws -> Void,
+         discard: @escaping () throws -> Void,
          schedule: @escaping ScheduleDraftSave,
          currentTime: @escaping () -> ContinuousClock.Instant) {
         self.lastSavedText = TextContent(initialText)?.text
-        self.saveDraft = saveDraft
-        self.discardDraft = discardDraft
+        self.save = save
+        self.discard = discard
         self.schedule = schedule
         self.currentTime = currentTime
     }
 
     func textDidChange(_ text: String) {
-        cancelScheduledDraftSave()
+        cancelPendingSave()
 
         switch DraftAutosavePolicy.action(forEditedText: text) {
         case let .scheduleSave(content):
-            saveNowOrScheduleDraftSave(content)
+            saveNowOrScheduleSave(content)
         case .discard:
             firstUnsavedEdit = nil
-            discardSavedDraft()
+            discardSavedText()
         }
     }
 
     func textWasSavedAsTrace(_ text: String) {
-        cancelScheduledDraftSave()
+        cancelPendingSave()
         firstUnsavedEdit = nil
         lastSavedText = text
     }
@@ -59,15 +59,15 @@ final class DraftAutosave {
     private func persist(_ content: TextContent?) {
         switch DraftAutosavePolicy.change(for: content, lastSavedText: lastSavedText) {
         case let .save(content):
-            saveCurrentDraft(content)
+            saveCurrentText(content)
         case .discard:
-            discardSavedDraft()
+            discardSavedText()
         case .none:
             break
         }
     }
 
-    private func saveNowOrScheduleDraftSave(_ content: TextContent) {
+    private func saveNowOrScheduleSave(_ content: TextContent) {
         let now = currentTime()
         let unsavedSince = firstUnsavedEdit ?? now
         firstUnsavedEdit = unsavedSince
@@ -76,32 +76,32 @@ final class DraftAutosave {
             firstUnsavedEdit = nil
             persist(content)
         } else {
-            scheduleNewDraftSave(content)
+            scheduleNewSave(content)
         }
     }
 
-    private func scheduleNewDraftSave(_ content: TextContent) {
+    private func scheduleNewSave(_ content: TextContent) {
         cancelScheduledSave = schedule(Self.autosaveDelay) { [weak self] in
             self?.persist(content)
         }
     }
 
-    private func saveCurrentDraft(_ content: TextContent) {
-        cancelScheduledDraftSave()
+    private func saveCurrentText(_ content: TextContent) {
+        cancelPendingSave()
         firstUnsavedEdit = nil
 
         updateLastSavedText(to: content.text) {
-            try saveDraft(content)
+            try save(content)
         }
     }
 
-    private func cancelScheduledDraftSave() {
+    private func cancelPendingSave() {
         cancelScheduledSave?()
         cancelScheduledSave = nil
     }
 
-    private func discardSavedDraft() {
-        updateLastSavedText(to: nil, after: discardDraft)
+    private func discardSavedText() {
+        updateLastSavedText(to: nil, after: discard)
     }
 
     private func updateLastSavedText(
