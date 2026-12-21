@@ -36,6 +36,8 @@ final class BlockStoreSpy: BlockStore {
         receivedMessages.append(.deleteBlock(id))
     }
 
+    func insert(_ block: LocalBlock, intoTraceWith traceID: UUID) throws {}
+
     func completeRetrieval(with trace: LocalTrace) {
         retrievalResult = .success(trace)
     }

@@ -22,6 +22,10 @@ extension SwiftDataStore: BlockStore {
         try context.save()
     }
 
+    public func insert(_ block: LocalBlock, intoTraceWith traceID: UUID) throws {
+        throw BlockStoreError.traceNotFound
+    }
+
     private func block(with id: UUID, in context: ModelContext) throws -> BlockRecord? {
         let descriptor = FetchDescriptor<BlockRecord>(predicate: #Predicate { $0.id == id })
         return try context.fetch(descriptor).first

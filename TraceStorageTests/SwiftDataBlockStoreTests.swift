@@ -98,6 +98,18 @@ struct SwiftDataBlockStoreTests {
         #expect(try sut.retrieve() == [anyLocalTrace(id: trace.id, createdAt: trace.createdAt, blocks: [remainingBlock])])
     }
 
+    @Test
+    func insert_deliversTraceNotFoundForAnUnknownTraceAndChangesNothing() throws {
+        let sut = try makeSUT()
+        let storedTrace = anyLocalTrace()
+        try sut.insert(storedTrace)
+
+        #expect(throws: BlockStoreError.traceNotFound) {
+            try sut.insert(anyLocalPhotoBlock(), intoTraceWith: UUID())
+        }
+        #expect(try sut.retrieve() == [storedTrace])
+    }
+
     // MARK: - Helpers
 
     private func makeSUT() throws -> BlockStore & TraceStore {
