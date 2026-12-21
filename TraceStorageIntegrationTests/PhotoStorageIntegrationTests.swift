@@ -104,4 +104,20 @@ final class PhotoStorageIntegrationTests {
         #expect(try retriedStore.retrieve(blockID: block.id, version: .mainImage) == Data([4, 5]))
         #expect(try retriedStore.retrieve(blockID: block.id, version: .thumbnail) == Data([6]))
     }
+
+    @Test
+    func delete_removesTheSavedPhotoWithItsTrace() throws {
+        let temporaryStore = try TemporaryStore()
+        let store = try temporaryStore.makeStore()
+        let block = LocalBlock(id: UUID(), createdAt: anyDate(), content: .photo)
+        let trace = LocalTrace(id: UUID(), createdAt: anyDate(), blocks: [block])
+        try store.insert(trace)
+        try store.insert(blockID: block.id, mainImage: Data([1, 2]), thumbnail: Data([3]))
+
+        try store.delete(traceWith: trace.id)
+
+        let reopenedStore = try temporaryStore.makeStore()
+        let context = reopenedStore.makeContext()
+        #expect(try context.fetchCount(FetchDescriptor<PhotoBlockRecord>()) == 0)
+    }
 }
