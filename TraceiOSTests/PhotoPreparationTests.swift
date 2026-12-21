@@ -37,4 +37,21 @@ struct PhotoPreparationTests {
         #expect(main.width == 1024)
         #expect(main.height == 2048)
     }
+
+    @Test
+    func prepare_encodesSmallImageAtOriginalPixelSizeAndMainJPEGQuality() throws {
+        let format = UIGraphicsImageRendererFormat()
+        format.scale = 2
+        let image = UIGraphicsImageRenderer(size: CGSize(width: 120, height: 80), format: format).image { context in
+            UIColor.red.setFill()
+            context.fill(CGRect(x: 0, y: 0, width: 120, height: 80))
+        }
+
+        let prepared = try PhotoPreparation.mainImage(from: image)
+
+        let main = try #require(UIImage(data: prepared.data)?.cgImage)
+        #expect(main.width == 240)
+        #expect(main.height == 160)
+        #expect(prepared.data == image.jpegData(compressionQuality: 0.8))
+    }
 }
