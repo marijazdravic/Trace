@@ -8,7 +8,7 @@
 import Foundation
 
 public enum BlockContent: Equatable {
-    case photo(Photo)
+    case photo
     case text(TextContent)
     case unreadable(Category)
 }

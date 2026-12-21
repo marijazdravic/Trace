@@ -20,6 +20,6 @@ public struct LocalBlock: Equatable {
 }
 
 public enum LocalBlockContent: Equatable {
-    case photo(Data)
+    case photo
     case text(String)
 }

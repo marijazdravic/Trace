@@ -44,9 +44,9 @@ struct SwiftDataTraceStoreTests {
         let sut = try makeSUT()
         let trace = anyLocalTrace(blocks: [
             anyLocalTextBlock(text: "first idea", createdAt: Date(timeIntervalSince1970: 1_700_000_003)),
-            anyLocalPhotoBlock(data: Data([0x01]), createdAt: Date(timeIntervalSince1970: 1_700_000_001)),
+            anyLocalPhotoBlock(createdAt: Date(timeIntervalSince1970: 1_700_000_001)),
             anyLocalTextBlock(text: "second idea", createdAt: Date(timeIntervalSince1970: 1_700_000_004)),
-            anyLocalPhotoBlock(data: Data([0x02]), createdAt: Date(timeIntervalSince1970: 1_700_000_002))
+            anyLocalPhotoBlock(createdAt: Date(timeIntervalSince1970: 1_700_000_002))
         ])
 
         try sut.insert(trace)
@@ -57,9 +57,8 @@ struct SwiftDataTraceStoreTests {
     @Test
     func retrieve_deliversCorruptedBlocksUnchanged() throws {
         let sut = try makeSUT()
-        let corruptedPhotoBlock = anyLocalPhotoBlock(data: Data())
         let corruptedTextBlock = anyLocalTextBlock(text: "")
-        let traceWithCorruptedBlocks = anyLocalTrace(blocks: [corruptedPhotoBlock, corruptedTextBlock])
+        let traceWithCorruptedBlocks = anyLocalTrace(blocks: [corruptedTextBlock])
         try sut.insert(traceWithCorruptedBlocks)
 
         expect(sut, toRetrieve: [traceWithCorruptedBlocks])
@@ -122,7 +121,7 @@ struct SwiftDataTraceStoreTests {
     func insert_deliversFailureOnDuplicateID() throws {
         let sut = try makeSUT()
         let firstTrace = anyLocalTrace()
-        let secondTrace = anyLocalTrace(id: firstTrace.id, blocks: [anyLocalPhotoBlock(data: Data([0x02]))])
+        let secondTrace = anyLocalTrace(id: firstTrace.id, blocks: [anyLocalPhotoBlock()])
         try sut.insert(firstTrace)
         
         #expect(throws: SwiftDataStore.Error.duplicateID) {
@@ -134,14 +133,40 @@ struct SwiftDataTraceStoreTests {
     func insert_hasNoSideEffectsOnDuplicateID() throws {
         let sut = try makeSUT()
         let firstTrace = anyLocalTrace()
-        let secondTrace = anyLocalTrace(id: firstTrace.id, blocks: [anyLocalPhotoBlock(data: Data([0x02]))])
+        let secondTrace = anyLocalTrace(id: firstTrace.id, blocks: [anyLocalPhotoBlock()])
         try sut.insert(firstTrace)
         
         try? sut.insert(secondTrace)
-        
+
         expect(sut, toRetrieve: [firstTrace])
     }
-    
+
+    @Test
+    func insert_deliversFailureOnBlockIDUsedInAnotherTrace() throws {
+        let sut = try makeSUT()
+        let block = anyLocalPhotoBlock()
+        let firstTrace = anyLocalTrace(blocks: [block])
+        let secondTrace = anyLocalTrace(blocks: [block])
+        try sut.insert(firstTrace)
+
+        #expect(throws: SwiftDataStore.Error.duplicateBlockID) {
+            try sut.insert(secondTrace)
+        }
+    }
+
+    @Test
+    func insert_hasNoSideEffectsOnBlockIDUsedInAnotherTrace() throws {
+        let sut = try makeSUT()
+        let block = anyLocalPhotoBlock()
+        let firstTrace = anyLocalTrace(blocks: [block])
+        let secondTrace = anyLocalTrace(blocks: [block])
+        try sut.insert(firstTrace)
+
+        try? sut.insert(secondTrace)
+
+        expect(sut, toRetrieve: [firstTrace])
+    }
+
     @Test
     func insert_hasNoSideEffectsOnRejectingTraceWithEmptyBlocks() throws {
         let sut = try makeSUT()
