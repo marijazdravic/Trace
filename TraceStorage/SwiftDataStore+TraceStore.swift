@@ -14,6 +14,7 @@ extension SwiftDataStore: TraceStore {
     public enum Error: Swift.Error {
         case emptyTrace
         case duplicateID
+        case duplicateBlockID
     }
 
     public func retrieve() throws -> [LocalTrace] {
@@ -32,6 +33,7 @@ extension SwiftDataStore: TraceStore {
         guard !trace.blocks.isEmpty else { throw Error.emptyTrace }
 
         try rejectDuplicateID(trace.id, in: context)
+        try rejectDuplicateBlockIDs(of: trace.blocks, in: context)
         context.insert(TraceRecord(trace))
     }
 
@@ -45,6 +47,14 @@ extension SwiftDataStore: TraceStore {
     private func rejectDuplicateID(_ traceId: UUID, in context: ModelContext) throws {
         if try context.fetchCount(traceDescriptor(for: traceId)) > 0 {
             throw Error.duplicateID
+        }
+    }
+
+    private func rejectDuplicateBlockIDs(of blocks: [LocalBlock], in context: ModelContext) throws {
+        let blockIDs = blocks.map(\.id)
+        let descriptor = FetchDescriptor<BlockRecord>(predicate: #Predicate { blockIDs.contains($0.id) })
+        if try context.fetchCount(descriptor) > 0 {
+            throw Error.duplicateBlockID
         }
     }
 

@@ -137,10 +137,23 @@ struct SwiftDataTraceStoreTests {
         try sut.insert(firstTrace)
         
         try? sut.insert(secondTrace)
-        
+
         expect(sut, toRetrieve: [firstTrace])
     }
-    
+
+    @Test
+    func insert_deliversFailureOnBlockIDUsedInAnotherTrace() throws {
+        let sut = try makeSUT()
+        let block = anyLocalPhotoBlock()
+        let firstTrace = anyLocalTrace(blocks: [block])
+        let secondTrace = anyLocalTrace(blocks: [block])
+        try sut.insert(firstTrace)
+
+        #expect(throws: SwiftDataStore.Error.duplicateBlockID) {
+            try sut.insert(secondTrace)
+        }
+    }
+
     @Test
     func insert_hasNoSideEffectsOnRejectingTraceWithEmptyBlocks() throws {
         let sut = try makeSUT()
