@@ -50,4 +50,21 @@ final class PhotoStorageIntegrationTests {
             try sut.insert(blockID: blockID, mainImage: Data([1, 2]), thumbnail: Data([3]))
         }
     }
+
+    @Test
+    func retrieve_deliversOnlyTheRequestedVersionOfTheRequestedBlock() throws {
+        let temporaryStore = try TemporaryStore()
+        let store = try temporaryStore.makeStore()
+        let firstBlock = LocalBlock(id: UUID(), createdAt: anyDate(), content: .photo)
+        let secondBlock = LocalBlock(id: UUID(), createdAt: anyDate(), content: .photo)
+        try store.insert(LocalTrace(id: UUID(), createdAt: anyDate(), blocks: [firstBlock, secondBlock]))
+        let sut: any PhotoStore = store
+        try sut.insert(blockID: firstBlock.id, mainImage: Data([1, 2]), thumbnail: Data([3]))
+        try sut.insert(blockID: secondBlock.id, mainImage: Data([4, 5]), thumbnail: Data([6]))
+
+        #expect(try sut.retrieve(blockID: secondBlock.id, version: .mainImage) == Data([4, 5]))
+        #expect(try sut.retrieve(blockID: secondBlock.id, version: .thumbnail) == Data([6]))
+        #expect(try sut.retrieve(blockID: firstBlock.id, version: .mainImage) == Data([1, 2]))
+        #expect(try sut.retrieve(blockID: firstBlock.id, version: .thumbnail) == Data([3]))
+    }
 }

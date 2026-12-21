@@ -61,6 +61,10 @@ private final class PhotoStoreSpy: PhotoStore {
         }
     }
 
+    func retrieve(blockID: UUID, version: PhotoVersion) throws -> Data? {
+        nil
+    }
+
     func completeInsertion(with error: Error) {
         insertionError = error
     }
