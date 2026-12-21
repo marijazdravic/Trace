@@ -35,7 +35,11 @@ extension TraceView {
     }
 
     func tapLeaveWithoutSaving() throws {
-        try leaveWarningButton(withId: AccessibilityID.leaveWithoutSavingButton).tap()
+        try leaveWithoutSavingButton().tap()
+    }
+
+    func leaveWithoutSavingButton() throws -> InspectableView<ViewType.Button> {
+        try leaveWarningButton(withId: AccessibilityID.leaveWithoutSavingButton)
     }
 
     func leaveWarning() -> String? {

@@ -21,6 +21,7 @@ public final class TraceViewModel<PreparedPhoto> {
         case savingPhoto(PreparedPhoto)
         case photoSaveFailed(PreparedPhoto)
         case saved
+        case removingPhotoBlock
     }
 
     private static var saveErrorMessage: String { "Could not save the photo." }
@@ -29,6 +30,7 @@ public final class TraceViewModel<PreparedPhoto> {
     private let prepare: (@escaping Completion<PreparedPhoto>) -> Void
     private let saveTrace: (@escaping Completion<Void>) -> Void
     private let savePhoto: (PreparedPhoto, @escaping Completion<Void>) -> Void
+    private let removePhotoBlock: (@escaping Completion<Void>) -> Void
     private let onClose: () -> Void
     private var state = State.notStarted
     var isConfirmingLeave = false
@@ -37,7 +39,7 @@ public final class TraceViewModel<PreparedPhoto> {
         switch state {
         case .preparationFailed, .traceSaveFailed, .photoSaveFailed:
             Self.saveErrorMessage
-        case .notStarted, .preparing, .savingTrace, .savingPhoto, .saved:
+        case .notStarted, .preparing, .savingTrace, .savingPhoto, .saved, .removingPhotoBlock:
             nil
         }
     }
@@ -47,12 +49,14 @@ public final class TraceViewModel<PreparedPhoto> {
         prepare: @escaping (@escaping Completion<PreparedPhoto>) -> Void,
         saveTrace: @escaping (@escaping Completion<Void>) -> Void,
         savePhoto: @escaping (PreparedPhoto, @escaping Completion<Void>) -> Void,
+        removePhotoBlock: @escaping (@escaping Completion<Void>) -> Void,
         onClose: @escaping () -> Void
     ) {
         self.capturedImage = capturedImage
         self.prepare = prepare
         self.saveTrace = saveTrace
         self.savePhoto = savePhoto
+        self.removePhotoBlock = removePhotoBlock
         self.onClose = onClose
     }
 
@@ -69,7 +73,7 @@ public final class TraceViewModel<PreparedPhoto> {
             startSavingTrace(preparedPhoto)
         case let .photoSaveFailed(preparedPhoto):
             startSavingPhoto(preparedPhoto)
-        case .notStarted, .preparing, .savingTrace, .savingPhoto, .saved:
+        case .notStarted, .preparing, .savingTrace, .savingPhoto, .saved, .removingPhotoBlock:
             break
         }
     }
@@ -84,7 +88,22 @@ public final class TraceViewModel<PreparedPhoto> {
 
     func leaveWithoutSaving() {
         isConfirmingLeave = false
-        onClose()
+        switch state {
+        case .preparationFailed, .traceSaveFailed:
+            onClose()
+        case .photoSaveFailed:
+            startRemovingPhotoBlock()
+        case .notStarted, .preparing, .savingTrace, .savingPhoto, .saved, .removingPhotoBlock:
+            break
+        }
+    }
+
+    private func startRemovingPhotoBlock() {
+        state = .removingPhotoBlock
+        removePhotoBlock { [weak self] result in
+            guard case .success = result else { return }
+            self?.onClose()
+        }
     }
 
     private func startPreparing() {

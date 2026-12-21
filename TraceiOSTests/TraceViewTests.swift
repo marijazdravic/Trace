@@ -196,11 +196,28 @@ struct TraceViewTests {
         #expect(sut.leaveWarning() == nil)
     }
 
+    @Test
+    func leaveWithoutSavingAfterPhotoSaveFailure_removesPhotoBlockOnceThenCloses() throws {
+        let (sut, spy) = makeSUT(capturedImage: Image("captured image"))
+        try sut.callOnAppear()
+        fail(.photoSave, on: spy)
+        let messagesBeforeLeaving = spy.messages
+        try sut.tapLeave()
+        let leaveWithoutSavingButton = try sut.leaveWithoutSavingButton()
+
+        try leaveWithoutSavingButton.tap()
+        try leaveWithoutSavingButton.tap()
+        #expect(spy.messages == messagesBeforeLeaving + [.removePhotoBlock])
+
+        spy.completePhotoBlockRemoval(with: .success(()))
+        #expect(spy.messages == messagesBeforeLeaving + [.removePhotoBlock, .close])
+    }
+
     // MARK: - Helpers
 
     private func makeSUT(capturedImage: Image) -> (sut: TraceView<PreparedPhotoStub>, spy: TraceViewSpy) {
         let spy = TraceViewSpy()
-        let viewModel = TraceViewModel(capturedImage: capturedImage, prepare: spy.prepare, saveTrace: spy.saveTrace, savePhoto: spy.savePhoto, onClose: spy.close)
+        let viewModel = TraceViewModel(capturedImage: capturedImage, prepare: spy.prepare, saveTrace: spy.saveTrace, savePhoto: spy.savePhoto, removePhotoBlock: spy.removePhotoBlock, onClose: spy.close)
         let sut = TraceView(model: viewModel)
         return (sut, spy)
     }
@@ -208,6 +225,7 @@ struct TraceViewTests {
     enum FailedStep {
         case preparation
         case traceSave
+        case photoSave
     }
 
     private func fail(_ step: FailedStep, on spy: TraceViewSpy) {
@@ -217,6 +235,10 @@ struct TraceViewTests {
         case .traceSave:
             spy.completePreparation(with: .success(PreparedPhotoStub()))
             spy.completeTraceSave(with: .failure(anyNSError()))
+        case .photoSave:
+            spy.completePreparation(with: .success(PreparedPhotoStub()))
+            spy.completeTraceSave(with: .success(()))
+            spy.completePhotoSave(with: .failure(anyNSError()))
         }
     }
 
@@ -229,6 +251,7 @@ struct TraceViewTests {
             case prepare
             case saveTrace
             case savePhoto(PreparedPhotoStub)
+            case removePhotoBlock
             case close
         }
 
@@ -236,6 +259,7 @@ struct TraceViewTests {
         private var preparationCompletions = [@MainActor (Result<PreparedPhotoStub, Error>) -> Void]()
         private var traceSaveCompletions = [@MainActor (Result<Void, Error>) -> Void]()
         private var photoSaveCompletions = [@MainActor (Result<Void, Error>) -> Void]()
+        private var photoBlockRemovalCompletions = [@MainActor (Result<Void, Error>) -> Void]()
 
         func prepare(completion: @escaping @MainActor (Result<PreparedPhotoStub, Error>) -> Void) {
             messages.append(.prepare)
@@ -252,6 +276,11 @@ struct TraceViewTests {
             photoSaveCompletions.append(completion)
         }
 
+        func removePhotoBlock(completion: @escaping @MainActor (Result<Void, Error>) -> Void) {
+            messages.append(.removePhotoBlock)
+            photoBlockRemovalCompletions.append(completion)
+        }
+
         func close() {
             messages.append(.close)
         }
@@ -266,6 +295,10 @@ struct TraceViewTests {
 
         func completePhotoSave(with result: Result<Void, Error>, at index: Int = 0) {
             photoSaveCompletions[index](result)
+        }
+
+        func completePhotoBlockRemoval(with result: Result<Void, Error>, at index: Int = 0) {
+            photoBlockRemovalCompletions[index](result)
         }
     }
 }
