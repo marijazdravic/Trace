@@ -32,9 +32,20 @@ struct SwiftDataBlockStoreTests {
         #expect(try sut.retrieveTrace(containingBlockWith: block.id) == trace)
     }
 
+    @Test
+    func deleteBlock_changesNothingForAnUnknownBlock() throws {
+        let sut = try makeSUT()
+        let trace = anyLocalTrace()
+        try sut.insert(trace)
+
+        try sut.delete(blockWith: UUID())
+
+        #expect(try sut.retrieve() == [trace])
+    }
+
     // MARK: - Helpers
 
-    private func makeSUT() throws -> SwiftDataStore {
+    private func makeSUT() throws -> BlockStore & TraceStore {
         try SwiftDataStore(configuration: ModelConfiguration(isStoredInMemoryOnly: true))
     }
 }
