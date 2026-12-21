@@ -1,0 +1,12 @@
+//
+//  BlockStore.swift
+//  TraceCore
+//
+//  Created by Marija Zdravic on 22.12.2026..
+//
+
+import Foundation
+
+public protocol BlockStore {
+    func retrieveTrace(containingBlockWith blockID: UUID) throws -> LocalTrace?
+}
