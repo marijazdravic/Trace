@@ -43,6 +43,25 @@ struct SwiftDataBlockStoreTests {
         #expect(try sut.retrieve() == [trace])
     }
 
+    @Test
+    func deleteBlock_removesOnlyThatBlockAndKeepsTheOrderOfTheRest() throws {
+        let sut = try makeSUT()
+        let first = anyLocalTextBlock(text: "first")
+        let blockToDelete = anyLocalPhotoBlock()
+        let last = anyLocalTextBlock(text: "last")
+        let trace = anyLocalTrace(blocks: [first, blockToDelete, last])
+        let otherTrace = anyLocalTrace()
+        try sut.insert(trace)
+        try sut.insert(otherTrace)
+
+        try sut.delete(blockWith: blockToDelete.id)
+
+        let retrieved = try sut.retrieve()
+        #expect(retrieved.count == 2)
+        #expect(retrieved.contains(anyLocalTrace(id: trace.id, createdAt: trace.createdAt, blocks: [first, last])))
+        #expect(retrieved.contains(otherTrace))
+    }
+
     // MARK: - Helpers
 
     private func makeSUT() throws -> BlockStore & TraceStore {
