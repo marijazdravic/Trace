@@ -24,6 +24,16 @@ extension TraceView {
         })
     }
 
+    func tapLeave() throws {
+        try inspect().find(ViewType.Button.self, where: {
+            try $0.accessibilityIdentifier() == AccessibilityID.leaveButton
+        }).tap()
+    }
+
+    func leaveWarning() -> String? {
+        try? inspect().vStack().confirmationDialog().message().text().string()
+    }
+
     func errorMessage() -> String? {
         try? inspect().find(ViewType.Text.self, where: {
             try $0.accessibilityIdentifier() == AccessibilityID.errorMessage

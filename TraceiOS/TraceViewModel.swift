@@ -30,6 +30,7 @@ public final class TraceViewModel<PreparedPhoto> {
     private let saveTrace: (@escaping Completion<Void>) -> Void
     private let savePhoto: (PreparedPhoto, @escaping Completion<Void>) -> Void
     private var state = State.notStarted
+    var isConfirmingLeave = false
 
     var errorMessage: String? {
         switch state {
@@ -68,6 +69,10 @@ public final class TraceViewModel<PreparedPhoto> {
         case .notStarted, .preparing, .savingTrace, .savingPhoto, .saved:
             break
         }
+    }
+
+    func requestLeave() {
+        isConfirmingLeave = true
     }
 
     private func startPreparing() {

@@ -8,7 +8,7 @@
 import SwiftUI
 
 public struct TraceView<PreparedPhoto>: View {
-    private let model: TraceViewModel<PreparedPhoto>
+    @Bindable private var model: TraceViewModel<PreparedPhoto>
 
     public init(model: TraceViewModel<PreparedPhoto>) {
         self.model = model
@@ -24,8 +24,15 @@ public struct TraceView<PreparedPhoto>: View {
 
                 Button("Try again", action: model.tryAgain)
                     .accessibilityIdentifier(AccessibilityID.retryButton)
+
+                Button("Leave", action: model.requestLeave)
+                    .accessibilityIdentifier(AccessibilityID.leaveButton)
             }
         }
         .onAppear(perform: model.startSaving)
+        .confirmationDialog("Leave without saving?", isPresented: $model.isConfirmingLeave, titleVisibility: .visible) {
+        } message: {
+            Text("The photo will be lost.")
+        }
     }
 }
