@@ -43,4 +43,11 @@ struct TraceModelTests {
 
         #expect(trace.removal(ofBlockWith: blockToRemove.id) == .removeBlock(blockToRemove.id))
     }
+
+    @Test
+    func removal_removesNothingForABlockOfAnotherTrace() {
+        let trace = anyTrace(blocks: [anyPhotoBlock()])
+
+        #expect(trace.removal(ofBlockWith: UUID()) == nil)
+    }
 }
