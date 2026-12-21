@@ -52,6 +52,10 @@ extension SwiftDataStore: TraceStore {
 
     private func rejectDuplicateBlockIDs(of blocks: [LocalBlock], in context: ModelContext) throws {
         let blockIDs = blocks.map(\.id)
+        guard Set(blockIDs).count == blockIDs.count else {
+            throw Error.duplicateBlockID
+        }
+
         let descriptor = FetchDescriptor<BlockRecord>(predicate: #Predicate { blockIDs.contains($0.id) })
         if try context.fetchCount(descriptor) > 0 {
             throw Error.duplicateBlockID

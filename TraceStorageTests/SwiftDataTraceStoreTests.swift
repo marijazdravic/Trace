@@ -142,6 +142,22 @@ struct SwiftDataTraceStoreTests {
     }
 
     @Test
+    func insert_rejectsDuplicateBlockIDsWithinTheSameTraceWithoutChangingTheStore() throws {
+        let sut = try makeSUT()
+        let storedTrace = anyLocalTrace()
+        try sut.insert(storedTrace)
+        let photoBlock = anyLocalPhotoBlock()
+        let textBlock = anyLocalTextBlock(id: photoBlock.id)
+        let traceWithDuplicate = anyLocalTrace(blocks: [photoBlock, textBlock])
+
+        #expect(throws: SwiftDataStore.Error.duplicateBlockID) {
+            try sut.insert(traceWithDuplicate)
+        }
+
+        expect(sut, toRetrieve: [storedTrace])
+    }
+
+    @Test
     func insert_deliversFailureOnBlockIDUsedInAnotherTrace() throws {
         let sut = try makeSUT()
         let block = anyLocalPhotoBlock()
