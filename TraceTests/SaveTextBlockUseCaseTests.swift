@@ -33,6 +33,16 @@ struct SaveTextBlockUseCaseTests {
         }
     }
 
+    @Test
+    func replaceText_requestsTheTextUpdateOfTheBlock() throws {
+        let blockID = UUID()
+        let (sut, store) = makeSUT()
+
+        try sut.replaceText(with: anyTextContent("new text"), ofBlockWith: blockID)
+
+        #expect(store.receivedMessages == [.updateText("new text", ofBlockWith: blockID)])
+    }
+
     // MARK: - Helpers
 
     private func makeSUT() -> (sut: BlockLoader, store: BlockStoreSpy) {

@@ -41,6 +41,10 @@ public struct BlockLoader {
         try insert(LocalBlock(id: id, createdAt: createdAt, content: .text(text.text)), intoTraceWith: traceID)
     }
 
+    public func replaceText(with text: TextContent, ofBlockWith id: UUID) throws {
+        try store.updateText(text.text, ofBlockWith: id)
+    }
+
     private func insert(_ block: LocalBlock, intoTraceWith traceID: UUID) throws {
         do {
             try store.insert(block, intoTraceWith: traceID)
