@@ -212,6 +212,21 @@ struct SwiftDataBlockStoreTests {
         #expect(try sut.retrieve() == [trace])
     }
 
+    @Test
+    func updateText_replacesTheTextAndKeepsIDDateAndOrder() throws {
+        let sut = try makeSUT()
+        let first = anyLocalPhotoBlock()
+        let textBlock = anyLocalTextBlock(text: "old text", createdAt: Date(timeIntervalSince1970: 1_700_000_005))
+        let last = anyLocalTextBlock(text: "last")
+        let trace = anyLocalTrace(blocks: [first, textBlock, last])
+        try sut.insert(trace)
+
+        try sut.updateText("new text", ofBlockWith: textBlock.id)
+
+        let updatedTextBlock = anyLocalTextBlock(id: textBlock.id, text: "new text", createdAt: textBlock.createdAt)
+        #expect(try sut.retrieve() == [anyLocalTrace(id: trace.id, createdAt: trace.createdAt, blocks: [first, updatedTextBlock, last])])
+    }
+
     // MARK: - Helpers
 
     private func makeSUT() throws -> BlockStore & TraceStore {

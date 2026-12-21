@@ -34,7 +34,12 @@ extension SwiftDataStore: BlockStore {
     }
 
     public func updateText(_ text: String, ofBlockWith blockID: UUID) throws {
-        throw BlockStoreError.textBlockNotFound
+        let context = makeContext()
+        guard let textBlock = try block(with: blockID, in: context) as? TextBlockRecord else {
+            throw BlockStoreError.textBlockNotFound
+        }
+        textBlock.text = text
+        try context.save()
     }
 
     private func block(with id: UUID, in context: ModelContext) throws -> BlockRecord? {
