@@ -29,6 +29,7 @@ public final class TraceViewModel<PreparedPhoto> {
     private let prepare: (@escaping Completion<PreparedPhoto>) -> Void
     private let saveTrace: (@escaping Completion<Void>) -> Void
     private let savePhoto: (PreparedPhoto, @escaping Completion<Void>) -> Void
+    private let onClose: () -> Void
     private var state = State.notStarted
     var isConfirmingLeave = false
 
@@ -45,12 +46,14 @@ public final class TraceViewModel<PreparedPhoto> {
         capturedImage: Image,
         prepare: @escaping (@escaping Completion<PreparedPhoto>) -> Void,
         saveTrace: @escaping (@escaping Completion<Void>) -> Void,
-        savePhoto: @escaping (PreparedPhoto, @escaping Completion<Void>) -> Void
+        savePhoto: @escaping (PreparedPhoto, @escaping Completion<Void>) -> Void,
+        onClose: @escaping () -> Void
     ) {
         self.capturedImage = capturedImage
         self.prepare = prepare
         self.saveTrace = saveTrace
         self.savePhoto = savePhoto
+        self.onClose = onClose
     }
 
     func startSaving() {
@@ -77,6 +80,11 @@ public final class TraceViewModel<PreparedPhoto> {
 
     func stay() {
         isConfirmingLeave = false
+    }
+
+    func leaveWithoutSaving() {
+        isConfirmingLeave = false
+        onClose()
     }
 
     private func startPreparing() {

@@ -31,6 +31,9 @@ public struct TraceView<PreparedPhoto>: View {
         }
         .onAppear(perform: model.startSaving)
         .confirmationDialog("Leave without saving?", isPresented: $model.isConfirmingLeave, titleVisibility: .visible) {
+            Button("Leave without saving", role: .destructive, action: model.leaveWithoutSaving)
+                .accessibilityIdentifier(AccessibilityID.leaveWithoutSavingButton)
+
             Button("Stay", role: .cancel, action: model.stay)
                 .accessibilityIdentifier(AccessibilityID.stayButton)
         } message: {

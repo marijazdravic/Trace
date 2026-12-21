@@ -34,6 +34,10 @@ extension TraceView {
         try leaveWarningButton(withId: AccessibilityID.stayButton).tap()
     }
 
+    func tapLeaveWithoutSaving() throws {
+        try leaveWarningButton(withId: AccessibilityID.leaveWithoutSavingButton).tap()
+    }
+
     func leaveWarning() -> String? {
         try? inspect().vStack().confirmationDialog().message().text().string()
     }

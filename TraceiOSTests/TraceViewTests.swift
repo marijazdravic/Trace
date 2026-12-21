@@ -182,13 +182,42 @@ struct TraceViewTests {
         #expect(spy.messages == [.prepare, .saveTrace, .savePhoto(preparedPhoto)])
     }
 
+    @Test(arguments: [FailedStep.preparation, .traceSave])
+    func leaveWithoutSavingBeforeBlockIsSaved_closesWithoutRemovingAnything(failedStep: FailedStep) throws {
+        let (sut, spy) = makeSUT(capturedImage: Image("captured image"))
+        try sut.callOnAppear()
+        fail(failedStep, on: spy)
+        let messagesBeforeLeaving = spy.messages
+        try sut.tapLeave()
+
+        try sut.tapLeaveWithoutSaving()
+
+        #expect(spy.messages == messagesBeforeLeaving + [.close])
+        #expect(sut.leaveWarning() == nil)
+    }
+
     // MARK: - Helpers
 
     private func makeSUT(capturedImage: Image) -> (sut: TraceView<PreparedPhotoStub>, spy: TraceViewSpy) {
         let spy = TraceViewSpy()
-        let viewModel = TraceViewModel(capturedImage: capturedImage, prepare: spy.prepare, saveTrace: spy.saveTrace, savePhoto: spy.savePhoto)
+        let viewModel = TraceViewModel(capturedImage: capturedImage, prepare: spy.prepare, saveTrace: spy.saveTrace, savePhoto: spy.savePhoto, onClose: spy.close)
         let sut = TraceView(model: viewModel)
         return (sut, spy)
+    }
+
+    enum FailedStep {
+        case preparation
+        case traceSave
+    }
+
+    private func fail(_ step: FailedStep, on spy: TraceViewSpy) {
+        switch step {
+        case .preparation:
+            spy.completePreparation(with: .failure(anyNSError()))
+        case .traceSave:
+            spy.completePreparation(with: .success(PreparedPhotoStub()))
+            spy.completeTraceSave(with: .failure(anyNSError()))
+        }
     }
 
     private struct PreparedPhotoStub: Equatable {
@@ -200,6 +229,7 @@ struct TraceViewTests {
             case prepare
             case saveTrace
             case savePhoto(PreparedPhotoStub)
+            case close
         }
 
         private(set) var messages = [Message]()
@@ -220,6 +250,10 @@ struct TraceViewTests {
         func savePhoto(_ preparedPhoto: PreparedPhotoStub, completion: @escaping @MainActor (Result<Void, Error>) -> Void) {
             messages.append(.savePhoto(preparedPhoto))
             photoSaveCompletions.append(completion)
+        }
+
+        func close() {
+            messages.append(.close)
         }
 
         func completePreparation(with result: Result<PreparedPhotoStub, Error>, at index: Int = 0) {
