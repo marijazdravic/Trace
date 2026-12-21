@@ -20,8 +20,14 @@ public struct BlockLoader {
 
     public func removeBlock(with id: UUID) throws {
         do {
-            guard let trace = try store.retrieveTrace(containingBlockWith: id) else { return }
-            try store.delete(traceWith: trace.id)
+            let trace = try store.retrieveTrace(containingBlockWith: id)
+            guard let removal = trace?.toModel()?.removal(ofBlockWith: id) else { return }
+            switch removal {
+            case let .deleteTrace(traceID):
+                try store.delete(traceWith: traceID)
+            case let .removeBlock(blockID):
+                try store.delete(blockWith: blockID)
+            }
         } catch {
             throw RemoveError.failed
         }

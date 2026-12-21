@@ -36,6 +36,21 @@ struct RemoveBlockUseCaseTests {
     }
 
     @Test
+    func removeBlock_deletesOnlyTheBlockWhenItsTraceHasOtherBlocks() throws {
+        let blockToRemove = anyLocalPhotoBlock()
+        let trace = anyLocalTrace(blocks: [anyLocalTextBlock(), blockToRemove])
+        let (sut, store) = makeSUT()
+        store.completeRetrieval(with: trace)
+
+        try sut.removeBlock(with: blockToRemove.id)
+
+        #expect(store.receivedMessages == [
+            .retrieveTrace(containingBlockWith: blockToRemove.id),
+            .deleteBlock(blockToRemove.id)
+        ])
+    }
+
+    @Test
     func removeBlock_failsOnRetrievalError() {
         let (sut, store) = makeSUT()
         store.completeRetrieval(with: anyNSError())
@@ -70,6 +85,7 @@ private final class BlockStoreSpy: BlockStore {
     enum Message: Equatable {
         case retrieveTrace(containingBlockWith: UUID)
         case deleteTrace(UUID)
+        case deleteBlock(UUID)
     }
 
     private var retrievalResult: Result<LocalTrace?, Error> = .success(nil)
@@ -87,6 +103,10 @@ private final class BlockStoreSpy: BlockStore {
         if let traceDeletionError {
             throw traceDeletionError
         }
+    }
+
+    func delete(blockWith id: UUID) throws {
+        receivedMessages.append(.deleteBlock(id))
     }
 
     func completeRetrieval(with trace: LocalTrace) {
