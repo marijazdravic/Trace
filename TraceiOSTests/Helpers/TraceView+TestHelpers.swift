@@ -19,9 +19,7 @@ extension TraceView {
     }
 
     func tryAgainButton() throws -> InspectableView<ViewType.Button> {
-        try inspect().find(ViewType.Button.self, where: {
-            try $0.accessibilityIdentifier() == AccessibilityID.retryButton
-        })
+        try view(ViewType.Button.self, withId: AccessibilityID.retryButton)
     }
 
     func tapLeave() throws {
@@ -49,19 +47,21 @@ extension TraceView {
     }
 
     func errorMessage() -> String? {
-        try? inspect().find(ViewType.Text.self, where: {
-            try $0.accessibilityIdentifier() == AccessibilityID.errorMessage
-        }).string()
+        try? view(ViewType.Text.self, withId: AccessibilityID.errorMessage).string()
     }
 
     private func leaveButton() throws -> InspectableView<ViewType.Button> {
-        try inspect().find(ViewType.Button.self, where: {
-            try $0.accessibilityIdentifier() == AccessibilityID.leaveButton
-        })
+        try view(ViewType.Button.self, withId: AccessibilityID.leaveButton)
     }
 
     private func leaveWarningButton(withId identifier: String) throws -> InspectableView<ViewType.Button> {
         try inspect().vStack().confirmationDialog().actions().find(ViewType.Button.self, where: {
+            try $0.accessibilityIdentifier() == identifier
+        })
+    }
+
+    private func view<T: BaseViewType>(_ type: T.Type, withId identifier: String) throws -> InspectableView<T> {
+        try inspect().find(type, where: {
             try $0.accessibilityIdentifier() == identifier
         })
     }
