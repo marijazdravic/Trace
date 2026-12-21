@@ -34,15 +34,19 @@ public struct BlockLoader {
     }
 
     public func appendPhotoBlock(id: UUID, createdAt: Date, toTraceWith traceID: UUID) throws {
-        do {
-            try store.insert(LocalBlock(id: id, createdAt: createdAt, content: .photo), intoTraceWith: traceID)
-        } catch {
-            throw SaveError.failed
-        }
+        try insert(LocalBlock(id: id, createdAt: createdAt, content: .photo), intoTraceWith: traceID)
     }
 
     public func addTextBlock(id: UUID, createdAt: Date, text: TextContent, toTraceWith traceID: UUID) throws {
-        try store.insert(LocalBlock(id: id, createdAt: createdAt, content: .text(text.text)), intoTraceWith: traceID)
+        try insert(LocalBlock(id: id, createdAt: createdAt, content: .text(text.text)), intoTraceWith: traceID)
+    }
+
+    private func insert(_ block: LocalBlock, intoTraceWith traceID: UUID) throws {
+        do {
+            try store.insert(block, intoTraceWith: traceID)
+        } catch {
+            throw SaveError.failed
+        }
     }
 
     private func retrieveTrace(containingBlockWith id: UUID) throws -> Trace? {

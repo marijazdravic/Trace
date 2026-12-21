@@ -23,6 +23,16 @@ struct SaveTextBlockUseCaseTests {
         ])
     }
 
+    @Test
+    func addTextBlock_failsOnInsertionError() {
+        let (sut, store) = makeSUT()
+        store.completeInsertion(with: anyNSError())
+
+        #expect(throws: BlockLoader.SaveError.failed) {
+            try sut.addTextBlock(id: UUID(), createdAt: anyDate(), text: anyTextContent(), toTraceWith: UUID())
+        }
+    }
+
     // MARK: - Helpers
 
     private func makeSUT() -> (sut: BlockLoader, store: BlockStoreSpy) {
