@@ -36,7 +36,7 @@ struct SavePhotoUseCaseTests {
         }
     }
 
-    // - MARK: - Helpers
+    // MARK: - Helpers
 
     private func makeSUT() -> (sut: PhotoLoader, store: PhotoStoreSpy) {
         let store = PhotoStoreSpy()

@@ -83,7 +83,7 @@ func uniqueTrace() -> (trace: Trace, local: LocalTrace) {
 }
 
 func traceWithUnreadableBlock() -> Trace {
-    let block = Block(id: UUID(), createdAt: anyDate(), content: .unreadable(.photo))
+    let block = Block(id: UUID(), createdAt: anyDate(), content: .unreadable(.text))
     return anyTrace(blocks: [anyTextBlock(), block, anyPhotoBlock()])
 }
 

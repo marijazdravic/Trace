@@ -30,6 +30,5 @@ private extension String {
 }
 
 public enum Category: Equatable {
-    case photo
     case text
 }
