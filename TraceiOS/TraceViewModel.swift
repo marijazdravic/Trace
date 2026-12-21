@@ -12,15 +12,27 @@ import SwiftUI
 public final class TraceViewModel<PreparedPhoto> {
     public typealias Completion<Value> = @MainActor (Result<Value, Error>) -> Void
 
+    private enum State {
+        case notStarted
+        case preparing
+        case savingTrace(PreparedPhoto)
+        case savingPhoto(PreparedPhoto)
+        case photoSaveFailed(PreparedPhoto)
+        case saved
+    }
+
     private static var saveErrorMessage: String { "Could not save the photo." }
 
     let capturedImage: Image
-    private(set) var errorMessage: String?
     private let prepare: (@escaping Completion<PreparedPhoto>) -> Void
     private let saveTrace: (@escaping Completion<Void>) -> Void
     private let savePhoto: (PreparedPhoto, @escaping Completion<Void>) -> Void
-    private var hasStartedSaving = false
-    private var failedPhotoSave: PreparedPhoto?
+    private var state = State.notStarted
+
+    var errorMessage: String? {
+        guard case .photoSaveFailed = state else { return nil }
+        return Self.saveErrorMessage
+    }
 
     public init(
         capturedImage: Image,
@@ -35,29 +47,52 @@ public final class TraceViewModel<PreparedPhoto> {
     }
 
     func startSaving() {
-        guard !hasStartedSaving else { return }
-        hasStartedSaving = true
-        prepare { [weak self] result in
-            guard case let .success(preparedPhoto) = result else { return }
-            self?.saveTrace { [weak self] result in
-                guard case .success = result else { return }
-                self?.save(preparedPhoto)
-            }
-        }
+        guard case .notStarted = state else { return }
+        startPreparing()
     }
 
     func tryAgain() {
-        guard let preparedPhoto = failedPhotoSave else { return }
-        failedPhotoSave = nil
-        errorMessage = nil
-        save(preparedPhoto)
+        guard case let .photoSaveFailed(preparedPhoto) = state else { return }
+        startSavingPhoto(preparedPhoto)
     }
 
-    private func save(_ preparedPhoto: PreparedPhoto) {
+    private func startPreparing() {
+        state = .preparing
+        prepare { [weak self] result in
+            self?.preparationDidFinish(with: result)
+        }
+    }
+
+    private func preparationDidFinish(with result: Result<PreparedPhoto, Error>) {
+        guard case let .success(preparedPhoto) = result else { return }
+        startSavingTrace(preparedPhoto)
+    }
+
+    private func startSavingTrace(_ preparedPhoto: PreparedPhoto) {
+        state = .savingTrace(preparedPhoto)
+        saveTrace { [weak self] result in
+            self?.traceSaveDidFinish(with: result, preparedPhoto: preparedPhoto)
+        }
+    }
+
+    private func traceSaveDidFinish(with result: Result<Void, Error>, preparedPhoto: PreparedPhoto) {
+        guard case .success = result else { return }
+        startSavingPhoto(preparedPhoto)
+    }
+
+    private func startSavingPhoto(_ preparedPhoto: PreparedPhoto) {
+        state = .savingPhoto(preparedPhoto)
         savePhoto(preparedPhoto) { [weak self] result in
-            guard case .failure = result else { return }
-            self?.failedPhotoSave = preparedPhoto
-            self?.errorMessage = Self.saveErrorMessage
+            self?.photoSaveDidFinish(with: result, preparedPhoto: preparedPhoto)
+        }
+    }
+
+    private func photoSaveDidFinish(with result: Result<Void, Error>, preparedPhoto: PreparedPhoto) {
+        switch result {
+        case .success:
+            state = .saved
+        case .failure:
+            state = .photoSaveFailed(preparedPhoto)
         }
     }
 }
