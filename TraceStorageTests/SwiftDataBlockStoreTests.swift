@@ -11,7 +11,6 @@ import Testing
 import TraceCore
 import TraceStorage
 
-@Suite(.serialized)
 struct SwiftDataBlockStoreTests {
     @Test
     func retrieveTrace_deliversNothingForAnUnknownBlock() throws {
