@@ -91,8 +91,7 @@ public final class TraceViewModel<PreparedPhoto> {
         isConfirmingLeave = false
         switch state {
         case .preparationFailed, .traceSaveFailed:
-            state = .closed
-            onClose()
+            close()
         case .photoSaveFailed:
             startRemovingPhotoBlock()
         case .notStarted, .preparing, .savingTrace, .savingPhoto, .saved, .removingPhotoBlock, .closed:
@@ -104,8 +103,13 @@ public final class TraceViewModel<PreparedPhoto> {
         state = .removingPhotoBlock
         removePhotoBlock { [weak self] result in
             guard case .success = result else { return }
-            self?.onClose()
+            self?.close()
         }
+    }
+
+    private func close() {
+        state = .closed
+        onClose()
     }
 
     private func startPreparing() {
