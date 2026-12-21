@@ -17,6 +17,11 @@ public struct TraceView<PreparedPhoto>: View {
     public var body: some View {
         VStack {
             model.capturedImage
+
+            if let errorMessage = model.errorMessage {
+                Text(errorMessage)
+                    .accessibilityIdentifier(AccessibilityID.errorMessage)
+            }
         }
         .onAppear(perform: model.startSaving)
     }

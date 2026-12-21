@@ -17,4 +17,10 @@ extension TraceView {
     func shownImage() throws -> Image {
         try inspect().find(ViewType.Image.self).actualImage()
     }
+
+    func errorMessage() -> String? {
+        try? inspect().find(ViewType.Text.self, where: {
+            try $0.accessibilityIdentifier() == AccessibilityID.errorMessage
+        }).string()
+    }
 }

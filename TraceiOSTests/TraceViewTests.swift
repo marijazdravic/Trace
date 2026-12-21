@@ -55,6 +55,21 @@ struct TraceViewTests {
         #expect(spy.messages == [.prepare, .saveTrace, .savePhoto(preparedPhoto)])
     }
 
+    @Test
+    func photoSaveFailure_showsErrorMessageWithCapturedImage() throws {
+        let capturedImage = Image("captured image")
+        let (sut, spy) = makeSUT(capturedImage: capturedImage)
+        try sut.callOnAppear()
+        spy.completePreparation(with: .success(PreparedPhotoStub()))
+        spy.completeTraceSave(with: .success(()))
+        #expect(sut.errorMessage() == nil)
+
+        spy.completePhotoSave(with: .failure(anyNSError()))
+
+        #expect(sut.errorMessage() == "Could not save the photo.")
+        #expect(try sut.shownImage() == capturedImage)
+    }
+
     // MARK: - Helpers
 
     private func makeSUT(capturedImage: Image) -> (sut: TraceView<PreparedPhotoStub>, spy: TraceViewSpy) {
@@ -78,6 +93,7 @@ struct TraceViewTests {
         private(set) var messages = [Message]()
         private var preparationCompletions = [@MainActor (Result<PreparedPhotoStub, Error>) -> Void]()
         private var traceSaveCompletions = [@MainActor (Result<Void, Error>) -> Void]()
+        private var photoSaveCompletions = [@MainActor (Result<Void, Error>) -> Void]()
 
         func prepare(completion: @escaping @MainActor (Result<PreparedPhotoStub, Error>) -> Void) {
             messages.append(.prepare)
@@ -91,6 +107,7 @@ struct TraceViewTests {
 
         func savePhoto(_ preparedPhoto: PreparedPhotoStub, completion: @escaping @MainActor (Result<Void, Error>) -> Void) {
             messages.append(.savePhoto(preparedPhoto))
+            photoSaveCompletions.append(completion)
         }
 
         func completePreparation(with result: Result<PreparedPhotoStub, Error>, at index: Int = 0) {
@@ -99,6 +116,10 @@ struct TraceViewTests {
 
         func completeTraceSave(with result: Result<Void, Error>, at index: Int = 0) {
             traceSaveCompletions[index](result)
+        }
+
+        func completePhotoSave(with result: Result<Void, Error>, at index: Int = 0) {
+            photoSaveCompletions[index](result)
         }
     }
 }

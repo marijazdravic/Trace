@@ -8,10 +8,14 @@
 import SwiftUI
 
 @MainActor
+@Observable
 public final class TraceViewModel<PreparedPhoto> {
     public typealias Completion<Value> = @MainActor (Result<Value, Error>) -> Void
 
+    private static var saveErrorMessage: String { "Could not save the photo." }
+
     let capturedImage: Image
+    private(set) var errorMessage: String?
     private let prepare: (@escaping Completion<PreparedPhoto>) -> Void
     private let saveTrace: (@escaping Completion<Void>) -> Void
     private let savePhoto: (PreparedPhoto, @escaping Completion<Void>) -> Void
@@ -36,7 +40,10 @@ public final class TraceViewModel<PreparedPhoto> {
             guard case let .success(preparedPhoto) = result else { return }
             self?.saveTrace { [weak self] result in
                 guard case .success = result else { return }
-                self?.savePhoto(preparedPhoto) { _ in }
+                self?.savePhoto(preparedPhoto) { [weak self] result in
+                    guard case .failure = result else { return }
+                    self?.errorMessage = Self.saveErrorMessage
+                }
             }
         }
     }
