@@ -31,6 +31,8 @@ public struct TraceView<PreparedPhoto>: View {
         }
         .onAppear(perform: model.startSaving)
         .confirmationDialog("Leave without saving?", isPresented: $model.isConfirmingLeave, titleVisibility: .visible) {
+            Button("Stay", role: .cancel, action: model.stay)
+                .accessibilityIdentifier(AccessibilityID.stayButton)
         } message: {
             Text("The photo will be lost.")
         }

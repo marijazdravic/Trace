@@ -163,6 +163,25 @@ struct TraceViewTests {
         #expect(sut.leaveWarning() == "The photo will be lost.")
     }
 
+    @Test
+    func stay_keepsCapturedImageAndErrorMessage() throws {
+        let capturedImage = Image("captured image")
+        let (sut, spy) = makeSUT(capturedImage: capturedImage)
+        let preparedPhoto = PreparedPhotoStub()
+        try sut.callOnAppear()
+        spy.completePreparation(with: .success(preparedPhoto))
+        spy.completeTraceSave(with: .success(()))
+        spy.completePhotoSave(with: .failure(anyNSError()))
+        try sut.tapLeave()
+
+        try sut.tapStay()
+
+        #expect(sut.leaveWarning() == nil)
+        #expect(sut.errorMessage() == "Could not save the photo.")
+        #expect(try sut.shownImage() == capturedImage)
+        #expect(spy.messages == [.prepare, .saveTrace, .savePhoto(preparedPhoto)])
+    }
+
     // MARK: - Helpers
 
     private func makeSUT(capturedImage: Image) -> (sut: TraceView<PreparedPhotoStub>, spy: TraceViewSpy) {

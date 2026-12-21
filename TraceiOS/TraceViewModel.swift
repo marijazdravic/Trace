@@ -75,6 +75,10 @@ public final class TraceViewModel<PreparedPhoto> {
         isConfirmingLeave = true
     }
 
+    func stay() {
+        isConfirmingLeave = false
+    }
+
     private func startPreparing() {
         state = .preparing
         prepare { [weak self] result in
