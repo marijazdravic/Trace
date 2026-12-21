@@ -155,6 +155,19 @@ struct SwiftDataTraceStoreTests {
     }
 
     @Test
+    func insert_hasNoSideEffectsOnBlockIDUsedInAnotherTrace() throws {
+        let sut = try makeSUT()
+        let block = anyLocalPhotoBlock()
+        let firstTrace = anyLocalTrace(blocks: [block])
+        let secondTrace = anyLocalTrace(blocks: [block])
+        try sut.insert(firstTrace)
+
+        try? sut.insert(secondTrace)
+
+        expect(sut, toRetrieve: [firstTrace])
+    }
+
+    @Test
     func insert_hasNoSideEffectsOnRejectingTraceWithEmptyBlocks() throws {
         let sut = try makeSUT()
         let storedTrace = anyLocalTrace()
