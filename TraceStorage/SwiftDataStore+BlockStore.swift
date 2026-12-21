@@ -11,6 +11,8 @@ import TraceCore
 
 extension SwiftDataStore {
     public func retrieveTrace(containingBlockWith blockID: UUID) throws -> LocalTrace? {
-        nil
+        let context = makeContext()
+        let descriptor = FetchDescriptor<BlockRecord>(predicate: #Predicate { $0.id == blockID })
+        return try context.fetch(descriptor).first?.trace?.toLocalTrace()
     }
 }

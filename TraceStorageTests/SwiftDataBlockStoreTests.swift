@@ -21,6 +21,17 @@ struct SwiftDataBlockStoreTests {
         #expect(try sut.retrieveTrace(containingBlockWith: UUID()) == nil)
     }
 
+    @Test
+    func retrieveTrace_deliversTheTraceContainingTheBlock() throws {
+        let sut = try makeSUT()
+        let block = anyLocalPhotoBlock()
+        let trace = anyLocalTrace(blocks: [anyLocalTextBlock(), block])
+        try sut.insert(anyLocalTrace())
+        try sut.insert(trace)
+
+        #expect(try sut.retrieveTrace(containingBlockWith: block.id) == trace)
+    }
+
     // MARK: - Helpers
 
     private func makeSUT() throws -> SwiftDataStore {
