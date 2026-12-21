@@ -9,17 +9,19 @@ import SwiftUI
 
 @MainActor
 public final class TraceViewModel<PreparedPhoto> {
+    public typealias Completion<Value> = @MainActor (Result<Value, Error>) -> Void
+
     let capturedImage: Image
-    private let prepare: (@escaping @MainActor (Result<PreparedPhoto, Error>) -> Void) -> Void
-    private let saveTrace: (@escaping @MainActor (Result<Void, Error>) -> Void) -> Void
-    private let savePhoto: (PreparedPhoto, @escaping @MainActor (Result<Void, Error>) -> Void) -> Void
+    private let prepare: (@escaping Completion<PreparedPhoto>) -> Void
+    private let saveTrace: (@escaping Completion<Void>) -> Void
+    private let savePhoto: (PreparedPhoto, @escaping Completion<Void>) -> Void
     private var hasStartedSaving = false
 
     public init(
         capturedImage: Image,
-        prepare: @escaping (@escaping @MainActor (Result<PreparedPhoto, Error>) -> Void) -> Void,
-        saveTrace: @escaping (@escaping @MainActor (Result<Void, Error>) -> Void) -> Void,
-        savePhoto: @escaping (PreparedPhoto, @escaping @MainActor (Result<Void, Error>) -> Void) -> Void
+        prepare: @escaping (@escaping Completion<PreparedPhoto>) -> Void,
+        saveTrace: @escaping (@escaping Completion<Void>) -> Void,
+        savePhoto: @escaping (PreparedPhoto, @escaping Completion<Void>) -> Void
     ) {
         self.capturedImage = capturedImage
         self.prepare = prepare
