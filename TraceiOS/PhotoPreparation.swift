@@ -14,18 +14,24 @@ public nonisolated enum PhotoPreparation {
         case encodingFailed
     }
 
-    public static func mainImage(from image: UIImage) throws(Failure) -> Photo {
+    public static func prepare(_ image: UIImage) throws(Failure) -> (mainImage: Photo, thumbnail: Photo) {
         guard image.size.width > 0, image.size.height > 0 else { throw .invalidImage }
 
-        let resized = resizedImage(image)
-        guard let data = resized.jpegData(compressionQuality: 0.8), let photo = Photo(data: data) else {
+        let mainImage = try jpeg(from: image, maxPixels: 2048, quality: 0.8)
+        let thumbnail = try jpeg(from: image, maxPixels: 512, quality: 0.7)
+        return (mainImage, thumbnail)
+    }
+
+    private static func jpeg(from image: UIImage, maxPixels: CGFloat, quality: CGFloat) throws(Failure) -> Photo {
+        let resized = resizedImage(image, maxPixels: maxPixels)
+        guard let data = resized.jpegData(compressionQuality: quality), let photo = Photo(data: data) else {
             throw .encodingFailed
         }
         return photo
     }
 
-    private static func resizedImage(_ image: UIImage) -> UIImage {
-        let scale = min(image.scale, 2048 / max(image.size.width, image.size.height))
+    private static func resizedImage(_ image: UIImage, maxPixels: CGFloat) -> UIImage {
+        let scale = min(image.scale, maxPixels / max(image.size.width, image.size.height))
         if scale == image.scale && image.imageOrientation == .up { return image }
 
         let size = CGSize(width: (image.size.width * scale).rounded(),
