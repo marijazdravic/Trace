@@ -10,11 +10,19 @@ import Foundation
 public struct PhotoLoader {
     private let store: PhotoStore
 
+    public enum SaveError: Error {
+        case failed
+    }
+
     public init(store: PhotoStore) {
         self.store = store
     }
 
-    public func save(blockID: UUID, mainImage: Photo, thumbnail: Photo) {
-        store.insert(blockID: blockID, mainImage: mainImage, thumbnail: thumbnail)
+    public func save(blockID: UUID, mainImage: Photo, thumbnail: Photo) throws {
+        do {
+            try store.insert(blockID: blockID, mainImage: mainImage, thumbnail: thumbnail)
+        } catch {
+            throw SaveError.failed
+        }
     }
 }

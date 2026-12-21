@@ -18,11 +18,24 @@ struct SavePhotoUseCaseTests {
         let store = PhotoStoreSpy()
         let sut = PhotoLoader(store: store)
 
-        sut.save(blockID: blockID, mainImage: mainImage, thumbnail: thumbnail)
+        try sut.save(blockID: blockID, mainImage: mainImage, thumbnail: thumbnail)
 
         #expect(store.receivedMessages == [
             .insert(blockID: blockID, mainImage: mainImage, thumbnail: thumbnail)
         ])
+    }
+
+    @Test
+    func savePhoto_failsOnStoreInsertionError() throws {
+        let mainImage = try #require(Photo(data: Data([1])))
+        let thumbnail = try #require(Photo(data: Data([2])))
+        let store = PhotoStoreSpy()
+        let sut = PhotoLoader(store: store)
+        store.completeInsertion(with: NSError(domain: "Test", code: 0))
+
+        #expect(throws: PhotoLoader.SaveError.failed) {
+            try sut.save(blockID: UUID(), mainImage: mainImage, thumbnail: thumbnail)
+        }
     }
 }
 
@@ -31,9 +44,18 @@ private final class PhotoStoreSpy: PhotoStore {
         case insert(blockID: UUID, mainImage: Photo, thumbnail: Photo)
     }
 
+    private var insertionError: Error?
+
     private(set) var receivedMessages = [Message]()
 
-    func insert(blockID: UUID, mainImage: Photo, thumbnail: Photo) {
+    func insert(blockID: UUID, mainImage: Photo, thumbnail: Photo) throws {
         receivedMessages.append(.insert(blockID: blockID, mainImage: mainImage, thumbnail: thumbnail))
+        if let insertionError {
+            throw insertionError
+        }
+    }
+
+    func completeInsertion(with error: Error) {
+        insertionError = error
     }
 }

@@ -8,5 +8,5 @@
 import Foundation
 
 public protocol PhotoStore {
-    func insert(blockID: UUID, mainImage: Photo, thumbnail: Photo)
+    func insert(blockID: UUID, mainImage: Photo, thumbnail: Photo) throws
 }
