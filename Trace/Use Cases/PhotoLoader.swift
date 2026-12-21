@@ -14,8 +14,18 @@ public struct PhotoLoader {
         case failed
     }
 
+    public enum LoadError: Error {
+        case failed
+    }
+
     public init(store: PhotoStore) {
         self.store = store
+    }
+
+    public func load(blockID: UUID, version: PhotoVersion) throws -> Photo {
+        guard let data = try store.retrieve(blockID: blockID, version: version),
+              let photo = Photo(data: data) else { throw LoadError.failed }
+        return photo
     }
 
     public func save(blockID: UUID, mainImage: Photo, thumbnail: Photo) throws {
