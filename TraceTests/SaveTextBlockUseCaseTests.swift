@@ -43,6 +43,16 @@ struct SaveTextBlockUseCaseTests {
         #expect(store.receivedMessages == [.updateText("new text", ofBlockWith: blockID)])
     }
 
+    @Test
+    func replaceText_failsOnUpdateError() {
+        let (sut, store) = makeSUT()
+        store.completeTextUpdate(with: anyNSError())
+
+        #expect(throws: BlockLoader.SaveError.failed) {
+            try sut.replaceText(with: anyTextContent(), ofBlockWith: UUID())
+        }
+    }
+
     // MARK: - Helpers
 
     private func makeSUT() -> (sut: BlockLoader, store: BlockStoreSpy) {

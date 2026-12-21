@@ -42,7 +42,11 @@ public struct BlockLoader {
     }
 
     public func replaceText(with text: TextContent, ofBlockWith id: UUID) throws {
-        try store.updateText(text.text, ofBlockWith: id)
+        do {
+            try store.updateText(text.text, ofBlockWith: id)
+        } catch {
+            throw SaveError.failed
+        }
     }
 
     private func insert(_ block: LocalBlock, intoTraceWith traceID: UUID) throws {
