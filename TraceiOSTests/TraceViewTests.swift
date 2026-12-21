@@ -22,6 +22,16 @@ struct TraceViewTests {
         #expect(try sut.shownImage() == capturedImage)
     }
 
+    @Test
+    func onAppearAgain_doesNotStartAnotherSave() throws {
+        let (sut, spy) = makeSUT(capturedImage: Image("captured image"))
+
+        try sut.callOnAppear()
+        try sut.callOnAppear()
+
+        #expect(spy.saveCallCount == 1)
+    }
+
     // MARK: - Helpers
 
     private func makeSUT(capturedImage: Image) -> (sut: TraceView, spy: SaveSpy) {

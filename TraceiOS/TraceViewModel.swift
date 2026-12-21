@@ -10,6 +10,7 @@ import SwiftUI
 public final class TraceViewModel {
     let capturedImage: Image
     private let save: () async throws -> Void
+    private var hasStartedSaving = false
 
     public init(capturedImage: Image, save: @escaping () async throws -> Void) {
         self.capturedImage = capturedImage
@@ -17,6 +18,8 @@ public final class TraceViewModel {
     }
 
     func startSaving() {
+        guard !hasStartedSaving else { return }
+        hasStartedSaving = true
         Task.immediate { [save] in
             try await save()
         }
