@@ -51,6 +51,22 @@ struct RemoveBlockUseCaseTests {
     }
 
     @Test
+    func removeBlock_failsWithoutDeletingWhenTheStoredTraceIsInvalid() {
+        let duplicateID = UUID()
+        let invalidTrace = anyLocalTrace(blocks: [
+            anyLocalPhotoBlock(id: duplicateID),
+            anyLocalTextBlock(id: duplicateID)
+        ])
+        let (sut, store) = makeSUT()
+        store.completeRetrieval(with: invalidTrace)
+
+        #expect(throws: BlockLoader.RemoveError.failed) {
+            try sut.removeBlock(with: duplicateID)
+        }
+        #expect(store.receivedMessages == [.retrieveTrace(containingBlockWith: duplicateID)])
+    }
+
+    @Test
     func removeBlock_failsOnRetrievalError() {
         let (sut, store) = makeSUT()
         store.completeRetrieval(with: anyNSError())
