@@ -142,6 +142,31 @@ final class BlockStorageIntegrationTests {
         #expect(try makeTraceLoader().loadTraces() == [trace])
     }
 
+    @Test
+    func removeBlock_removesAClearedTextBlockAndKeepsThePhoto() throws {
+        let photoBlock = anyPhotoBlock()
+        let clearedTextBlock = anyTextBlock()
+        let trace = anyTrace(blocks: [photoBlock, clearedTextBlock])
+        try makeTraceLoader().saveTrace(trace: trace)
+
+        try makeSUT().removeBlock(with: clearedTextBlock.id)
+
+        #expect(try makeTraceLoader().loadTraces() == [anyTrace(id: trace.id, createdAt: trace.createdAt, blocks: [photoBlock])])
+    }
+
+    @Test
+    func removeBlock_deletesATraceWhoseOnlyBlockIsTheClearedText() throws {
+        let clearedTextBlock = anyTextBlock()
+        let traceToDelete = anyTrace(blocks: [clearedTextBlock])
+        let traceToKeep = anyTrace()
+        try makeTraceLoader().saveTrace(trace: traceToDelete)
+        try makeTraceLoader().saveTrace(trace: traceToKeep)
+
+        try makeSUT().removeBlock(with: clearedTextBlock.id)
+
+        #expect(try makeTraceLoader().loadTraces() == [traceToKeep])
+    }
+
     // MARK: - Helpers
 
     private func makeSUT() throws -> BlockLoader {
