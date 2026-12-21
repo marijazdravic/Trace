@@ -14,7 +14,9 @@ public nonisolated enum PhotoPreparation {
     }
 
     public static func mainImage(from image: UIImage) throws(Failure) -> Photo {
-        let size = CGSize(width: 2048, height: 2048 * image.size.height / image.size.width)
+        let scale = 2048 / max(image.size.width, image.size.height)
+        let size = CGSize(width: (image.size.width * scale).rounded(),
+                          height: (image.size.height * scale).rounded())
         let format = UIGraphicsImageRendererFormat()
         format.scale = 1
         let resized = UIGraphicsImageRenderer(size: size, format: format).image { _ in
