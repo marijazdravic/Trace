@@ -77,4 +77,17 @@ struct PhotoPreparationTests {
         #expect(thumbnail.height == (orientation == .up ? 384 : 512))
         #expect(UIImage(data: prepared.mainImage.data)?.cgImage?.width == thumbnail.width * 2)
     }
+
+    @Test
+    func prepare_keepsAtLeastOnePixelOnTheShorterSide() throws {
+        let format = UIGraphicsImageRendererFormat()
+        format.scale = 1
+        let image = UIGraphicsImageRenderer(size: CGSize(width: 1536, height: 1), format: format).image { _ in }
+
+        let prepared = try PhotoPreparation.prepare(image)
+
+        let thumbnail = try #require(UIImage(data: prepared.thumbnail.data)?.cgImage)
+        #expect(thumbnail.width == 512)
+        #expect(thumbnail.height == 1)
+    }
 }

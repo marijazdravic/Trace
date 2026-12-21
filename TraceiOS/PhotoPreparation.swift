@@ -34,8 +34,8 @@ public nonisolated enum PhotoPreparation {
         let scale = min(image.scale, maxPixels / max(image.size.width, image.size.height))
         if scale == image.scale && image.imageOrientation == .up { return image }
 
-        let size = CGSize(width: (image.size.width * scale).rounded(),
-                          height: (image.size.height * scale).rounded())
+        let size = CGSize(width: max(1, (image.size.width * scale).rounded()),
+                          height: max(1, (image.size.height * scale).rounded()))
         let format = UIGraphicsImageRendererFormat()
         format.scale = 1
         return UIGraphicsImageRenderer(size: size, format: format).image { _ in
