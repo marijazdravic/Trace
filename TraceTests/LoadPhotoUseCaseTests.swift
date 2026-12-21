@@ -25,6 +25,15 @@ struct LoadPhotoUseCaseTests {
             #expect(store.requests == [.init(blockID: blockID, version: version)])
         }
     }
+
+    @Test
+    func load_deliversNotFoundWhenTheVersionIsMissing() {
+        let sut = PhotoLoader(store: PhotoStoreSpy())
+
+        #expect(throws: PhotoLoader.LoadError.notFound) {
+            try sut.load(blockID: UUID(), version: .thumbnail)
+        }
+    }
 }
 
 private final class PhotoStoreSpy: PhotoStore {
