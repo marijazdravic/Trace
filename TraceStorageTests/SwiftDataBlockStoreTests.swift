@@ -66,7 +66,8 @@ struct SwiftDataBlockStoreTests {
     func blockOperations_deliverTheFetchError() throws {
         let sut = try makeSUT()
         let block = anyLocalPhotoBlock()
-        try sut.insert(anyLocalTrace(blocks: [anyLocalTextBlock(), block]))
+        let trace = anyLocalTrace(blocks: [anyLocalTextBlock(), block])
+        try sut.insert(trace)
 
         withFailingFetch {
             #expect(throws: anyNSError()) {
@@ -74,6 +75,9 @@ struct SwiftDataBlockStoreTests {
             }
             #expect(throws: anyNSError()) {
                 try sut.delete(blockWith: block.id)
+            }
+            #expect(throws: anyNSError()) {
+                try sut.insert(anyLocalPhotoBlock(), intoTraceWith: trace.id)
             }
         }
     }
@@ -161,6 +165,26 @@ struct SwiftDataBlockStoreTests {
         #expect(retrieved.count == 2)
         #expect(retrieved.contains(otherTrace))
         #expect(retrieved.contains(trace))
+    }
+
+    @Test
+    func insert_changesNothingOnSaveErrorAndAllowsRetry() throws {
+        let sut = try makeSUT()
+        let savedBlock = anyLocalTextBlock()
+        let trace = anyLocalTrace(blocks: [savedBlock])
+        let newBlock = anyLocalPhotoBlock()
+        try sut.insert(trace)
+
+        withFailingSave {
+            #expect(throws: anyNSError()) {
+                try sut.insert(newBlock, intoTraceWith: trace.id)
+            }
+        }
+        #expect(try sut.retrieve() == [trace])
+
+        try sut.insert(newBlock, intoTraceWith: trace.id)
+
+        #expect(try sut.retrieve() == [anyLocalTrace(id: trace.id, createdAt: trace.createdAt, blocks: [savedBlock, newBlock])])
     }
 
     // MARK: - Helpers
