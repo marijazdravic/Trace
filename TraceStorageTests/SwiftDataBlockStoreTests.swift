@@ -187,6 +187,31 @@ struct SwiftDataBlockStoreTests {
         #expect(try sut.retrieve() == [anyLocalTrace(id: trace.id, createdAt: trace.createdAt, blocks: [savedBlock, newBlock])])
     }
 
+    @Test
+    func updateText_deliversTextBlockNotFoundForAnUnknownBlock() throws {
+        let sut = try makeSUT()
+        let trace = anyLocalTrace(blocks: [anyLocalTextBlock()])
+        try sut.insert(trace)
+
+        #expect(throws: BlockStoreError.textBlockNotFound) {
+            try sut.updateText("new text", ofBlockWith: UUID())
+        }
+        #expect(try sut.retrieve() == [trace])
+    }
+
+    @Test
+    func updateText_deliversTextBlockNotFoundForAPhotoBlockAndChangesNothing() throws {
+        let sut = try makeSUT()
+        let photoBlock = anyLocalPhotoBlock()
+        let trace = anyLocalTrace(blocks: [photoBlock])
+        try sut.insert(trace)
+
+        #expect(throws: BlockStoreError.textBlockNotFound) {
+            try sut.updateText("new text", ofBlockWith: photoBlock.id)
+        }
+        #expect(try sut.retrieve() == [trace])
+    }
+
     // MARK: - Helpers
 
     private func makeSUT() throws -> BlockStore & TraceStore {

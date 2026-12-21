@@ -12,8 +12,10 @@ public protocol BlockStore {
     func delete(traceWith id: UUID) throws
     func delete(blockWith id: UUID) throws
     func insert(_ block: LocalBlock, intoTraceWith traceID: UUID) throws
+    func updateText(_ text: String, ofBlockWith blockID: UUID) throws
 }
 
 public enum BlockStoreError: Error {
     case traceNotFound
+    case textBlockNotFound
 }

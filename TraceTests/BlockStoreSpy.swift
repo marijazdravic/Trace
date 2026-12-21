@@ -45,6 +45,8 @@ final class BlockStoreSpy: BlockStore {
         }
     }
 
+    func updateText(_ text: String, ofBlockWith blockID: UUID) throws {}
+
     func completeRetrieval(with trace: LocalTrace) {
         retrievalResult = .success(trace)
     }

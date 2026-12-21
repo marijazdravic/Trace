@@ -33,6 +33,10 @@ extension SwiftDataStore: BlockStore {
         try context.save()
     }
 
+    public func updateText(_ text: String, ofBlockWith blockID: UUID) throws {
+        throw BlockStoreError.textBlockNotFound
+    }
+
     private func block(with id: UUID, in context: ModelContext) throws -> BlockRecord? {
         let descriptor = FetchDescriptor<BlockRecord>(predicate: #Predicate { $0.id == id })
         return try context.fetch(descriptor).first
