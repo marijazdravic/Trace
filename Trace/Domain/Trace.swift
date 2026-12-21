@@ -21,7 +21,7 @@ public struct Trace: Equatable {
     }
 
     public func removal(ofBlockWith blockID: UUID) -> BlockRemoval {
-        .deleteTrace(id)
+        blocks.count == 1 ? .deleteTrace(id) : .removeBlock(blockID)
     }
 }
 

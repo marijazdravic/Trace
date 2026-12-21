@@ -35,4 +35,12 @@ struct TraceModelTests {
 
         #expect(trace.removal(ofBlockWith: onlyBlock.id) == .deleteTrace(trace.id))
     }
+
+    @Test
+    func removal_removesOnlyTheBlockWhenTheTraceHasOtherBlocks() {
+        let blockToRemove = anyPhotoBlock()
+        let trace = anyTrace(blocks: [anyTextBlock(), blockToRemove])
+
+        #expect(trace.removal(ofBlockWith: blockToRemove.id) == .removeBlock(blockToRemove.id))
+    }
 }

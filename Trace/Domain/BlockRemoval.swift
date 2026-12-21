@@ -9,4 +9,5 @@ import Foundation
 
 public enum BlockRemoval: Equatable {
     case deleteTrace(UUID)
+    case removeBlock(UUID)
 }
