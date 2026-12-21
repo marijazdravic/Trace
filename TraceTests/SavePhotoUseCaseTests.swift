@@ -20,7 +20,7 @@ struct SavePhotoUseCaseTests {
         try sut.save(blockID: blockID, mainImage: mainImage, thumbnail: thumbnail)
 
         #expect(store.receivedMessages == [
-            .insert(blockID: blockID, mainImage: mainImage, thumbnail: thumbnail)
+            .insert(blockID: blockID, mainImage: mainImage.data, thumbnail: thumbnail.data)
         ])
     }
 
@@ -29,7 +29,7 @@ struct SavePhotoUseCaseTests {
         let mainImage = try #require(Photo(data: Data([1])))
         let thumbnail = try #require(Photo(data: Data([2])))
         let (sut, store) = makeSUT()
-        store.completeInsertion(with: NSError(domain: "Test", code: 0))
+        store.completeInsertion(with: anyNSError())
 
         #expect(throws: PhotoLoader.SaveError.failed) {
             try sut.save(blockID: UUID(), mainImage: mainImage, thumbnail: thumbnail)
@@ -47,14 +47,14 @@ struct SavePhotoUseCaseTests {
 
 private final class PhotoStoreSpy: PhotoStore {
     enum Message: Equatable {
-        case insert(blockID: UUID, mainImage: Photo, thumbnail: Photo)
+        case insert(blockID: UUID, mainImage: Data, thumbnail: Data)
     }
 
     private var insertionError: Error?
 
     private(set) var receivedMessages = [Message]()
 
-    func insert(blockID: UUID, mainImage: Photo, thumbnail: Photo) throws {
+    func insert(blockID: UUID, mainImage: Data, thumbnail: Data) throws {
         receivedMessages.append(.insert(blockID: blockID, mainImage: mainImage, thumbnail: thumbnail))
         if let insertionError {
             throw insertionError
