@@ -103,6 +103,18 @@ final class BlockStorageIntegrationTests {
         #expect(try makeTraceLoader().loadTraces() == [anyTrace(id: trace.id, createdAt: trace.createdAt, blocks: [savedBlock, newPhotoBlock])])
     }
 
+    @Test
+    func addTextBlock_addsTheTextAfterThePhotoOfTheTrace() throws {
+        let photoBlock = anyPhotoBlock()
+        let trace = anyTrace(blocks: [photoBlock])
+        let textBlock = anyTextBlock(text: "a note on the photo")
+        try makeTraceLoader().saveTrace(trace: trace)
+
+        try makeSUT().addTextBlock(id: textBlock.id, createdAt: textBlock.createdAt, text: anyTextContent("a note on the photo"), toTraceWith: trace.id)
+
+        #expect(try makeTraceLoader().loadTraces() == [anyTrace(id: trace.id, createdAt: trace.createdAt, blocks: [photoBlock, textBlock])])
+    }
+
     // MARK: - Helpers
 
     private func makeSUT() throws -> BlockLoader {
