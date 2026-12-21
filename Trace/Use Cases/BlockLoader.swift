@@ -41,6 +41,10 @@ public struct BlockLoader {
         }
     }
 
+    public func addTextBlock(id: UUID, createdAt: Date, text: TextContent, toTraceWith traceID: UUID) throws {
+        try store.insert(LocalBlock(id: id, createdAt: createdAt, content: .text(text.text)), intoTraceWith: traceID)
+    }
+
     private func retrieveTrace(containingBlockWith id: UUID) throws -> Trace? {
         guard let localTrace = try store.retrieveTrace(containingBlockWith: id) else { return nil }
         guard let trace = localTrace.toModel() else { throw RemoveError.failed }
