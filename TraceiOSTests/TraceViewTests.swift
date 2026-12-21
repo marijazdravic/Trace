@@ -18,7 +18,7 @@ struct TraceViewTests {
 
         try sut.callOnAppear()
 
-        #expect(spy.saveCallCount == 1)
+        #expect(spy.messages == [.prepare])
         #expect(try sut.shownImage() == capturedImage)
     }
 
@@ -29,25 +29,29 @@ struct TraceViewTests {
         try sut.callOnAppear()
         try sut.callOnAppear()
 
-        #expect(spy.saveCallCount == 1)
+        #expect(spy.messages == [.prepare])
     }
 
     // MARK: - Helpers
 
-    private func makeSUT(capturedImage: Image) -> (sut: TraceView, spy: SaveSpy) {
-        let spy = SaveSpy()
-        let viewModel = TraceViewModel(capturedImage: capturedImage, save: spy.save)
+    private func makeSUT(capturedImage: Image) -> (sut: TraceView<PreparedPhotoStub>, spy: TraceViewSpy) {
+        let spy = TraceViewSpy()
+        let viewModel = TraceViewModel(capturedImage: capturedImage, prepare: spy.prepare)
         let sut = TraceView(model: viewModel)
         return (sut, spy)
     }
 
-    private final class SaveSpy {
-        private(set) var saveCallCount = 0
+    private struct PreparedPhotoStub {}
 
-        func save() async throws {
-            saveCallCount += 1
-            let (stream, _) = AsyncThrowingStream<Void, Error>.makeStream()
-            for try await _ in stream { return }
+    private final class TraceViewSpy {
+        enum Message: Equatable {
+            case prepare
+        }
+
+        private(set) var messages = [Message]()
+
+        func prepare(completion: @escaping @MainActor (Result<PreparedPhotoStub, Error>) -> Void) {
+            messages.append(.prepare)
         }
     }
 }

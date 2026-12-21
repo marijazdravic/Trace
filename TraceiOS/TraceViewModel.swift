@@ -7,21 +7,23 @@
 
 import SwiftUI
 
-public final class TraceViewModel {
+@MainActor
+public final class TraceViewModel<PreparedPhoto> {
     let capturedImage: Image
-    private let save: () async throws -> Void
+    private let prepare: (@escaping @MainActor (Result<PreparedPhoto, Error>) -> Void) -> Void
     private var hasStartedSaving = false
 
-    public init(capturedImage: Image, save: @escaping () async throws -> Void) {
+    public init(
+        capturedImage: Image,
+        prepare: @escaping (@escaping @MainActor (Result<PreparedPhoto, Error>) -> Void) -> Void
+    ) {
         self.capturedImage = capturedImage
-        self.save = save
+        self.prepare = prepare
     }
 
     func startSaving() {
         guard !hasStartedSaving else { return }
         hasStartedSaving = true
-        Task.immediate { [save] in
-            try await save()
-        }
+        prepare { _ in }
     }
 }

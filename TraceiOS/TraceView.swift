@@ -7,10 +7,10 @@
 
 import SwiftUI
 
-public struct TraceView: View {
-    private let model: TraceViewModel
+public struct TraceView<PreparedPhoto>: View {
+    private let model: TraceViewModel<PreparedPhoto>
 
-    public init(model: TraceViewModel) {
+    public init(model: TraceViewModel<PreparedPhoto>) {
         self.model = model
     }
 
