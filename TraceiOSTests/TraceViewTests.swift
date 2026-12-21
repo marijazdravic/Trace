@@ -88,6 +88,20 @@ struct TraceViewTests {
         #expect(sut.errorMessage() == nil)
     }
 
+    @Test
+    func traceSaveFailure_showsErrorMessageWithoutRequestingPhotoSave() throws {
+        let capturedImage = Image("captured image")
+        let (sut, spy) = makeSUT(capturedImage: capturedImage)
+        try sut.callOnAppear()
+        spy.completePreparation(with: .success(PreparedPhotoStub()))
+
+        spy.completeTraceSave(with: .failure(anyNSError()))
+
+        #expect(spy.messages == [.prepare, .saveTrace])
+        #expect(sut.errorMessage() == "Could not save the photo.")
+        #expect(try sut.shownImage() == capturedImage)
+    }
+
     // MARK: - Helpers
 
     private func makeSUT(capturedImage: Image) -> (sut: TraceView<PreparedPhotoStub>, spy: TraceViewSpy) {

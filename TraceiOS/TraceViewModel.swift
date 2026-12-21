@@ -16,6 +16,7 @@ public final class TraceViewModel<PreparedPhoto> {
         case notStarted
         case preparing
         case savingTrace(PreparedPhoto)
+        case traceSaveFailed(PreparedPhoto)
         case savingPhoto(PreparedPhoto)
         case photoSaveFailed(PreparedPhoto)
         case saved
@@ -30,8 +31,12 @@ public final class TraceViewModel<PreparedPhoto> {
     private var state = State.notStarted
 
     var errorMessage: String? {
-        guard case .photoSaveFailed = state else { return nil }
-        return Self.saveErrorMessage
+        switch state {
+        case .traceSaveFailed, .photoSaveFailed:
+            Self.saveErrorMessage
+        case .notStarted, .preparing, .savingTrace, .savingPhoto, .saved:
+            nil
+        }
     }
 
     public init(
@@ -76,8 +81,12 @@ public final class TraceViewModel<PreparedPhoto> {
     }
 
     private func traceSaveDidFinish(with result: Result<Void, Error>, preparedPhoto: PreparedPhoto) {
-        guard case .success = result else { return }
-        startSavingPhoto(preparedPhoto)
+        switch result {
+        case .success:
+            startSavingPhoto(preparedPhoto)
+        case .failure:
+            state = .traceSaveFailed(preparedPhoto)
+        }
     }
 
     private func startSavingPhoto(_ preparedPhoto: PreparedPhoto) {
