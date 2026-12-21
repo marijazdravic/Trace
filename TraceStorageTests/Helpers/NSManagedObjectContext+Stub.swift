@@ -8,6 +8,19 @@
 import Foundation
 import CoreData
 
+func withFailingSave(_ action: () throws -> Void) rethrows {
+    try withStub(NSManagedObjectContext.alwaysFailingSaveStub(), action)
+}
+
+func withFailingFetch(_ action: () throws -> Void) rethrows {
+    try withStub(NSManagedObjectContext.alwaysFailingFetchStub(), action)
+}
+
+private func withStub(_ stub: NSManagedObjectContext.Stub, _ action: () throws -> Void) rethrows {
+    stub.startIntercepting()
+    try withExtendedLifetime(stub) { try action() }
+}
+
 extension NSManagedObjectContext {
     static func alwaysFailingFetchStub() -> Stub {
         Stub(
