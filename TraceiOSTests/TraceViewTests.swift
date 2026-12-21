@@ -32,11 +32,21 @@ struct TraceViewTests {
         #expect(spy.messages == [.prepare])
     }
 
+    @Test
+    func preparationSuccess_requestsTraceSave() throws {
+        let (sut, spy) = makeSUT(capturedImage: Image("captured image"))
+        try sut.callOnAppear()
+
+        spy.completePreparation(with: .success(PreparedPhotoStub()))
+
+        #expect(spy.messages == [.prepare, .saveTrace])
+    }
+
     // MARK: - Helpers
 
     private func makeSUT(capturedImage: Image) -> (sut: TraceView<PreparedPhotoStub>, spy: TraceViewSpy) {
         let spy = TraceViewSpy()
-        let viewModel = TraceViewModel(capturedImage: capturedImage, prepare: spy.prepare)
+        let viewModel = TraceViewModel(capturedImage: capturedImage, prepare: spy.prepare, saveTrace: spy.saveTrace)
         let sut = TraceView(model: viewModel)
         return (sut, spy)
     }
@@ -46,12 +56,23 @@ struct TraceViewTests {
     private final class TraceViewSpy {
         enum Message: Equatable {
             case prepare
+            case saveTrace
         }
 
         private(set) var messages = [Message]()
+        private var preparationCompletions = [@MainActor (Result<PreparedPhotoStub, Error>) -> Void]()
 
         func prepare(completion: @escaping @MainActor (Result<PreparedPhotoStub, Error>) -> Void) {
             messages.append(.prepare)
+            preparationCompletions.append(completion)
+        }
+
+        func saveTrace(completion: @escaping @MainActor (Result<Void, Error>) -> Void) {
+            messages.append(.saveTrace)
+        }
+
+        func completePreparation(with result: Result<PreparedPhotoStub, Error>, at index: Int = 0) {
+            preparationCompletions[index](result)
         }
     }
 }
