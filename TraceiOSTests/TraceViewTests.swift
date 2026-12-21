@@ -227,6 +227,24 @@ struct TraceViewTests {
         #expect(spy.messages == messagesBeforeLeaving + [.removePhotoBlock, .close])
     }
 
+    @Test
+    func photoBlockRemovalFailure_staysOpenWithCapturedImageAndError() throws {
+        let capturedImage = Image("captured image")
+        let (sut, spy) = makeSUT(capturedImage: capturedImage)
+        try sut.callOnAppear()
+        fail(.photoSave, on: spy)
+        try sut.tapLeave()
+        try sut.tapLeaveWithoutSaving()
+        let messagesBeforeFailure = spy.messages
+
+        spy.completePhotoBlockRemoval(with: .failure(anyNSError()))
+
+        #expect(spy.messages == messagesBeforeFailure)
+        #expect(sut.errorMessage() == "Could not remove the photo.")
+        #expect(try sut.shownImage() == capturedImage)
+        #expect(!sut.showsLeaveButton())
+    }
+
     // MARK: - Helpers
 
     private func makeSUT(capturedImage: Image) -> (sut: TraceView<PreparedPhotoStub>, spy: TraceViewSpy) {

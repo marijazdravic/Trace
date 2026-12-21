@@ -25,8 +25,10 @@ public struct TraceView<PreparedPhoto>: View {
                 Button("Try again", action: model.tryAgain)
                     .accessibilityIdentifier(AccessibilityID.retryButton)
 
-                Button("Leave", action: model.requestLeave)
-                    .accessibilityIdentifier(AccessibilityID.leaveButton)
+                if model.canLeave {
+                    Button("Leave", action: model.requestLeave)
+                        .accessibilityIdentifier(AccessibilityID.leaveButton)
+                }
             }
         }
         .onAppear(perform: model.startSaving)

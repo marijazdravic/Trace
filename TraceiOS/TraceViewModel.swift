@@ -22,10 +22,12 @@ public final class TraceViewModel<PreparedPhoto> {
         case photoSaveFailed(PreparedPhoto)
         case saved
         case removingPhotoBlock
+        case photoBlockRemovalFailed
         case closed
     }
 
     private static var saveErrorMessage: String { "Could not save the photo." }
+    private static var removalErrorMessage: String { "Could not remove the photo." }
 
     let capturedImage: Image
     private let prepare: (@escaping Completion<PreparedPhoto>) -> Void
@@ -40,8 +42,19 @@ public final class TraceViewModel<PreparedPhoto> {
         switch state {
         case .preparationFailed, .traceSaveFailed, .photoSaveFailed:
             Self.saveErrorMessage
+        case .photoBlockRemovalFailed:
+            Self.removalErrorMessage
         case .notStarted, .preparing, .savingTrace, .savingPhoto, .saved, .removingPhotoBlock, .closed:
             nil
+        }
+    }
+
+    var canLeave: Bool {
+        switch state {
+        case .preparationFailed, .traceSaveFailed, .photoSaveFailed:
+            true
+        case .notStarted, .preparing, .savingTrace, .savingPhoto, .saved, .removingPhotoBlock, .photoBlockRemovalFailed, .closed:
+            false
         }
     }
 
@@ -74,7 +87,7 @@ public final class TraceViewModel<PreparedPhoto> {
             startSavingTrace(preparedPhoto)
         case let .photoSaveFailed(preparedPhoto):
             startSavingPhoto(preparedPhoto)
-        case .notStarted, .preparing, .savingTrace, .savingPhoto, .saved, .removingPhotoBlock, .closed:
+        case .notStarted, .preparing, .savingTrace, .savingPhoto, .saved, .removingPhotoBlock, .photoBlockRemovalFailed, .closed:
             break
         }
     }
@@ -94,7 +107,7 @@ public final class TraceViewModel<PreparedPhoto> {
             close()
         case .photoSaveFailed:
             startRemovingPhotoBlock()
-        case .notStarted, .preparing, .savingTrace, .savingPhoto, .saved, .removingPhotoBlock, .closed:
+        case .notStarted, .preparing, .savingTrace, .savingPhoto, .saved, .removingPhotoBlock, .photoBlockRemovalFailed, .closed:
             break
         }
     }
@@ -102,8 +115,16 @@ public final class TraceViewModel<PreparedPhoto> {
     private func startRemovingPhotoBlock() {
         state = .removingPhotoBlock
         removePhotoBlock { [weak self] result in
-            guard case .success = result else { return }
-            self?.close()
+            self?.photoBlockRemovalDidFinish(with: result)
+        }
+    }
+
+    private func photoBlockRemovalDidFinish(with result: Result<Void, Error>) {
+        switch result {
+        case .success:
+            close()
+        case .failure:
+            state = .photoBlockRemovalFailed
         }
     }
 

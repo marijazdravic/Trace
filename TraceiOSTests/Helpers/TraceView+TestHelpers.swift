@@ -25,9 +25,11 @@ extension TraceView {
     }
 
     func tapLeave() throws {
-        try inspect().find(ViewType.Button.self, where: {
-            try $0.accessibilityIdentifier() == AccessibilityID.leaveButton
-        }).tap()
+        try leaveButton().tap()
+    }
+
+    func showsLeaveButton() -> Bool {
+        (try? leaveButton()) != nil
     }
 
     func tapStay() throws {
@@ -50,6 +52,12 @@ extension TraceView {
         try? inspect().find(ViewType.Text.self, where: {
             try $0.accessibilityIdentifier() == AccessibilityID.errorMessage
         }).string()
+    }
+
+    private func leaveButton() throws -> InspectableView<ViewType.Button> {
+        try inspect().find(ViewType.Button.self, where: {
+            try $0.accessibilityIdentifier() == AccessibilityID.leaveButton
+        })
     }
 
     private func leaveWarningButton(withId identifier: String) throws -> InspectableView<ViewType.Button> {
