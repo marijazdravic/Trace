@@ -15,6 +15,7 @@ public struct BlockLoader {
     }
 
     public func removeBlock(with id: UUID) throws {
-        _ = try store.retrieveTrace(containingBlockWith: id)
+        guard let trace = try store.retrieveTrace(containingBlockWith: id) else { return }
+        try store.delete(traceWith: trace.id)
     }
 }

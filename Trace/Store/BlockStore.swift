@@ -9,4 +9,5 @@ import Foundation
 
 public protocol BlockStore {
     func retrieveTrace(containingBlockWith blockID: UUID) throws -> LocalTrace?
+    func delete(traceWith id: UUID) throws
 }
