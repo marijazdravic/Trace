@@ -18,10 +18,14 @@ struct PreparedPhoto: Sendable {
     let thumbnail: Photo
 }
 
+struct TraceScreen {
+    let viewModel: TraceViewModel<PreparedPhoto>
+}
+
 enum TraceViewComposer {
     private struct InvalidTrace: Error {}
 
-    static func composeTraceViewModel(
+    static func composeTraceScreen(
         capturedImage: UIImage,
         store: TraceScreenStore,
         backgroundWork: BackgroundWork,
@@ -29,7 +33,7 @@ enum TraceViewComposer {
         currentTime: @escaping () -> ContinuousClock.Instant,
         onAddPhoto: @escaping () -> Void,
         onClose: @escaping () -> Void
-    ) -> TraceViewModel<PreparedPhoto> {
+    ) -> TraceScreen {
         let traceID = UUID()
         let photoBlockID = UUID()
         let createdAt = Date()
@@ -76,7 +80,8 @@ enum TraceViewComposer {
             currentTime: currentTime
         )
 
-        return TraceViewModel(firstPhoto: firstPhoto, autosave: autosave, onAddPhoto: onAddPhoto, onClose: onClose)
+        let viewModel = TraceViewModel(firstPhoto: firstPhoto, autosave: autosave, onAddPhoto: onAddPhoto, onClose: onClose)
+        return TraceScreen(viewModel: viewModel)
     }
 
     private nonisolated static func prepare(_ image: UIImage) throws -> PreparedPhoto {

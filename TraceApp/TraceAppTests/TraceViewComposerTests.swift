@@ -116,7 +116,7 @@ struct TraceViewComposerTests {
         store: TraceScreenStoreSpy,
         backgroundWork: BackgroundWork = ImmediateBackgroundWork()
     ) -> TraceView<PreparedPhoto> {
-        let viewModel = TraceViewComposer.composeTraceViewModel(
+        let screen = TraceViewComposer.composeTraceScreen(
             capturedImage: anyImage(),
             store: store,
             backgroundWork: backgroundWork,
@@ -125,7 +125,7 @@ struct TraceViewComposerTests {
             onAddPhoto: {},
             onClose: {}
         )
-        return TraceView(model: viewModel)
+        return TraceView(model: screen.viewModel)
     }
 
     private func anyImage() -> UIImage {
