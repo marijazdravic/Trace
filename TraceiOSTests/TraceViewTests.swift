@@ -697,6 +697,26 @@ struct TraceViewTests {
     }
 
     @Test
+    func addedPhoto_isShownUnderFirstPhotoAndSavesItsSteps() throws {
+        let firstImage = Image("first image")
+        let addedImage = Image("added image")
+        let (sut, viewModel, spy) = makeScreen(capturedImage: firstImage)
+        let addedPhoto = TraceViewSpy()
+        let preparedPhoto = PreparedPhotoStub()
+        try sut.callOnAppear()
+        completePhotoSaving(on: spy)
+        let messagesBeforeAdding = spy.messages
+
+        viewModel.addPhoto(makePhotoSave(capturedImage: addedImage, spy: addedPhoto))
+        #expect(try sut.shownImages() == [firstImage, addedImage])
+
+        addedPhoto.completePreparation(with: .success(preparedPhoto))
+        addedPhoto.completeBlockSave(with: .success(()))
+        #expect(addedPhoto.messages == [.prepare, .saveBlock, .savePhoto(preparedPhoto)])
+        #expect(spy.messages == messagesBeforeAdding)
+    }
+
+    @Test
     func addPhotoTappedAfterClosing_doesNotRequestCamera() throws {
         let (sut, spy) = makeSUT()
         try sut.callOnAppear()
@@ -735,10 +755,18 @@ struct TraceViewTests {
         capturedImage: Image = Image("captured image"),
         scheduler: TestScheduler = TestScheduler()
     ) -> (sut: TraceView<PreparedPhotoStub>, spy: TraceViewSpy) {
+        let (sut, _, spy) = makeScreen(capturedImage: capturedImage, scheduler: scheduler)
+        return (sut, spy)
+    }
+
+    private func makeScreen(
+        capturedImage: Image = Image("captured image"),
+        scheduler: TestScheduler = TestScheduler()
+    ) -> (sut: TraceView<PreparedPhotoStub>, viewModel: TraceViewModel<PreparedPhotoStub>, spy: TraceViewSpy) {
         let spy = TraceViewSpy()
         let firstPhoto = makePhotoSave(capturedImage: capturedImage, spy: spy)
-        let sut = TraceView(model: makeViewModel(firstPhoto: firstPhoto, spy: spy, scheduler: scheduler))
-        return (sut, spy)
+        let viewModel = makeViewModel(firstPhoto: firstPhoto, spy: spy, scheduler: scheduler)
+        return (TraceView(model: viewModel), viewModel, spy)
     }
 
     private func makeViewModel(

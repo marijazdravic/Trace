@@ -9,7 +9,7 @@ import SwiftUI
 
 @MainActor
 @Observable
-public final class PhotoSave<PreparedPhoto: Sendable> {
+public final class PhotoSave<PreparedPhoto: Sendable>: Identifiable {
     public typealias Completion<Value> = @MainActor (Result<Value, Error>) -> Void
 
     private enum State {
@@ -34,6 +34,10 @@ public final class PhotoSave<PreparedPhoto: Sendable> {
     private let savePhoto: (PreparedPhoto, @escaping Completion<Void>) -> Void
     private let removeBlock: (@escaping Completion<Void>) -> Void
     private var state = State.notStarted
+
+    public nonisolated var id: ObjectIdentifier {
+        ObjectIdentifier(self)
+    }
 
     var isSaved: Bool {
         guard case .saved = state else { return false }

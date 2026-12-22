@@ -25,10 +25,12 @@ public struct TraceView<PreparedPhoto: Sendable>: View {
                     .accessibilityIdentifier(AccessibilityID.progressIndicator)
             }
 
-            model.capturedImage
-                .resizable()
-                .scaledToFit()
-                .accessibilityIdentifier(AccessibilityID.capturedImage)
+            ForEach(model.photos) { photo in
+                photo.capturedImage
+                    .resizable()
+                    .scaledToFit()
+                    .accessibilityIdentifier(AccessibilityID.capturedImage)
+            }
 
             TextEditor(text: $model.text)
                 .accessibilityIdentifier(AccessibilityID.textEditor)

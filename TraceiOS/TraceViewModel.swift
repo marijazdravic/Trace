@@ -19,6 +19,7 @@ public final class TraceViewModel<PreparedPhoto: Sendable> {
     private static var unsavedTextWarning: String { "Your text changes will be lost." }
 
     private let firstPhoto: PhotoSave<PreparedPhoto>
+    private var additionalPhotos = [PhotoSave<PreparedPhoto>]()
     @ObservationIgnored private let autosave: DraftAutosave
     private let onAddPhoto: () -> Void
     private let onClose: () -> Void
@@ -30,8 +31,8 @@ public final class TraceViewModel<PreparedPhoto: Sendable> {
         didSet { textDidChange() }
     }
 
-    var capturedImage: Image {
-        firstPhoto.capturedImage
+    var photos: [PhotoSave<PreparedPhoto>] {
+        [firstPhoto] + additionalPhotos
     }
 
     var errorMessage: String? {
@@ -92,6 +93,11 @@ public final class TraceViewModel<PreparedPhoto: Sendable> {
 
     func startSaving() {
         firstPhoto.start()
+    }
+
+    public func addPhoto(_ photo: PhotoSave<PreparedPhoto>) {
+        additionalPhotos.append(photo)
+        photo.start()
     }
 
     func tryAgain() {

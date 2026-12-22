@@ -26,6 +26,12 @@ extension TraceView {
         try view(ViewType.Image.self, withId: AccessibilityID.capturedImage).actualImage().rootImage()
     }
 
+    func shownImages() throws -> [Image] {
+        try inspect().findAll(ViewType.Image.self, where: {
+            try $0.accessibilityIdentifier() == AccessibilityID.capturedImage
+        }).map { try $0.actualImage().rootImage() }
+    }
+
     func typeText(_ text: String) throws {
         try view(ViewType.TextEditor.self, withId: AccessibilityID.textEditor).setInput(text)
     }
