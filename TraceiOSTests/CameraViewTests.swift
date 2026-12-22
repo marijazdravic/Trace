@@ -36,4 +36,16 @@ struct CameraViewTests {
         #expect(cancelCount == 1)
         #expect(captureCount == 0)
     }
+
+    @Test
+    func resultWithoutImage_countsAsCancel() {
+        var cancelCount = 0
+        var captureCount = 0
+        let sut = CameraView(onCapture: { _ in captureCount += 1 }, onCancel: { cancelCount += 1 })
+
+        sut.makeCoordinator().imagePickerController(UIImagePickerController(), didFinishPickingMediaWithInfo: [:])
+
+        #expect(cancelCount == 1)
+        #expect(captureCount == 0)
+    }
 }

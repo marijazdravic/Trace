@@ -43,9 +43,11 @@ public struct CameraView: UIViewControllerRepresentable {
             _ picker: UIImagePickerController,
             didFinishPickingMediaWithInfo info: [UIImagePickerController.InfoKey: Any]
         ) {
-            if let image = info[.originalImage] as? UIImage {
-                onCapture(image)
+            guard let image = info[.originalImage] as? UIImage else {
+                onCancel()
+                return
             }
+            onCapture(image)
         }
 
         public func imagePickerControllerDidCancel(_ picker: UIImagePickerController) {
