@@ -20,6 +20,7 @@ struct PreparedPhoto: Sendable {
 
 struct TraceScreen {
     let viewModel: TraceViewModel<PreparedPhoto>
+    let addPhoto: (UIImage) -> Void
 }
 
 enum TraceViewComposer {
@@ -41,30 +42,16 @@ enum TraceViewComposer {
         let traces = TraceLoader(store: store)
         let blocks = BlockLoader(store: store)
 
-        let firstPhoto = PhotoSave<PreparedPhoto>(
-            capturedImage: Image(uiImage: capturedImage),
-            prepare: { completion in
-                backgroundWork.run({ try prepare(capturedImage) }, completion: completion)
+        let firstPhoto = photoSave(
+            capturedImage: capturedImage,
+            blockID: photoBlockID,
+            saveBlock: {
+                let block = Block(id: photoBlockID, createdAt: createdAt, content: .photo)
+                guard let trace = Trace(id: traceID, createdAt: createdAt, blocks: [block]) else { throw InvalidTrace() }
+                try traces.saveTrace(trace: trace)
             },
-            saveBlock: { completion in
-                completion(Result {
-                    let block = Block(id: photoBlockID, createdAt: createdAt, content: .photo)
-                    guard let trace = Trace(id: traceID, createdAt: createdAt, blocks: [block]) else { throw InvalidTrace() }
-                    try traces.saveTrace(trace: trace)
-                })
-            },
-            savePhoto: { preparedPhoto, completion in
-                backgroundWork.run({
-                    try PhotoLoader(store: store).save(
-                        blockID: photoBlockID,
-                        mainImage: preparedPhoto.mainImage,
-                        thumbnail: preparedPhoto.thumbnail
-                    )
-                }, completion: completion)
-            },
-            removeBlock: { completion in
-                completion(Result { try blocks.removeBlock(with: photoBlockID) })
-            }
+            store: store,
+            backgroundWork: backgroundWork
         )
 
         let textBlock = TextBlockOperations(
@@ -81,7 +68,48 @@ enum TraceViewComposer {
         )
 
         let viewModel = TraceViewModel(firstPhoto: firstPhoto, autosave: autosave, onAddPhoto: onAddPhoto, onClose: onClose)
-        return TraceScreen(viewModel: viewModel)
+
+        return TraceScreen(viewModel: viewModel, addPhoto: { [weak viewModel] image in
+            let addedBlockID = UUID()
+            let addedAt = Date()
+            viewModel?.addPhoto(photoSave(
+                capturedImage: image,
+                blockID: addedBlockID,
+                saveBlock: { try blocks.appendPhotoBlock(id: addedBlockID, createdAt: addedAt, toTraceWith: traceID) },
+                store: store,
+                backgroundWork: backgroundWork
+            ))
+        })
+    }
+
+    private static func photoSave(
+        capturedImage: UIImage,
+        blockID: UUID,
+        saveBlock: @escaping () throws -> Void,
+        store: TraceScreenStore,
+        backgroundWork: BackgroundWork
+    ) -> PhotoSave<PreparedPhoto> {
+        PhotoSave(
+            capturedImage: Image(uiImage: capturedImage),
+            prepare: { completion in
+                backgroundWork.run({ try prepare(capturedImage) }, completion: completion)
+            },
+            saveBlock: { completion in
+                completion(Result(catching: saveBlock))
+            },
+            savePhoto: { preparedPhoto, completion in
+                backgroundWork.run({
+                    try PhotoLoader(store: store).save(
+                        blockID: blockID,
+                        mainImage: preparedPhoto.mainImage,
+                        thumbnail: preparedPhoto.thumbnail
+                    )
+                }, completion: completion)
+            },
+            removeBlock: { completion in
+                completion(Result { try BlockLoader(store: store).removeBlock(with: blockID) })
+            }
+        )
     }
 
     private nonisolated static func prepare(_ image: UIImage) throws -> PreparedPhoto {

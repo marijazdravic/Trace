@@ -110,13 +110,44 @@ struct TraceViewComposerTests {
         #expect(store.messages.count == 2)
     }
 
+    @Test
+    func addPhoto_appendsANewPhotoBlockToTheSameTraceAndSavesItsPhoto() throws {
+        let store = TraceScreenStoreSpy()
+        let screen = makeScreen(store: store)
+        try TraceView(model: screen.viewModel).callOnAppear()
+        guard case let .insertTrace(traceID, _, firstBlocks) = store.messages.first else {
+            Issue.record("Expected a Trace insert first, got \(store.messages)")
+            return
+        }
+
+        screen.addPhoto(anyImage())
+
+        let addedMessages = Array(store.messages.dropFirst(2))
+        guard case let .insertBlock(addedBlock, _) = addedMessages.first else {
+            Issue.record("Expected a photo block insert, got \(addedMessages)")
+            return
+        }
+        #expect(addedMessages == [
+            .insertBlock(.init(id: addedBlock.id, createdAt: addedBlock.createdAt, text: nil), traceID: traceID),
+            .insertPhoto(blockID: addedBlock.id, hasMainImage: true, hasThumbnail: true)
+        ])
+        #expect(addedBlock.id != firstBlocks[0].id)
+    }
+
     // MARK: - Helpers
 
     private func makeSUT(
         store: TraceScreenStoreSpy,
         backgroundWork: BackgroundWork = ImmediateBackgroundWork()
     ) -> TraceView<PreparedPhoto> {
-        let screen = TraceViewComposer.composeTraceScreen(
+        TraceView(model: makeScreen(store: store, backgroundWork: backgroundWork).viewModel)
+    }
+
+    private func makeScreen(
+        store: TraceScreenStoreSpy,
+        backgroundWork: BackgroundWork = ImmediateBackgroundWork()
+    ) -> TraceScreen {
+        TraceViewComposer.composeTraceScreen(
             capturedImage: anyImage(),
             store: store,
             backgroundWork: backgroundWork,
@@ -125,7 +156,6 @@ struct TraceViewComposerTests {
             onAddPhoto: {},
             onClose: {}
         )
-        return TraceView(model: screen.viewModel)
     }
 
     private func anyImage() -> UIImage {
