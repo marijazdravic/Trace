@@ -37,7 +37,7 @@ extension TraceRecord {
     }
 }
 
-private extension LocalBlock {
+extension LocalBlock {
     func toRecord(at position: Int) -> BlockRecord {
         switch content {
         case .photo:

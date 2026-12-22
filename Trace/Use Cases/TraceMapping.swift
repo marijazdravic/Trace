@@ -39,7 +39,7 @@ extension Array where Element == LocalTrace {
 }
 
 extension LocalTrace {
-    fileprivate func toModel() -> Trace? {
+    func toModel() -> Trace? {
         let models = blocks.map { $0.toModel() }
         return Trace(id: id, createdAt: createdAt, blocks: models)
     }

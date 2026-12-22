@@ -9,7 +9,6 @@ import Testing
 import TraceCore
 import Foundation
 import SwiftData
-import CoreData
 import TraceStorage
 
 @Suite(.serialized)
@@ -453,18 +452,5 @@ struct SwiftDataTraceStoreTests {
     private func expectRetrievalFailureTwice(_ sut: TraceStore, sourceLocation: SourceLocation = #_sourceLocation) {
         expectRetrievalFailure(sut, sourceLocation: sourceLocation)
         expectRetrievalFailure(sut, sourceLocation: sourceLocation)
-    }
-    
-    private func withFailingSave(_ action: () throws -> Void) rethrows {
-        try withStub(NSManagedObjectContext.alwaysFailingSaveStub(), action)
-    }
-
-    private func withFailingFetch(_ action: () throws -> Void) rethrows {
-        try withStub(NSManagedObjectContext.alwaysFailingFetchStub(), action)
-    }
-
-    private func withStub(_ stub: NSManagedObjectContext.Stub, _ action: () throws -> Void) rethrows {
-        stub.startIntercepting()
-        try withExtendedLifetime(stub) { try action() }
     }
 }
