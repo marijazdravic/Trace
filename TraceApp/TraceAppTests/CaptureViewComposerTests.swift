@@ -214,6 +214,19 @@ struct CaptureViewComposerTests {
         expectCamera(isShown: true, in: sut)
     }
 
+    @Test
+    func tapPhoto_beforeAccessIsDecided_asksAndShowsCameraOnGrant() throws {
+        var accessAnswers = [@MainActor (Bool) -> Void]()
+        let sut = makeSUT(cameraAccess: { .notDetermined }, requestCameraAccess: { accessAnswers.append($0) })
+
+        try sut.tapButton(withId: AccessibilityID.photoOption)
+        try #require(accessAnswers.count == 1)
+        expectCamera(isShown: false, in: sut)
+
+        accessAnswers[0](true)
+        expectCamera(isShown: true, in: sut)
+    }
+
     // MARK: - Helpers
 
     private func makeSUT(
@@ -221,14 +234,16 @@ struct CaptureViewComposerTests {
         loadDraft: @escaping () throws -> String? = { nil },
         saveDraft: @escaping (TextContent) throws -> Void = { _ in },
         discardDraft: @escaping () throws -> Void = {},
-        cameraAccess: @escaping () -> CameraAccess = { .authorized }
+        cameraAccess: @escaping () -> CameraAccess = { .authorized },
+        requestCameraAccess: @escaping (@escaping @MainActor (Bool) -> Void) -> Void = { _ in }
     ) -> CaptureRootView {
         CaptureViewComposer.composeCaptureView(
             save: save,
             loadDraft: loadDraft,
             saveDraft: saveDraft,
             discardDraft: discardDraft,
-            cameraAccess: cameraAccess
+            cameraAccess: cameraAccess,
+            requestCameraAccess: requestCameraAccess
         )
     }
 

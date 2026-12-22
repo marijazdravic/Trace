@@ -7,4 +7,5 @@
 
 enum CameraAccess {
     case authorized
+    case notDetermined
 }

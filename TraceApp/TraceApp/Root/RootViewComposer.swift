@@ -25,7 +25,8 @@ enum RootViewComposer {
                     loadDraft: { try drafts.loadDraft()?.text },
                     saveDraft: drafts.saveDraft,
                     discardDraft: drafts.discardDraft,
-                    cameraAccess: { .authorized }
+                    cameraAccess: { .authorized },
+                    requestCameraAccess: { _ in }
                 )
             })
     }
