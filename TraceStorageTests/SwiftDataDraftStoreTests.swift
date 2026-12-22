@@ -7,7 +7,6 @@
 
 import Testing
 import TraceCore
-import SwiftData
 import TraceStorage
 
 struct SwiftDataDraftStoreTests {
@@ -93,7 +92,6 @@ struct SwiftDataDraftStoreTests {
     // MARK: - Helpers
 
     private func makeSUT() throws -> SwiftDataStore {
-        let configuration = ModelConfiguration(isStoredInMemoryOnly: true)
-        return try SwiftDataStore(configuration: configuration)
+        try makeInMemoryStore()
     }
 }

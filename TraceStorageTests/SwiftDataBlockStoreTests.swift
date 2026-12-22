@@ -6,7 +6,6 @@
 //
 
 import Foundation
-import SwiftData
 import Testing
 import TraceCore
 import TraceStorage
@@ -252,6 +251,6 @@ struct SwiftDataBlockStoreTests {
     // MARK: - Helpers
 
     private func makeSUT() throws -> BlockStore & TraceStore {
-        try SwiftDataStore(configuration: ModelConfiguration(isStoredInMemoryOnly: true))
+        try makeInMemoryStore()
     }
 }

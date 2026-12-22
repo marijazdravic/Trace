@@ -7,7 +7,10 @@
 
 import Foundation
 import SwiftData
+import Synchronization
 import TraceStorage
+
+let storeCreation = Mutex(())
 
 final class TemporaryStore {
 
@@ -25,7 +28,8 @@ final class TemporaryStore {
     }
 
     func makeStore(allowsSave: Bool = true) throws -> SwiftDataStore {
-        let configuration = ModelConfiguration(url: storeURL, allowsSave: allowsSave)
-        return try SwiftDataStore(configuration: configuration)
+        try storeCreation.withLock { _ in
+            try SwiftDataStore(configuration: ModelConfiguration(url: storeURL, allowsSave: allowsSave))
+        }
     }
 }

@@ -8,7 +8,6 @@
 import Testing
 import TraceCore
 import Foundation
-import SwiftData
 import TraceStorage
 
 @Suite(.serialized)
@@ -374,7 +373,7 @@ struct SwiftDataTraceStoreTests {
 
     @Test @MainActor
     func store_canBeUsedFromABackgroundTaskAndTheMainActor() async throws {
-        let sut = try SwiftDataStore(configuration: ModelConfiguration(isStoredInMemoryOnly: true))
+        let sut = try makeInMemoryStore()
 
         let backgroundTraceCount = try await Task.detached {
             try sut.retrieve().count
@@ -387,7 +386,7 @@ struct SwiftDataTraceStoreTests {
     
     @Test
     func photoOperations_deliverTheFetchError() throws {
-        let sut = try SwiftDataStore(configuration: ModelConfiguration(isStoredInMemoryOnly: true))
+        let sut = try makeInMemoryStore()
         let block = LocalBlock(id: UUID(), createdAt: anyDate(), content: .photo)
         try sut.insert(LocalTrace(id: UUID(), createdAt: anyDate(), blocks: [block]))
 
@@ -402,8 +401,7 @@ struct SwiftDataTraceStoreTests {
     }
 
     private func makeSUT() throws -> TraceStore {
-        let configuration = ModelConfiguration(isStoredInMemoryOnly: true)
-        return try SwiftDataStore(configuration: configuration)
+        try makeInMemoryStore()
     }
     
     private func expect(_ sut: TraceStore, toRetrieve expectedTraces: [LocalTrace],
