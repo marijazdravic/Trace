@@ -703,11 +703,13 @@ struct TraceViewTests {
         scheduler: TestScheduler = TestScheduler()
     ) -> TraceViewModel<PreparedPhotoStub> {
         TraceViewModel(
-            capturedImage: capturedImage,
-            prepare: spy.prepare,
-            saveTrace: spy.saveTrace,
-            savePhoto: spy.savePhoto,
-            removePhotoBlock: spy.removePhotoBlock,
+            firstPhoto: PhotoSave(
+                capturedImage: capturedImage,
+                prepare: spy.prepare,
+                saveBlock: spy.saveTrace,
+                savePhoto: spy.savePhoto,
+                removeBlock: spy.removePhotoBlock
+            ),
             autosave: makeAutosave(spy: spy, scheduler: scheduler),
             onClose: spy.close
         )
