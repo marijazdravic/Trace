@@ -8,50 +8,43 @@
 import Foundation
 import CoreData
 
+func withFailingSave(_ action: () throws -> Void) rethrows {
+    NSManagedObjectContext.interceptSavesAndFetches
+    try NSManagedObjectContext.$failsSaves.withValue(true, operation: action)
+}
+
+func withFailingFetch(_ action: () throws -> Void) rethrows {
+    NSManagedObjectContext.interceptSavesAndFetches
+    try NSManagedObjectContext.$failsFetches.withValue(true, operation: action)
+}
+
 extension NSManagedObjectContext {
-    static func alwaysFailingFetchStub() -> Stub {
-        Stub(
-            #selector(NSManagedObjectContext.__execute(_:)),
-            #selector(Stub.execute(_:))
+    @TaskLocal fileprivate static var failsSaves = false
+    @TaskLocal fileprivate static var failsFetches = false
+
+    fileprivate static let interceptSavesAndFetches: Void = {
+        exchange(#selector(NSManagedObjectContext.save), with: #selector(NSManagedObjectContext.failableSave))
+        exchange(#selector(NSManagedObjectContext.__execute(_:)), with: #selector(NSManagedObjectContext.failableExecute(_:)))
+    }()
+
+    private static func exchange(_ original: Selector, with replacement: Selector) {
+        method_exchangeImplementations(
+            class_getInstanceMethod(NSManagedObjectContext.self, original)!,
+            class_getInstanceMethod(NSManagedObjectContext.self, replacement)!
         )
     }
-    
-    static func alwaysFailingSaveStub() -> Stub {
-        Stub(
-            #selector(NSManagedObjectContext.save),
-            #selector(Stub.save)
-        )
+
+    @objc private func failableSave() throws {
+        if Self.failsSaves {
+            throw anyNSError()
+        }
+        try failableSave()
     }
 
-    class Stub: NSObject {
-        private let source: Selector
-        private let destination: Selector
-
-        init(_ source: Selector, _ destination: Selector) {
-            self.source = source
-            self.destination = destination
-        }
-
-        @objc func execute(_: Any) throws -> Any {
+    @objc private func failableExecute(_ request: NSPersistentStoreRequest) throws -> Any {
+        if Self.failsFetches {
             throw anyNSError()
         }
-        
-        @objc func save() throws {
-            throw anyNSError()
-        }
-
-        func startIntercepting() {
-            method_exchangeImplementations(
-                class_getInstanceMethod(NSManagedObjectContext.self, source)!,
-                class_getInstanceMethod(Stub.self, destination)!
-            )
-        }
-
-        deinit {
-            method_exchangeImplementations(
-                class_getInstanceMethod(Stub.self, destination)!,
-                class_getInstanceMethod(NSManagedObjectContext.self, source)!
-            )
-        }
+        return try failableExecute(request)
     }
 }

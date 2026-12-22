@@ -5,6 +5,7 @@
 //  Created by Marija Zdravic on 17.12.2026..
 //
 
+import Foundation
 import Testing
 @testable import TraceiOS
 
@@ -283,6 +284,31 @@ struct DraftAutosaveTests {
         #expect(spy.messages == [.discardDraft, .discardDraft])
     }
 
+    // MARK: - Save Changes
+
+    @Test
+    func saveChanges_deliversSaveFailure() {
+        let (sut, spy, _) = makeSUT(initialText: anyText())
+        spy.draftSaveResults = [.failure(anyNSError())]
+        let edit = anyEdit()
+
+        #expect(throws: NSError.self) {
+            try sut.saveChanges(edit)
+        }
+        #expect(spy.messages == [.saveDraft(edit)])
+    }
+
+    @Test
+    func saveChanges_deliversDiscardFailure() {
+        let (sut, spy, _) = makeSUT(initialText: anyText())
+        spy.draftDiscardResults = [.failure(anyNSError())]
+
+        #expect(throws: NSError.self) {
+            try sut.saveChanges(emptyText())
+        }
+        #expect(spy.messages == [.discardDraft])
+    }
+
     // MARK: - Trace Save
 
     @Test
@@ -307,8 +333,8 @@ struct DraftAutosaveTests {
         let scheduler = TestScheduler()
         let sut = DraftAutosave(
             initialText: initialText,
-            saveDraft: spy.saveDraft,
-            discardDraft: spy.discardDraft,
+            save: spy.saveDraft,
+            discard: spy.discardDraft,
             schedule: scheduler.schedule,
             currentTime: { scheduler.currentInstant }
         )

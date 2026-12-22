@@ -29,5 +29,15 @@ struct PhotoTests {
         
         #expect(photo == nil)
     }
-    
+
+    @Test
+    func photo_canBeReturnedFromABackgroundTask() async throws {
+        let photoData = Data("any".utf8)
+
+        let photo = try await Task.detached {
+            try #require(Photo(data: photoData))
+        }.value
+
+        #expect(photo.data == photoData)
+    }
 }

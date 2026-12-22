@@ -5,7 +5,7 @@
 
 import SwiftData
 
-public final class SwiftDataStore {
+public final class SwiftDataStore: Sendable {
     private let modelContainer: ModelContainer
 
     public init(configuration: ModelConfiguration) throws {

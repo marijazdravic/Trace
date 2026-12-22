@@ -49,6 +49,18 @@ final class TraceStorageIntegrationTests {
     }
 
     @Test
+    func load_deliversPhotoBlockSavedBeforeItsPhoto() throws {
+        let sutToSave = try makeSUT()
+        let sutToLoad = try makeSUT()
+        let photoBlock = Block(id: UUID(), createdAt: anyDate(), content: .photo)
+        let trace = anyTrace(blocks: [photoBlock])
+
+        try sutToSave.saveTrace(trace: trace)
+
+        #expect(try sutToLoad.loadTraces() == [trace])
+    }
+
+    @Test
     func save_preservesTracesSavedOnASeparateInstance() throws {
         let sutToSaveFirst = try makeSUT()
         let sutToSaveSecond = try makeSUT()
@@ -141,7 +153,7 @@ final class TraceStorageIntegrationTests {
         let sutToDuplicate = try makeSUT()
         let sutToLoad = try makeSUT()
         let trace = anyTrace()
-        let duplicate = anyTrace(id: trace.id, blocks: [anyPhotoBlock(data: Data([0x02]))])
+        let duplicate = anyTrace(id: trace.id, blocks: [anyPhotoBlock()])
         try sutToSave.saveTrace(trace: trace)
 
         #expect(throws: TraceLoader.SaveError.failed) {

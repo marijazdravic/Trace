@@ -1,0 +1,1246 @@
+//
+//  TraceViewTests.swift
+//  TraceiOSTests
+//
+//  Created by Marija Zdravic on 21.12.2026..
+//
+
+import Foundation
+import Testing
+import TraceiOS
+import SwiftUI
+import ViewInspector
+import TraceCore
+
+struct TraceViewTests {
+
+    @Test
+    func onAppear_showsCapturedImageWhileSaveIsPending() throws {
+        let capturedImage = Image("captured image")
+        let (sut, spy) = makeSUT(capturedImage: capturedImage)
+
+        try sut.callOnAppear()
+
+        #expect(spy.messages == [.prepare])
+        #expect(try sut.shownImage() == capturedImage)
+    }
+
+    @Test
+    func capturedImage_fitsScreenKeepingAspectRatio() throws {
+        let (sut, _) = makeSUT()
+
+        #expect(try sut.capturedImageFitsScreen())
+    }
+
+    @Test
+    func onAppearAgain_doesNotStartAnotherSave() throws {
+        let (sut, spy) = makeSUT()
+
+        try sut.callOnAppear()
+        try sut.callOnAppear()
+
+        #expect(spy.messages == [.prepare])
+    }
+
+    @Test
+    func preparationSuccess_requestsTraceSave() throws {
+        let (sut, spy) = makeSUT()
+        try sut.callOnAppear()
+
+        spy.completePreparation(with: .success(PreparedPhotoStub()))
+
+        #expect(spy.messages == [.prepare, .saveBlock])
+    }
+
+    @Test
+    func traceSaveSuccess_requestsPhotoSaveWithPreparedPhoto() throws {
+        let (sut, spy) = makeSUT()
+        let preparedPhoto = PreparedPhotoStub()
+        try sut.callOnAppear()
+        spy.completePreparation(with: .success(preparedPhoto))
+
+        spy.completeBlockSave(with: .success(()))
+
+        #expect(spy.messages == [.prepare, .saveBlock, .savePhoto(preparedPhoto)])
+    }
+
+    @Test
+    func photoSaveFailure_showsErrorMessageWithCapturedImage() throws {
+        let capturedImage = Image("captured image")
+        let (sut, spy) = makeSUT(capturedImage: capturedImage)
+        try sut.callOnAppear()
+        spy.completePreparation(with: .success(PreparedPhotoStub()))
+        spy.completeBlockSave(with: .success(()))
+        #expect(sut.errorMessage() == nil)
+
+        spy.completePhotoSave(with: .failure(anyNSError()))
+
+        #expect(sut.errorMessage() == "Could not save the photo.")
+        #expect(try sut.shownImage() == capturedImage)
+    }
+
+    @Test
+    func tryAgainAfterPhotoSaveFailure_savesSamePreparedPhotoOnce() throws {
+        let (sut, spy) = makeSUT()
+        let preparedPhoto = PreparedPhotoStub()
+        try sut.callOnAppear()
+        spy.completePreparation(with: .success(preparedPhoto))
+        spy.completeBlockSave(with: .success(()))
+        spy.completePhotoSave(with: .failure(anyNSError()))
+        let tryAgainButton = try sut.tryAgainButton()
+
+        try tryAgainButton.tap()
+        try tryAgainButton.tap()
+
+        #expect(spy.messages == [.prepare, .saveBlock, .savePhoto(preparedPhoto), .savePhoto(preparedPhoto)])
+        #expect(sut.errorMessage() == nil)
+    }
+
+    @Test
+    func traceSaveFailure_showsErrorMessageWithoutRequestingPhotoSave() throws {
+        let capturedImage = Image("captured image")
+        let (sut, spy) = makeSUT(capturedImage: capturedImage)
+        try sut.callOnAppear()
+        spy.completePreparation(with: .success(PreparedPhotoStub()))
+
+        spy.completeBlockSave(with: .failure(anyNSError()))
+
+        #expect(spy.messages == [.prepare, .saveBlock])
+        #expect(sut.errorMessage() == "Could not save the photo.")
+        #expect(try sut.shownImage() == capturedImage)
+    }
+
+    @Test
+    func tryAgainAfterTraceSaveFailure_savesTraceOnceThenPreparedPhoto() throws {
+        let (sut, spy) = makeSUT()
+        let preparedPhoto = PreparedPhotoStub()
+        try sut.callOnAppear()
+        spy.completePreparation(with: .success(preparedPhoto))
+        spy.completeBlockSave(with: .failure(anyNSError()))
+        let tryAgainButton = try sut.tryAgainButton()
+
+        try tryAgainButton.tap()
+        try tryAgainButton.tap()
+        #expect(spy.messages == [.prepare, .saveBlock, .saveBlock])
+        #expect(sut.errorMessage() == nil)
+
+        spy.completeBlockSave(with: .success(()), at: 1)
+        #expect(spy.messages == [.prepare, .saveBlock, .saveBlock, .savePhoto(preparedPhoto)])
+    }
+
+    @Test
+    func preparationFailure_showsErrorMessageWithoutRequestingTraceSave() throws {
+        let capturedImage = Image("captured image")
+        let (sut, spy) = makeSUT(capturedImage: capturedImage)
+        try sut.callOnAppear()
+
+        spy.completePreparation(with: .failure(anyNSError()))
+
+        #expect(spy.messages == [.prepare])
+        #expect(sut.errorMessage() == "Could not save the photo.")
+        #expect(try sut.shownImage() == capturedImage)
+    }
+
+    @Test
+    func tryAgainAfterPreparationFailure_preparesOnceThenSavesTrace() throws {
+        let (sut, spy) = makeSUT()
+        try sut.callOnAppear()
+        spy.completePreparation(with: .failure(anyNSError()))
+        let tryAgainButton = try sut.tryAgainButton()
+
+        try tryAgainButton.tap()
+        try tryAgainButton.tap()
+        #expect(spy.messages == [.prepare, .prepare])
+        #expect(sut.errorMessage() == nil)
+
+        spy.completePreparation(with: .success(PreparedPhotoStub()), at: 1)
+        #expect(spy.messages == [.prepare, .prepare, .saveBlock])
+    }
+
+    @Test
+    func leaveAfterPhotoSaveFailure_warnsThatPhotoWillBeLost() throws {
+        let (sut, spy) = makeSUT()
+        try sut.callOnAppear()
+        fail(.photoSave, on: spy)
+        #expect(sut.leaveWarning() == nil)
+
+        try sut.tapLeave()
+
+        #expect(sut.leaveWarning() == "The photo will be lost.")
+    }
+
+    @Test
+    func leaveTappedAfterTryAgainStarted_doesNotWarn() throws {
+        let (sut, spy) = makeSUT()
+        try sut.callOnAppear()
+        fail(.photoSave, on: spy)
+        let leaveButton = try sut.leaveButton()
+        try sut.tryAgainButton().tap()
+
+        try leaveButton.tap()
+
+        #expect(sut.leaveWarning() == nil)
+    }
+
+    @Test
+    func stay_keepsCapturedImageAndErrorMessage() throws {
+        let capturedImage = Image("captured image")
+        let (sut, spy) = makeSUT(capturedImage: capturedImage)
+        try sut.callOnAppear()
+        fail(.photoSave, on: spy)
+        let messagesBeforeLeaving = spy.messages
+        try sut.tapLeave()
+
+        try sut.tapStay()
+
+        #expect(sut.leaveWarning() == nil)
+        #expect(sut.errorMessage() == "Could not save the photo.")
+        #expect(try sut.shownImage() == capturedImage)
+        #expect(spy.messages == messagesBeforeLeaving)
+    }
+
+    @Test(arguments: [FailedStep.preparation, .blockSave])
+    func leaveWithoutSavingBeforeBlockIsSaved_closesWithoutRemovingAnything(failedStep: FailedStep) throws {
+        let (sut, spy) = makeSUT()
+        try sut.callOnAppear()
+        fail(failedStep, on: spy)
+        let messagesBeforeLeaving = spy.messages
+        try sut.tapLeave()
+
+        try sut.tapLeaveWithoutSaving()
+
+        #expect(spy.messages == messagesBeforeLeaving + [.close])
+        #expect(sut.leaveWarning() == nil)
+    }
+
+    @Test
+    func leaveWithoutSavingTappedTwiceBeforeBlockIsSaved_closesOnce() throws {
+        let (sut, spy) = makeSUT()
+        try sut.callOnAppear()
+        fail(.preparation, on: spy)
+        try sut.tapLeave()
+        let leaveWithoutSavingButton = try sut.leaveWithoutSavingButton()
+
+        try leaveWithoutSavingButton.tap()
+        try leaveWithoutSavingButton.tap()
+
+        #expect(spy.messages == [.prepare, .close])
+    }
+
+    @Test
+    func leaveWithoutSavingAfterPhotoSaveFailure_removesPhotoBlockOnceThenCloses() throws {
+        let (sut, spy) = makeSUT()
+        try sut.callOnAppear()
+        fail(.photoSave, on: spy)
+        let messagesBeforeLeaving = spy.messages
+        try sut.tapLeave()
+        let leaveWithoutSavingButton = try sut.leaveWithoutSavingButton()
+
+        try leaveWithoutSavingButton.tap()
+        try leaveWithoutSavingButton.tap()
+        #expect(spy.messages == messagesBeforeLeaving + [.removeBlock])
+
+        spy.completeBlockRemoval(with: .success(()))
+        #expect(spy.messages == messagesBeforeLeaving + [.removeBlock, .close])
+    }
+
+    @Test
+    func photoBlockRemovalFailure_staysOpenWithCapturedImageAndError() throws {
+        let capturedImage = Image("captured image")
+        let (sut, spy) = makeSUT(capturedImage: capturedImage)
+        try sut.callOnAppear()
+        fail(.photoSave, on: spy)
+        try sut.tapLeave()
+        try sut.tapLeaveWithoutSaving()
+        let messagesBeforeFailure = spy.messages
+
+        spy.completeBlockRemoval(with: .failure(anyNSError()))
+
+        #expect(spy.messages == messagesBeforeFailure)
+        #expect(sut.errorMessage() == "Could not remove the photo.")
+        #expect(try sut.shownImage() == capturedImage)
+        #expect(!sut.showsLeaveButton())
+    }
+
+    @Test
+    func tryAgainAfterPhotoBlockRemovalFailure_removesPhotoBlockOnceThenCloses() throws {
+        let (sut, spy) = makeSUT()
+        try sut.callOnAppear()
+        fail(.photoSave, on: spy)
+        try sut.tapLeave()
+        try sut.tapLeaveWithoutSaving()
+        spy.completeBlockRemoval(with: .failure(anyNSError()))
+        let messagesBeforeRetry = spy.messages
+        let tryAgainButton = try sut.tryAgainButton()
+
+        try tryAgainButton.tap()
+        try tryAgainButton.tap()
+        #expect(spy.messages == messagesBeforeRetry + [.removeBlock])
+        #expect(sut.errorMessage() == nil)
+
+        spy.completeBlockRemoval(with: .success(()), at: 1)
+        #expect(spy.messages == messagesBeforeRetry + [.removeBlock, .close])
+    }
+
+    // MARK: - Text
+
+    @Test
+    func textWrittenWhilePhotoSaves_isSavedAfterPhotoIsSaved() throws {
+        let (sut, spy) = makeSUT()
+        let preparedPhoto = PreparedPhotoStub()
+        try sut.callOnAppear()
+        try sut.typeText(anyEdit())
+        try sut.typeText(anotherEdit())
+        spy.completePreparation(with: .success(preparedPhoto))
+        spy.completeBlockSave(with: .success(()))
+        #expect(spy.messages == [.prepare, .saveBlock, .savePhoto(preparedPhoto)])
+
+        spy.completePhotoSave(with: .success(()))
+
+        #expect(spy.messages == [.prepare, .saveBlock, .savePhoto(preparedPhoto), .addText(anotherEdit())])
+        #expect(try sut.typedText() == anotherEdit())
+    }
+
+    @Test
+    func textChangesWhilePhotoSaves_areNotSavedAndClearedTextStaysCleared() throws {
+        let scheduler = TestScheduler()
+        let (sut, spy) = makeSUT(scheduler: scheduler)
+        try sut.callOnAppear()
+
+        try sut.typeText(anyEdit())
+        withExtendedLifetime(sut) {
+            scheduler.advance(by: .seconds(1))
+        }
+        try sut.typeText(emptyText())
+        #expect(spy.messages == [.prepare])
+
+        completePhotoSaving(on: spy)
+        #expect(!spy.messages.contains(.addText(anyEdit())))
+    }
+
+    @Test
+    func textTypedAfterPhotoIsSaved_isSavedAfterAutosavePause() throws {
+        let scheduler = TestScheduler()
+        let (sut, spy) = makeSUT(scheduler: scheduler)
+        try sut.callOnAppear()
+        completePhotoSaving(on: spy)
+        let messagesBeforeTyping = spy.messages
+
+        try sut.typeText(anyEdit())
+        #expect(spy.messages == messagesBeforeTyping)
+
+        withExtendedLifetime(sut) {
+            scheduler.advance(by: .seconds(1))
+        }
+        #expect(spy.messages == messagesBeforeTyping + [.addText(anyEdit())])
+    }
+
+    @Test
+    func laterTextSave_replacesTextOfSavedBlock() throws {
+        let scheduler = TestScheduler()
+        let (sut, spy) = makeSUT(scheduler: scheduler)
+        try sut.callOnAppear()
+        completePhotoSaving(on: spy)
+        try sut.typeText(anyEdit())
+        withExtendedLifetime(sut) {
+            scheduler.advance(by: .seconds(1))
+        }
+        let messagesAfterFirstSave = spy.messages
+
+        try sut.typeText(anotherEdit())
+        withExtendedLifetime(sut) {
+            scheduler.advance(by: .seconds(1))
+        }
+
+        #expect(spy.messages == messagesAfterFirstSave + [.replaceText(anotherEdit())])
+    }
+
+    @Test
+    func clearingSavedText_removesTextBlock() throws {
+        let (sut, spy) = makeSUT()
+        try sut.callOnAppear()
+        try sut.typeText(anyText())
+        completePhotoSaving(on: spy)
+        let messagesBeforeClearing = spy.messages
+
+        try sut.typeText(emptyText())
+
+        #expect(spy.messages == messagesBeforeClearing + [.removeText])
+    }
+
+    @Test
+    func clearingUnsavedText_removesNothing() throws {
+        let (sut, spy) = makeSUT()
+        try sut.callOnAppear()
+        completePhotoSaving(on: spy)
+        let messagesBeforeTyping = spy.messages
+
+        try sut.typeText(anyEdit())
+        try sut.typeText(emptyText())
+
+        #expect(spy.messages == messagesBeforeTyping)
+    }
+
+    @Test
+    func textAfterClearing_addsTextBlockAgain() throws {
+        let scheduler = TestScheduler()
+        let (sut, spy) = makeSUT(scheduler: scheduler)
+        try sut.callOnAppear()
+        try sut.typeText(anyText())
+        completePhotoSaving(on: spy)
+        try sut.typeText(emptyText())
+        let messagesAfterClearing = spy.messages
+
+        try sut.typeText(anyEdit())
+        withExtendedLifetime(sut) {
+            scheduler.advance(by: .seconds(1))
+        }
+
+        #expect(spy.messages == messagesAfterClearing + [.addText(anyEdit())])
+    }
+
+    @Test
+    func textSaveFailureWhileTyping_showsNoErrorAndKeepsPhoto() throws {
+        let scheduler = TestScheduler()
+        let (sut, spy) = makeSUT(scheduler: scheduler)
+        spy.textAddResults = [.failure(anyNSError())]
+        try sut.callOnAppear()
+        completePhotoSaving(on: spy)
+        let messagesBeforeTyping = spy.messages
+
+        try sut.typeText(anyEdit())
+        withExtendedLifetime(sut) {
+            scheduler.advance(by: .seconds(1))
+        }
+
+        #expect(spy.messages == messagesBeforeTyping + [.addText(anyEdit())])
+        #expect(sut.errorMessage() == nil)
+    }
+
+    @Test
+    func sceneBackground_savesUnsavedTextOnlyAfterPhotoIsSaved() throws {
+        let (sut, spy) = makeSUT()
+        try sut.callOnAppear()
+        try sut.typeText(anyText())
+        try sut.callScenePhaseChange(to: .background)
+        #expect(spy.messages == [.prepare])
+
+        completePhotoSaving(on: spy)
+        try sut.typeText(anyEdit())
+        let messagesBeforeBackground = spy.messages
+        try sut.callScenePhaseChange(to: .background)
+
+        #expect(spy.messages == messagesBeforeBackground + [.replaceText(anyEdit())])
+    }
+
+    @Test
+    func onDisappear_savesUnsavedText() throws {
+        let (sut, spy) = makeSUT()
+        try sut.callOnAppear()
+        completePhotoSaving(on: spy)
+        let messagesBeforeTyping = spy.messages
+        try sut.typeText(anyEdit())
+
+        try sut.callOnDisappear()
+
+        #expect(spy.messages == messagesBeforeTyping + [.addText(anyEdit())])
+    }
+
+    // MARK: - Home
+
+    @Test
+    func homeWithNothingToSave_closes() throws {
+        let (sut, spy) = makeSUT()
+        try sut.callOnAppear()
+        completePhotoSaving(on: spy)
+        let messagesBeforeHome = spy.messages
+
+        try sut.tapHome()
+
+        #expect(spy.messages == messagesBeforeHome + [.close])
+    }
+
+    @Test
+    func homeWithUnsavedText_savesTextThenCloses() throws {
+        let (sut, spy) = makeSUT()
+        try sut.callOnAppear()
+        completePhotoSaving(on: spy)
+        let messagesBeforeTyping = spy.messages
+        try sut.typeText(anyEdit())
+
+        try sut.tapHome()
+
+        #expect(spy.messages == messagesBeforeTyping + [.addText(anyEdit()), .close])
+    }
+
+    @Test
+    func homeTextSaveFailure_staysOpenWithTextAndError() throws {
+        let (sut, spy) = makeSUT()
+        spy.textAddResults = [.failure(anyNSError())]
+        try sut.callOnAppear()
+        completePhotoSaving(on: spy)
+        let messagesBeforeTyping = spy.messages
+        try sut.typeText(anyEdit())
+
+        try sut.tapHome()
+
+        #expect(spy.messages == messagesBeforeTyping + [.addText(anyEdit())])
+        #expect(sut.errorMessage() == "Could not save the text.")
+        #expect(try sut.typedText() == anyEdit())
+    }
+
+    @Test
+    func tryAgainAfterHomeTextSaveFailure_savesTextThenCloses() throws {
+        let (sut, spy) = makeSUT()
+        spy.textAddResults = [.failure(anyNSError()), .success(())]
+        try sut.callOnAppear()
+        completePhotoSaving(on: spy)
+        let messagesBeforeTyping = spy.messages
+        try sut.typeText(anyEdit())
+        try sut.tapHome()
+
+        try sut.tryAgainButton().tap()
+
+        #expect(spy.messages == messagesBeforeTyping + [.addText(anyEdit()), .addText(anyEdit()), .close])
+    }
+
+    @Test
+    func homeWhilePhotoSaves_showsProgressThenClosesAfterPhotoIsSaved() throws {
+        let (sut, spy) = makeSUT()
+        let preparedPhoto = PreparedPhotoStub()
+        try sut.callOnAppear()
+        spy.completePreparation(with: .success(preparedPhoto))
+        spy.completeBlockSave(with: .success(()))
+        #expect(!sut.showsProgress())
+
+        try sut.tapHome()
+        #expect(sut.showsProgress())
+        #expect(spy.messages == [.prepare, .saveBlock, .savePhoto(preparedPhoto)])
+
+        spy.completePhotoSave(with: .success(()))
+        #expect(spy.messages == [.prepare, .saveBlock, .savePhoto(preparedPhoto), .close])
+    }
+
+    @Test
+    func homeWhilePhotoSaves_staysOpenWhenTextSaveFailsAfterPhotoIsSaved() throws {
+        let (sut, spy) = makeSUT()
+        spy.textAddResults = [.failure(anyNSError())]
+        try sut.callOnAppear()
+        try sut.typeText(anyEdit())
+        try sut.tapHome()
+
+        completePhotoSaving(on: spy)
+
+        #expect(spy.messages.last == .addText(anyEdit()))
+        #expect(sut.errorMessage() == "Could not save the text.")
+    }
+
+    @Test
+    func homePhotoSaveFailure_staysOpenUntilTryAgainSavesPhoto() throws {
+        let (sut, spy) = makeSUT()
+        try sut.callOnAppear()
+        spy.completePreparation(with: .success(PreparedPhotoStub()))
+        spy.completeBlockSave(with: .success(()))
+        try sut.tapHome()
+
+        spy.completePhotoSave(with: .failure(anyNSError()))
+        #expect(!sut.showsProgress())
+        #expect(sut.errorMessage() == "Could not save the photo.")
+        #expect(!spy.messages.contains(.close))
+
+        try sut.tryAgainButton().tap()
+        #expect(sut.showsProgress())
+
+        spy.completePhotoSave(with: .success(()), at: 1)
+        #expect(spy.messages.last == .close)
+    }
+
+    @Test
+    func leaveAfterHomeTextSaveFailure_warnsThatOnlyTextChangesWillBeLost() throws {
+        let (sut, spy) = makeSUT()
+        spy.textAddResults = [.failure(anyNSError())]
+        try sut.callOnAppear()
+        completePhotoSaving(on: spy)
+        try sut.typeText(anyEdit())
+        try sut.tapHome()
+
+        try sut.tapLeave()
+
+        #expect(sut.leaveWarning() == "Your text changes will be lost.")
+    }
+
+    @Test
+    func leaveAfterPhotoSaveFailureWithText_warnsThatPhotoAndTextWillBeLost() throws {
+        let (sut, spy) = makeSUT()
+        try sut.callOnAppear()
+        try sut.typeText(anyEdit())
+        fail(.photoSave, on: spy)
+
+        try sut.tapLeave()
+
+        #expect(sut.leaveWarning() == "The photo and your text will be lost.")
+    }
+
+    @Test
+    func leaveWithoutSavingAfterHomeTextSaveFailure_closesWithoutSavingOrRemoving() throws {
+        let (sut, spy) = makeSUT()
+        spy.textAddResults = [.failure(anyNSError())]
+        try sut.callOnAppear()
+        completePhotoSaving(on: spy)
+        try sut.typeText(anyEdit())
+        try sut.tapHome()
+        let messagesBeforeLeaving = spy.messages
+        try sut.tapLeave()
+
+        try sut.tapLeaveWithoutSaving()
+
+        #expect(spy.messages == messagesBeforeLeaving + [.close])
+    }
+
+    @Test
+    func leaveWithoutSaving_doesNotSaveDiscardedTextAfterAutosavePause() throws {
+        let scheduler = TestScheduler()
+        let (sut, spy) = makeSUT(scheduler: scheduler)
+        spy.textAddResults = [.failure(anyNSError())]
+        try sut.callOnAppear()
+        completePhotoSaving(on: spy)
+        try sut.typeText(anyEdit())
+        try sut.tapHome()
+        try sut.typeText(anotherEdit())
+        try sut.tapLeave()
+        try sut.tapLeaveWithoutSaving()
+        let messagesAfterLeaving = spy.messages
+
+        withExtendedLifetime(sut) {
+            scheduler.advance(by: .seconds(1))
+        }
+
+        #expect(spy.messages == messagesAfterLeaving)
+    }
+
+    @Test
+    func onDisappearAfterLeavingWithoutSaving_savesNothing() throws {
+        let (sut, spy) = makeSUT()
+        spy.textAddResults = [.failure(anyNSError())]
+        try sut.callOnAppear()
+        completePhotoSaving(on: spy)
+        try sut.typeText(anyEdit())
+        try sut.tapHome()
+        try sut.tapLeave()
+        try sut.tapLeaveWithoutSaving()
+        let messagesAfterLeaving = spy.messages
+
+        try sut.callOnDisappear()
+
+        #expect(spy.messages == messagesAfterLeaving)
+    }
+
+    @Test
+    func stayAfterHomeTextSaveFailure_keepsScreenOpenWhenTryAgainSavesText() throws {
+        let (sut, spy) = makeSUT()
+        spy.textAddResults = [.failure(anyNSError()), .success(())]
+        try sut.callOnAppear()
+        completePhotoSaving(on: spy)
+        let messagesBeforeTyping = spy.messages
+        try sut.typeText(anyEdit())
+        try sut.tapHome()
+        try sut.tapLeave()
+        try sut.tapStay()
+
+        try sut.tryAgainButton().tap()
+
+        #expect(spy.messages == messagesBeforeTyping + [.addText(anyEdit()), .addText(anyEdit())])
+        #expect(sut.errorMessage() == nil)
+    }
+
+    @Test
+    func homeAfterPhotoSaveFailure_savesPhotoAgainThenCloses() throws {
+        let (sut, spy) = makeSUT()
+        let preparedPhoto = PreparedPhotoStub()
+        try sut.callOnAppear()
+        spy.completePreparation(with: .success(preparedPhoto))
+        spy.completeBlockSave(with: .success(()))
+        spy.completePhotoSave(with: .failure(anyNSError()))
+
+        try sut.tapHome()
+        #expect(spy.messages == [.prepare, .saveBlock, .savePhoto(preparedPhoto), .savePhoto(preparedPhoto)])
+        #expect(sut.showsProgress())
+
+        spy.completePhotoSave(with: .success(()), at: 1)
+        #expect(spy.messages.last == .close)
+    }
+
+    // MARK: - Additional Photo
+
+    @Test
+    func addPhoto_isAvailableOnlyAfterFirstPhotoIsSaved() throws {
+        let (sut, spy) = makeSUT()
+        try sut.callOnAppear()
+        #expect(try sut.addPhotoButton().isDisabled())
+
+        completePhotoSaving(on: spy)
+
+        #expect(try !sut.addPhotoButton().isDisabled())
+    }
+
+    @Test
+    func addPhoto_requestsCameraAndChangesNothingElse() throws {
+        let (sut, spy) = makeSUT()
+        try sut.callOnAppear()
+        completePhotoSaving(on: spy)
+        let messagesBeforeTap = spy.messages
+
+        try sut.addPhotoButton().tap()
+
+        #expect(spy.messages == messagesBeforeTap + [.openCamera])
+        #expect(sut.errorMessage() == nil)
+    }
+
+    @Test
+    func addedPhoto_isShownUnderFirstPhotoAndSavesItsSteps() throws {
+        let firstImage = Image("first image")
+        let addedImage = Image("added image")
+        let (sut, viewModel, spy) = makeScreen(capturedImage: firstImage)
+        let addedPhoto = TraceViewSpy()
+        let preparedPhoto = PreparedPhotoStub()
+        try sut.callOnAppear()
+        completePhotoSaving(on: spy)
+        let messagesBeforeAdding = spy.messages
+
+        viewModel.addPhoto(makePhotoSave(capturedImage: addedImage, spy: addedPhoto))
+        #expect(try sut.shownImages() == [firstImage, addedImage])
+
+        addedPhoto.completePreparation(with: .success(preparedPhoto))
+        addedPhoto.completeBlockSave(with: .success(()))
+        #expect(addedPhoto.messages == [.prepare, .saveBlock, .savePhoto(preparedPhoto)])
+        #expect(spy.messages == messagesBeforeAdding)
+    }
+
+    @Test
+    func addPhoto_isUnavailableWhileAddedPhotoSaves() throws {
+        let (sut, viewModel, spy) = makeScreen()
+        let addedPhoto = TraceViewSpy()
+        try sut.callOnAppear()
+        completePhotoSaving(on: spy)
+
+        viewModel.addPhoto(makePhotoSave(capturedImage: Image("added image"), spy: addedPhoto))
+        #expect(try sut.addPhotoButton().isDisabled())
+
+        completePhotoSaving(on: addedPhoto)
+        #expect(try !sut.addPhotoButton().isDisabled())
+    }
+
+    @Test
+    func textTypedWhileAddedPhotoSaves_isSavedAfterAutosavePause() throws {
+        let scheduler = TestScheduler()
+        let (sut, viewModel, spy) = makeScreen(scheduler: scheduler)
+        try sut.callOnAppear()
+        completePhotoSaving(on: spy)
+        viewModel.addPhoto(makePhotoSave(capturedImage: Image("added image"), spy: TraceViewSpy()))
+        let messagesBeforeTyping = spy.messages
+
+        try sut.typeText(anyEdit())
+        withExtendedLifetime(sut) {
+            scheduler.advance(by: .seconds(1))
+        }
+
+        #expect(spy.messages == messagesBeforeTyping + [.addText(anyEdit())])
+    }
+
+    @Test
+    func addedPhotoBlockSaveFailure_showsErrorWithoutSavingPhoto() throws {
+        let (sut, viewModel, spy) = makeScreen()
+        let addedPhoto = TraceViewSpy()
+        try sut.callOnAppear()
+        completePhotoSaving(on: spy)
+        viewModel.addPhoto(makePhotoSave(capturedImage: Image("added image"), spy: addedPhoto))
+
+        fail(.blockSave, on: addedPhoto)
+
+        #expect(addedPhoto.messages == [.prepare, .saveBlock])
+        #expect(sut.errorMessage() == "Could not save the photo.")
+        #expect(try sut.addPhotoButton().isDisabled())
+    }
+
+    @Test
+    func tryAgainAfterAddedPhotoSaveFailure_savesOnlySamePreparedPhoto() throws {
+        let (sut, viewModel, spy) = makeScreen()
+        let addedPhoto = TraceViewSpy()
+        let preparedPhoto = PreparedPhotoStub()
+        try sut.callOnAppear()
+        completePhotoSaving(on: spy)
+        viewModel.addPhoto(makePhotoSave(capturedImage: Image("added image"), spy: addedPhoto))
+        addedPhoto.completePreparation(with: .success(preparedPhoto))
+        addedPhoto.completeBlockSave(with: .success(()))
+        addedPhoto.completePhotoSave(with: .failure(anyNSError()))
+        let messagesBeforeRetry = spy.messages
+
+        try sut.tryAgainButton().tap()
+
+        #expect(addedPhoto.messages == [.prepare, .saveBlock, .savePhoto(preparedPhoto), .savePhoto(preparedPhoto)])
+        #expect(spy.messages == messagesBeforeRetry)
+    }
+
+    @Test
+    func leaveAfterAddedPhotoSaveFailure_warnsThatOnlyNewPhotoWillBeLost() throws {
+        let (sut, viewModel, spy) = makeScreen()
+        let addedPhoto = TraceViewSpy()
+        try sut.callOnAppear()
+        completePhotoSaving(on: spy)
+        viewModel.addPhoto(makePhotoSave(capturedImage: Image("added image"), spy: addedPhoto))
+        fail(.photoSave, on: addedPhoto)
+
+        try sut.tapLeave()
+
+        #expect(sut.leaveWarning() == "The new photo will be lost.")
+    }
+
+    @Test
+    func leaveWithoutSavingAfterAddedPhotoSaveFailure_removesOnlyItsBlockThenCloses() throws {
+        let (sut, viewModel, spy) = makeScreen()
+        let addedPhoto = TraceViewSpy()
+        try sut.callOnAppear()
+        completePhotoSaving(on: spy)
+        viewModel.addPhoto(makePhotoSave(capturedImage: Image("added image"), spy: addedPhoto))
+        fail(.photoSave, on: addedPhoto)
+        let messagesBeforeLeaving = spy.messages
+        try sut.tapLeave()
+
+        try sut.tapLeaveWithoutSaving()
+        #expect(addedPhoto.messages.last == .removeBlock)
+        #expect(spy.messages == messagesBeforeLeaving)
+
+        addedPhoto.completeBlockRemoval(with: .success(()))
+        #expect(spy.messages == messagesBeforeLeaving + [.close])
+    }
+
+    @Test
+    func leaveWithoutSavingAfterAddedPhotoBlockSaveFailure_closesWithoutRemoval() throws {
+        let (sut, viewModel, spy) = makeScreen()
+        let addedPhoto = TraceViewSpy()
+        try sut.callOnAppear()
+        completePhotoSaving(on: spy)
+        viewModel.addPhoto(makePhotoSave(capturedImage: Image("added image"), spy: addedPhoto))
+        fail(.blockSave, on: addedPhoto)
+        let messagesBeforeLeaving = spy.messages
+        try sut.tapLeave()
+
+        try sut.tapLeaveWithoutSaving()
+
+        #expect(addedPhoto.messages == [.prepare, .saveBlock])
+        #expect(spy.messages == messagesBeforeLeaving + [.close])
+    }
+
+    @Test
+    func addedPhotoBlockRemovalFailure_staysOpenUntilTryAgainRemovesIt() throws {
+        let (sut, viewModel, spy) = makeScreen()
+        let addedPhoto = TraceViewSpy()
+        try sut.callOnAppear()
+        completePhotoSaving(on: spy)
+        viewModel.addPhoto(makePhotoSave(capturedImage: Image("added image"), spy: addedPhoto))
+        fail(.photoSave, on: addedPhoto)
+        try sut.tapLeave()
+        try sut.tapLeaveWithoutSaving()
+
+        addedPhoto.completeBlockRemoval(with: .failure(anyNSError()))
+        #expect(sut.errorMessage() == "Could not remove the photo.")
+        #expect(!spy.messages.contains(.close))
+
+        try sut.tryAgainButton().tap()
+        addedPhoto.completeBlockRemoval(with: .success(()), at: 1)
+        #expect(spy.messages.last == .close)
+    }
+
+    @Test
+    func homeWhileAddedPhotoSaves_waitsThenClosesAfterItIsSaved() throws {
+        let (sut, viewModel, spy) = makeScreen()
+        let addedPhoto = TraceViewSpy()
+        try sut.callOnAppear()
+        completePhotoSaving(on: spy)
+        viewModel.addPhoto(makePhotoSave(capturedImage: Image("added image"), spy: addedPhoto))
+
+        try sut.tapHome()
+        #expect(sut.showsProgress())
+        #expect(!spy.messages.contains(.close))
+
+        completePhotoSaving(on: addedPhoto)
+        #expect(spy.messages.last == .close)
+    }
+
+    @Test
+    func homeAfterAddedPhotoSaveFailure_savesItAgainThenCloses() throws {
+        let (sut, viewModel, spy) = makeScreen()
+        let addedPhoto = TraceViewSpy()
+        let preparedPhoto = PreparedPhotoStub()
+        try sut.callOnAppear()
+        completePhotoSaving(on: spy)
+        viewModel.addPhoto(makePhotoSave(capturedImage: Image("added image"), spy: addedPhoto))
+        addedPhoto.completePreparation(with: .success(preparedPhoto))
+        addedPhoto.completeBlockSave(with: .success(()))
+        addedPhoto.completePhotoSave(with: .failure(anyNSError()))
+
+        try sut.tapHome()
+        #expect(addedPhoto.messages == [.prepare, .saveBlock, .savePhoto(preparedPhoto), .savePhoto(preparedPhoto)])
+        #expect(sut.showsProgress())
+
+        addedPhoto.completePhotoSave(with: .success(()), at: 1)
+        #expect(spy.messages.last == .close)
+    }
+
+    @Test
+    func leaveAfterAddedPhotoSaveFailureWithUnsavedText_warnsThatNewPhotoAndTextChangesWillBeLost() throws {
+        let (sut, viewModel, spy) = makeScreen()
+        let addedPhoto = TraceViewSpy()
+        try sut.callOnAppear()
+        completePhotoSaving(on: spy)
+        viewModel.addPhoto(makePhotoSave(capturedImage: Image("added image"), spy: addedPhoto))
+        try sut.typeText(anyEdit())
+        fail(.photoSave, on: addedPhoto)
+
+        try sut.tapLeave()
+
+        #expect(sut.leaveWarning() == "The new photo and your text changes will be lost.")
+    }
+
+    @Test
+    func leaveAfterHomeTextSaveFailure_isNotPossibleWhileAddedPhotoSaves() throws {
+        let (sut, viewModel, spy) = makeScreen()
+        spy.textAddResults = [.failure(anyNSError())]
+        try sut.callOnAppear()
+        completePhotoSaving(on: spy)
+        try sut.typeText(anyEdit())
+        try sut.tapHome()
+        try sut.tapLeave()
+        let leaveWithoutSavingButton = try sut.leaveWithoutSavingButton()
+        viewModel.addPhoto(makePhotoSave(capturedImage: Image("added image"), spy: TraceViewSpy()))
+
+        try leaveWithoutSavingButton.tap()
+
+        #expect(!sut.showsLeaveButton())
+        #expect(!spy.messages.contains(.close))
+    }
+
+    @Test
+    func leaveAfterHomeTextSaveFailure_isNotPossibleWhileAddedPhotoBlockIsRemoved() throws {
+        let (sut, viewModel, spy) = makeScreen()
+        let addedPhoto = TraceViewSpy()
+        spy.textAddResults = [.failure(anyNSError())]
+        try sut.callOnAppear()
+        completePhotoSaving(on: spy)
+        try sut.typeText(anyEdit())
+        try sut.tapHome()
+        viewModel.addPhoto(makePhotoSave(capturedImage: Image("added image"), spy: addedPhoto))
+        fail(.photoSave, on: addedPhoto)
+        try sut.tapLeave()
+        let leaveWithoutSavingButton = try sut.leaveWithoutSavingButton()
+        try leaveWithoutSavingButton.tap()
+        #expect(!sut.showsLeaveButton())
+
+        try leaveWithoutSavingButton.tap()
+        addedPhoto.completeBlockRemoval(with: .success(()))
+
+        #expect(spy.messages.filter { $0 == .close }.count == 1)
+    }
+
+    @Test
+    func addedPhotoAfterHomeTextSaveFailure_withdrawsHomeRequest() throws {
+        let (sut, viewModel, spy) = makeScreen()
+        let addedPhoto = TraceViewSpy()
+        spy.textAddResults = [.failure(anyNSError()), .success(())]
+        try sut.callOnAppear()
+        completePhotoSaving(on: spy)
+        try sut.typeText(anyEdit())
+        try sut.tapHome()
+        viewModel.addPhoto(makePhotoSave(capturedImage: Image("added image"), spy: addedPhoto))
+
+        completePhotoSaving(on: addedPhoto)
+
+        #expect(!spy.messages.contains(.close))
+        #expect(!sut.showsProgress())
+    }
+
+    @Test
+    func addPhotoWhileAddedPhotoSaves_isRefused() throws {
+        let (sut, viewModel, spy) = makeScreen()
+        let secondPhoto = TraceViewSpy()
+        try sut.callOnAppear()
+        completePhotoSaving(on: spy)
+        viewModel.addPhoto(makePhotoSave(capturedImage: Image("added image"), spy: TraceViewSpy()))
+
+        viewModel.addPhoto(makePhotoSave(capturedImage: Image("second image"), spy: secondPhoto))
+
+        #expect(try sut.shownImages().count == 2)
+        #expect(secondPhoto.messages.isEmpty)
+    }
+
+    @Test
+    func addPhotoAfterClosing_isRefused() throws {
+        let (sut, viewModel, spy) = makeScreen()
+        let addedPhoto = TraceViewSpy()
+        try sut.callOnAppear()
+        completePhotoSaving(on: spy)
+        try sut.tapHome()
+
+        viewModel.addPhoto(makePhotoSave(capturedImage: Image("added image"), spy: addedPhoto))
+
+        #expect(addedPhoto.messages.isEmpty)
+    }
+
+    @Test
+    func leaveAfterHomeTextSaveFailureAndAddedPhotoFailure_warnsAboutBoth() throws {
+        let (sut, viewModel, spy) = makeScreen()
+        let addedPhoto = TraceViewSpy()
+        spy.textAddResults = [.failure(anyNSError())]
+        try sut.callOnAppear()
+        completePhotoSaving(on: spy)
+        try sut.typeText(anyEdit())
+        try sut.tapHome()
+        viewModel.addPhoto(makePhotoSave(capturedImage: Image("added image"), spy: addedPhoto))
+        fail(.photoSave, on: addedPhoto)
+
+        try sut.tapLeave()
+
+        #expect(sut.leaveWarning() == "The new photo and your text changes will be lost.")
+    }
+
+    @Test
+    func addPhotoTappedAfterClosing_doesNotRequestCamera() throws {
+        let (sut, spy) = makeSUT()
+        try sut.callOnAppear()
+        completePhotoSaving(on: spy)
+        let addPhotoButton = try sut.addPhotoButton()
+        try sut.tapHome()
+
+        try addPhotoButton.tap()
+
+        #expect(spy.messages.last == .close)
+    }
+
+    // MARK: - Memory
+
+    @Test(arguments: [PendingStep.preparation, .blockSave, .photoSave, .blockRemoval])
+    func pendingStep_doesNotKeepViewModelOrPhotoSaveAlive(pendingStep: PendingStep) throws {
+        let spy = TraceViewSpy()
+        weak var weakViewModel: TraceViewModel<PreparedPhotoStub>?
+        weak var weakPhotoSave: PhotoSave<PreparedPhotoStub>?
+
+        do {
+            let photoSave = makePhotoSave(capturedImage: Image("captured image"), spy: spy)
+            let viewModel = makeViewModel(firstPhoto: photoSave, spy: spy)
+            weakViewModel = viewModel
+            weakPhotoSave = photoSave
+            try wait(for: pendingStep, sut: TraceView(model: viewModel), spy: spy)
+        }
+
+        #expect(weakViewModel == nil)
+        #expect(weakPhotoSave == nil)
+    }
+
+    @Test
+    func pendingAddedPhoto_doesNotKeepViewModelOrItselfAlive() throws {
+        let spy = TraceViewSpy()
+        let addedPhotoSpy = TraceViewSpy()
+        weak var weakViewModel: TraceViewModel<PreparedPhotoStub>?
+        weak var weakAddedPhoto: PhotoSave<PreparedPhotoStub>?
+
+        do {
+            let viewModel = makeViewModel(firstPhoto: makePhotoSave(capturedImage: Image("first image"), spy: spy), spy: spy)
+            let addedPhoto = makePhotoSave(capturedImage: Image("added image"), spy: addedPhotoSpy)
+            weakViewModel = viewModel
+            weakAddedPhoto = addedPhoto
+            try TraceView(model: viewModel).callOnAppear()
+            completePhotoSaving(on: spy)
+            viewModel.addPhoto(addedPhoto)
+        }
+
+        #expect(weakViewModel == nil)
+        #expect(weakAddedPhoto == nil)
+    }
+
+    // MARK: - Helpers
+
+    private func makeSUT(
+        capturedImage: Image = Image("captured image"),
+        scheduler: TestScheduler = TestScheduler()
+    ) -> (sut: TraceView<PreparedPhotoStub>, spy: TraceViewSpy) {
+        let (sut, _, spy) = makeScreen(capturedImage: capturedImage, scheduler: scheduler)
+        return (sut, spy)
+    }
+
+    private func makeScreen(
+        capturedImage: Image = Image("captured image"),
+        scheduler: TestScheduler = TestScheduler()
+    ) -> (sut: TraceView<PreparedPhotoStub>, viewModel: TraceViewModel<PreparedPhotoStub>, spy: TraceViewSpy) {
+        let spy = TraceViewSpy()
+        let firstPhoto = makePhotoSave(capturedImage: capturedImage, spy: spy)
+        let viewModel = makeViewModel(firstPhoto: firstPhoto, spy: spy, scheduler: scheduler)
+        return (TraceView(model: viewModel), viewModel, spy)
+    }
+
+    private func makeViewModel(
+        firstPhoto: PhotoSave<PreparedPhotoStub>,
+        spy: TraceViewSpy,
+        scheduler: TestScheduler = TestScheduler()
+    ) -> TraceViewModel<PreparedPhotoStub> {
+        TraceViewModel(
+            firstPhoto: firstPhoto,
+            autosave: makeAutosave(spy: spy, scheduler: scheduler),
+            onAddPhoto: spy.openCamera,
+            onClose: spy.close
+        )
+    }
+
+    private func makePhotoSave(capturedImage: Image, spy: TraceViewSpy) -> PhotoSave<PreparedPhotoStub> {
+        PhotoSave(
+            capturedImage: capturedImage,
+            prepare: spy.prepare,
+            saveBlock: spy.saveBlock,
+            savePhoto: spy.savePhoto,
+            removeBlock: spy.removeBlock
+        )
+    }
+
+    private func makeAutosave(spy: TraceViewSpy, scheduler: TestScheduler) -> DraftAutosave {
+        let textBlock = TextBlockOperations(addText: spy.addText, replaceText: spy.replaceText, removeText: spy.removeText)
+        return DraftAutosave(
+            initialText: "",
+            save: textBlock.save,
+            discard: textBlock.remove,
+            schedule: scheduler.schedule,
+            currentTime: { scheduler.currentInstant }
+        )
+    }
+
+    enum FailedStep {
+        case preparation
+        case blockSave
+        case photoSave
+    }
+
+    private func completePhotoSaving(on spy: TraceViewSpy) {
+        spy.completePreparation(with: .success(PreparedPhotoStub()))
+        spy.completeBlockSave(with: .success(()))
+        spy.completePhotoSave(with: .success(()))
+    }
+
+    private func fail(_ step: FailedStep, on spy: TraceViewSpy) {
+        switch step {
+        case .preparation:
+            spy.completePreparation(with: .failure(anyNSError()))
+        case .blockSave:
+            spy.completePreparation(with: .success(PreparedPhotoStub()))
+            spy.completeBlockSave(with: .failure(anyNSError()))
+        case .photoSave:
+            spy.completePreparation(with: .success(PreparedPhotoStub()))
+            spy.completeBlockSave(with: .success(()))
+            spy.completePhotoSave(with: .failure(anyNSError()))
+        }
+    }
+
+    enum PendingStep {
+        case preparation
+        case blockSave
+        case photoSave
+        case blockRemoval
+    }
+
+    private func wait(for step: PendingStep, sut: TraceView<PreparedPhotoStub>, spy: TraceViewSpy) throws {
+        try sut.callOnAppear()
+        switch step {
+        case .preparation:
+            break
+        case .blockSave:
+            spy.completePreparation(with: .success(PreparedPhotoStub()))
+        case .photoSave:
+            spy.completePreparation(with: .success(PreparedPhotoStub()))
+            spy.completeBlockSave(with: .success(()))
+        case .blockRemoval:
+            fail(.photoSave, on: spy)
+            try sut.tapLeave()
+            try sut.tapLeaveWithoutSaving()
+        }
+    }
+
+    private struct PreparedPhotoStub: Equatable {
+        let id = UUID()
+    }
+
+    private final class TraceViewSpy {
+        enum Message: Equatable {
+            case prepare
+            case saveBlock
+            case savePhoto(PreparedPhotoStub)
+            case removeBlock
+            case addText(String)
+            case replaceText(String)
+            case removeText
+            case openCamera
+            case close
+        }
+
+        private(set) var messages = [Message]()
+        var textAddResults = [Result<Void, Error>]()
+        private var preparationCompletions = [@MainActor (Result<PreparedPhotoStub, Error>) -> Void]()
+        private var blockSaveCompletions = [@MainActor (Result<Void, Error>) -> Void]()
+        private var photoSaveCompletions = [@MainActor (Result<Void, Error>) -> Void]()
+        private var blockRemovalCompletions = [@MainActor (Result<Void, Error>) -> Void]()
+
+        func prepare(completion: @escaping @MainActor (Result<PreparedPhotoStub, Error>) -> Void) {
+            messages.append(.prepare)
+            preparationCompletions.append(completion)
+        }
+
+        func saveBlock(completion: @escaping @MainActor (Result<Void, Error>) -> Void) {
+            messages.append(.saveBlock)
+            blockSaveCompletions.append(completion)
+        }
+
+        func savePhoto(_ preparedPhoto: PreparedPhotoStub, completion: @escaping @MainActor (Result<Void, Error>) -> Void) {
+            messages.append(.savePhoto(preparedPhoto))
+            photoSaveCompletions.append(completion)
+        }
+
+        func removeBlock(completion: @escaping @MainActor (Result<Void, Error>) -> Void) {
+            messages.append(.removeBlock)
+            blockRemovalCompletions.append(completion)
+        }
+
+        func addText(_ text: TextContent) throws {
+            messages.append(.addText(text.text))
+            guard !textAddResults.isEmpty else { return }
+            try textAddResults.removeFirst().get()
+        }
+
+        func replaceText(_ text: TextContent) throws {
+            messages.append(.replaceText(text.text))
+        }
+
+        func removeText() throws {
+            messages.append(.removeText)
+        }
+
+        func openCamera() {
+            messages.append(.openCamera)
+        }
+
+        func close() {
+            messages.append(.close)
+        }
+
+        func completePreparation(with result: Result<PreparedPhotoStub, Error>, at index: Int = 0) {
+            preparationCompletions[index](result)
+        }
+
+        func completeBlockSave(with result: Result<Void, Error>, at index: Int = 0) {
+            blockSaveCompletions[index](result)
+        }
+
+        func completePhotoSave(with result: Result<Void, Error>, at index: Int = 0) {
+            photoSaveCompletions[index](result)
+        }
+
+        func completeBlockRemoval(with result: Result<Void, Error>, at index: Int = 0) {
+            blockRemovalCompletions[index](result)
+        }
+    }
+}

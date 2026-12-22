@@ -9,7 +9,6 @@ import Testing
 import TraceCore
 import Foundation
 import SwiftData
-import CoreData
 import TraceStorage
 
 @Suite(.serialized)
@@ -44,9 +43,9 @@ struct SwiftDataTraceStoreTests {
         let sut = try makeSUT()
         let trace = anyLocalTrace(blocks: [
             anyLocalTextBlock(text: "first idea", createdAt: Date(timeIntervalSince1970: 1_700_000_003)),
-            anyLocalPhotoBlock(data: Data([0x01]), createdAt: Date(timeIntervalSince1970: 1_700_000_001)),
+            anyLocalPhotoBlock(createdAt: Date(timeIntervalSince1970: 1_700_000_001)),
             anyLocalTextBlock(text: "second idea", createdAt: Date(timeIntervalSince1970: 1_700_000_004)),
-            anyLocalPhotoBlock(data: Data([0x02]), createdAt: Date(timeIntervalSince1970: 1_700_000_002))
+            anyLocalPhotoBlock(createdAt: Date(timeIntervalSince1970: 1_700_000_002))
         ])
 
         try sut.insert(trace)
@@ -57,9 +56,8 @@ struct SwiftDataTraceStoreTests {
     @Test
     func retrieve_deliversCorruptedBlocksUnchanged() throws {
         let sut = try makeSUT()
-        let corruptedPhotoBlock = anyLocalPhotoBlock(data: Data())
         let corruptedTextBlock = anyLocalTextBlock(text: "")
-        let traceWithCorruptedBlocks = anyLocalTrace(blocks: [corruptedPhotoBlock, corruptedTextBlock])
+        let traceWithCorruptedBlocks = anyLocalTrace(blocks: [corruptedTextBlock])
         try sut.insert(traceWithCorruptedBlocks)
 
         expect(sut, toRetrieve: [traceWithCorruptedBlocks])
@@ -122,7 +120,7 @@ struct SwiftDataTraceStoreTests {
     func insert_deliversFailureOnDuplicateID() throws {
         let sut = try makeSUT()
         let firstTrace = anyLocalTrace()
-        let secondTrace = anyLocalTrace(id: firstTrace.id, blocks: [anyLocalPhotoBlock(data: Data([0x02]))])
+        let secondTrace = anyLocalTrace(id: firstTrace.id, blocks: [anyLocalPhotoBlock()])
         try sut.insert(firstTrace)
         
         #expect(throws: SwiftDataStore.Error.duplicateID) {
@@ -134,14 +132,56 @@ struct SwiftDataTraceStoreTests {
     func insert_hasNoSideEffectsOnDuplicateID() throws {
         let sut = try makeSUT()
         let firstTrace = anyLocalTrace()
-        let secondTrace = anyLocalTrace(id: firstTrace.id, blocks: [anyLocalPhotoBlock(data: Data([0x02]))])
+        let secondTrace = anyLocalTrace(id: firstTrace.id, blocks: [anyLocalPhotoBlock()])
         try sut.insert(firstTrace)
         
         try? sut.insert(secondTrace)
-        
+
         expect(sut, toRetrieve: [firstTrace])
     }
-    
+
+    @Test
+    func insert_rejectsDuplicateBlockIDsWithinTheSameTraceWithoutChangingTheStore() throws {
+        let sut = try makeSUT()
+        let storedTrace = anyLocalTrace()
+        try sut.insert(storedTrace)
+        let photoBlock = anyLocalPhotoBlock()
+        let textBlock = anyLocalTextBlock(id: photoBlock.id)
+        let traceWithDuplicate = anyLocalTrace(blocks: [photoBlock, textBlock])
+
+        #expect(throws: SwiftDataStore.Error.duplicateBlockID) {
+            try sut.insert(traceWithDuplicate)
+        }
+
+        expect(sut, toRetrieve: [storedTrace])
+    }
+
+    @Test
+    func insert_deliversFailureOnBlockIDUsedInAnotherTrace() throws {
+        let sut = try makeSUT()
+        let block = anyLocalPhotoBlock()
+        let firstTrace = anyLocalTrace(blocks: [block])
+        let secondTrace = anyLocalTrace(blocks: [block])
+        try sut.insert(firstTrace)
+
+        #expect(throws: SwiftDataStore.Error.duplicateBlockID) {
+            try sut.insert(secondTrace)
+        }
+    }
+
+    @Test
+    func insert_hasNoSideEffectsOnBlockIDUsedInAnotherTrace() throws {
+        let sut = try makeSUT()
+        let block = anyLocalPhotoBlock()
+        let firstTrace = anyLocalTrace(blocks: [block])
+        let secondTrace = anyLocalTrace(blocks: [block])
+        try sut.insert(firstTrace)
+
+        try? sut.insert(secondTrace)
+
+        expect(sut, toRetrieve: [firstTrace])
+    }
+
     @Test
     func insert_hasNoSideEffectsOnRejectingTraceWithEmptyBlocks() throws {
         let sut = try makeSUT()
@@ -332,8 +372,35 @@ struct SwiftDataTraceStoreTests {
         #expect(retrieved.contains(secondTrace))
     }
 
+    @Test @MainActor
+    func store_canBeUsedFromABackgroundTaskAndTheMainActor() async throws {
+        let sut = try SwiftDataStore(configuration: ModelConfiguration(isStoredInMemoryOnly: true))
+
+        let backgroundTraceCount = try await Task.detached {
+            try sut.retrieve().count
+        }.value
+
+        #expect(try backgroundTraceCount == sut.retrieve().count)
+    }
+
     //MARK: - Helpers
     
+    @Test
+    func photoOperations_deliverTheFetchError() throws {
+        let sut = try SwiftDataStore(configuration: ModelConfiguration(isStoredInMemoryOnly: true))
+        let block = LocalBlock(id: UUID(), createdAt: anyDate(), content: .photo)
+        try sut.insert(LocalTrace(id: UUID(), createdAt: anyDate(), blocks: [block]))
+
+        withFailingFetch {
+            #expect(throws: anyNSError()) {
+                try sut.insert(blockID: block.id, mainImage: Data([1, 2]), thumbnail: Data([3]))
+            }
+            #expect(throws: anyNSError()) {
+                try sut.retrieve(blockID: block.id, version: .thumbnail)
+            }
+        }
+    }
+
     private func makeSUT() throws -> TraceStore {
         let configuration = ModelConfiguration(isStoredInMemoryOnly: true)
         return try SwiftDataStore(configuration: configuration)
@@ -396,18 +463,5 @@ struct SwiftDataTraceStoreTests {
     private func expectRetrievalFailureTwice(_ sut: TraceStore, sourceLocation: SourceLocation = #_sourceLocation) {
         expectRetrievalFailure(sut, sourceLocation: sourceLocation)
         expectRetrievalFailure(sut, sourceLocation: sourceLocation)
-    }
-    
-    private func withFailingSave(_ action: () throws -> Void) rethrows {
-        try withStub(NSManagedObjectContext.alwaysFailingSaveStub(), action)
-    }
-
-    private func withFailingFetch(_ action: () throws -> Void) rethrows {
-        try withStub(NSManagedObjectContext.alwaysFailingFetchStub(), action)
-    }
-
-    private func withStub(_ stub: NSManagedObjectContext.Stub, _ action: () throws -> Void) rethrows {
-        stub.startIntercepting()
-        try withExtendedLifetime(stub) { try action() }
     }
 }

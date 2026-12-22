@@ -19,6 +19,11 @@ public struct Trace: Equatable {
         self.createdAt = createdAt
         self.blocks = blocks
     }
+
+    public func removal(ofBlockWith blockID: UUID) -> BlockRemoval? {
+        guard blocks.contains(where: { $0.id == blockID }) else { return nil }
+        return blocks.count == 1 ? .deleteTrace(id) : .removeBlock(blockID)
+    }
 }
 
 private extension Array where Element == Block {

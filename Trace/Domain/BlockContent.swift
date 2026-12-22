@@ -8,7 +8,7 @@
 import Foundation
 
 public enum BlockContent: Equatable {
-    case photo(Photo)
+    case photo
     case text(TextContent)
     case unreadable(Category)
 }
@@ -30,6 +30,5 @@ private extension String {
 }
 
 public enum Category: Equatable {
-    case photo
     case text
 }

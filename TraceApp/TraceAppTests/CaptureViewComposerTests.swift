@@ -10,6 +10,7 @@ import TraceiOS
 import SwiftUI
 import ViewInspector
 import TraceCore
+import UIKit
 @testable import TraceApp
 
 
@@ -202,20 +203,235 @@ struct CaptureViewComposerTests {
         #expect(saveCount == 0)
     }
 
+    // MARK: - Camera
+
+    @Test
+    func tapPhoto_withCameraAccess_showsCamera() throws {
+        let sut = makeSUT(cameraAccess: { .authorized })
+        expectCamera(isShown: false, in: sut)
+
+        try sut.tapButton(withId: AccessibilityID.photoOption)
+
+        expectCamera(isShown: true, in: sut)
+    }
+
+    @Test
+    func tapPhoto_beforeAccessIsDecided_asksAndShowsCameraOnGrant() throws {
+        var accessAnswers = [@MainActor (Bool) -> Void]()
+        let sut = makeSUT(cameraAccess: { .notDetermined }, requestCameraAccess: { accessAnswers.append($0) })
+
+        try sut.tapButton(withId: AccessibilityID.photoOption)
+        try #require(accessAnswers.count == 1)
+        expectCamera(isShown: false, in: sut)
+
+        accessAnswers[0](true)
+        expectCamera(isShown: true, in: sut)
+    }
+
+    @Test
+    func refusingAccessAtFirstRequest_returnsWithoutCameraOrError() throws {
+        var accessAnswers = [@MainActor (Bool) -> Void]()
+        let sut = makeSUT(cameraAccess: { .notDetermined }, requestCameraAccess: { accessAnswers.append($0) })
+        try sut.tapButton(withId: AccessibilityID.photoOption)
+        try #require(accessAnswers.count == 1)
+
+        accessAnswers[0](false)
+
+        expectCamera(isShown: false, in: sut)
+        #expect(sut.cameraErrorMessage() == nil)
+    }
+
+    @Test(arguments: [CameraAccess.denied, .unavailable])
+    func tapPhoto_withoutCameraAccess_showsCameraError(access: CameraAccess) throws {
+        let sut = makeSUT(cameraAccess: { access })
+
+        try sut.tapButton(withId: AccessibilityID.photoOption)
+
+        expectCamera(isShown: false, in: sut)
+        #expect(sut.cameraErrorMessage() == "The camera isn't available.")
+    }
+
+    @Test
+    func cancelInCamera_returnsToCaptureScreenAndSavesNothing() throws {
+        var savedTraces = [Trace]()
+        let traceStore = TraceScreenStoreSpy()
+        let sut = makeSUT(save: { savedTraces.append($0) }, traceStore: traceStore)
+        try sut.tapButton(withId: AccessibilityID.photoOption)
+
+        try sut.camera().makeCoordinator().imagePickerControllerDidCancel(UIImagePickerController())
+
+        expectCamera(isShown: false, in: sut)
+        #expect(savedTraces.isEmpty)
+        #expect(traceStore.messages.isEmpty)
+    }
+
+    @Test
+    func usePhoto_showsTraceScreenWithTheImageAndTouchesNoDraft() throws {
+        var draftRequestCount = 0
+        let sut = makeSUT(
+            loadDraft: { draftRequestCount += 1; return nil },
+            saveDraft: { _ in draftRequestCount += 1 },
+            discardDraft: { draftRequestCount += 1 }
+        )
+        try sut.tapButton(withId: AccessibilityID.photoOption)
+
+        try sut.camera().makeCoordinator().imagePickerController(
+            UIImagePickerController(),
+            didFinishPickingMediaWithInfo: [.originalImage: anyImage()]
+        )
+
+        expectCamera(isShown: false, in: sut)
+        #expect((try? sut.inspect().find(TraceView<PreparedPhoto>.self)) != nil)
+        #expect(draftRequestCount == 0)
+    }
+
+    @Test
+    func home_closesTraceScreenAfterThePhotoIsSaved() throws {
+        let sut = makeSUT()
+        try sut.tapButton(withId: AccessibilityID.photoOption)
+        try sut.usePhoto(anyImage())
+        try sut.callTraceScreenOnAppear()
+
+        try sut.tapButton(withId: AccessibilityID.homeButton)
+
+        expectTraceScreen(isShown: false, in: sut)
+    }
+
+    @Test
+    func addPhotoOnTraceScreen_opensCameraOverIt() throws {
+        let sut = makeSUT()
+        try sut.tapButton(withId: AccessibilityID.photoOption)
+        try sut.usePhoto(anyImage())
+        try sut.callTraceScreenOnAppear()
+        expectCamera(isShown: false, in: sut)
+
+        try sut.tapButton(withId: AccessibilityID.addPhotoButton)
+
+        expectTraceScreen(isShown: true, in: sut)
+        expectCamera(isShown: true, in: sut)
+    }
+
+    @Test
+    func cancelInCameraOverTraceScreen_returnsToTheSameUnchangedTrace() throws {
+        let store = TraceScreenStoreSpy()
+        let sut = makeSUT(traceStore: store)
+        try sut.tapButton(withId: AccessibilityID.photoOption)
+        try sut.usePhoto(anyImage())
+        try sut.callTraceScreenOnAppear()
+        try sut.tapButton(withId: AccessibilityID.addPhotoButton)
+        let messagesBeforeCancel = store.messages
+
+        try sut.camera().makeCoordinator().imagePickerControllerDidCancel(UIImagePickerController())
+
+        expectCamera(isShown: false, in: sut)
+        expectTraceScreen(isShown: true, in: sut)
+        #expect(store.messages == messagesBeforeCancel)
+    }
+
+    @Test
+    func usePhotoInCameraOverTraceScreen_addsThePhotoToTheSameTrace() throws {
+        let store = TraceScreenStoreSpy()
+        let sut = makeSUT(traceStore: store)
+        try sut.tapButton(withId: AccessibilityID.photoOption)
+        try sut.usePhoto(anyImage())
+        try sut.callTraceScreenOnAppear()
+        try sut.tapButton(withId: AccessibilityID.addPhotoButton)
+        guard case let .insertTrace(traceID, _, _) = store.messages.first else {
+            Issue.record("Expected a Trace insert first, got \(store.messages)")
+            return
+        }
+
+        try sut.usePhoto(anyImage())
+
+        expectCamera(isShown: false, in: sut)
+        #expect(try sut.inspect().findAll(ViewType.Image.self, where: {
+            try $0.accessibilityIdentifier() == AccessibilityID.capturedImage
+        }).count == 2)
+        guard case let .insertBlock(_, appendedTraceID) = store.messages.dropFirst(2).first else {
+            Issue.record("Expected a photo block insert, got \(store.messages)")
+            return
+        }
+        #expect(appendedTraceID == traceID)
+    }
+
+    @Test(arguments: [CameraAccess.denied, .unavailable])
+    func addPhotoOnTraceScreenWithoutCameraAccess_showsCameraError(access: CameraAccess) throws {
+        var currentAccess = CameraAccess.authorized
+        let sut = makeSUT(cameraAccess: { currentAccess })
+        try sut.tapButton(withId: AccessibilityID.photoOption)
+        try sut.usePhoto(anyImage())
+        try sut.callTraceScreenOnAppear()
+        currentAccess = access
+
+        try sut.tapButton(withId: AccessibilityID.addPhotoButton)
+
+        expectCamera(isShown: false, in: sut)
+        #expect(sut.cameraErrorMessageOverTraceScreen() == "The camera isn't available.")
+    }
+
+    @Test
+    func closingTraceScreen_releasesItsModelAndCapturedImage() throws {
+        weak var weakImage: UIImage?
+        weak var weakViewModel: TraceViewModel<PreparedPhoto>?
+        let sut = makeSUT()
+        try sut.tapButton(withId: AccessibilityID.photoOption)
+        do {
+            let image = anyImage()
+            weakImage = image
+            try sut.usePhoto(image)
+        }
+        if case let .trace(screen) = sut.navigation.cover {
+            weakViewModel = screen.viewModel
+        }
+        try #require(weakViewModel != nil)
+        try sut.callTraceScreenOnAppear()
+
+        try sut.tapButton(withId: AccessibilityID.homeButton)
+
+        #expect(weakViewModel == nil)
+        #expect(weakImage == nil)
+    }
+
     // MARK: - Helpers
 
     private func makeSUT(
         save: @escaping (Trace) throws -> Void = { _ in },
         loadDraft: @escaping () throws -> String? = { nil },
         saveDraft: @escaping (TextContent) throws -> Void = { _ in },
-        discardDraft: @escaping () throws -> Void = {}
+        discardDraft: @escaping () throws -> Void = {},
+        cameraAccess: @escaping () -> CameraAccess = { .authorized },
+        requestCameraAccess: @escaping (@escaping @MainActor (Bool) -> Void) -> Void = { _ in },
+        traceStore: TraceScreenStore = TraceScreenStoreSpy(),
+        backgroundWork: BackgroundWork = ImmediateBackgroundWork()
     ) -> CaptureRootView {
         CaptureViewComposer.composeCaptureView(
             save: save,
             loadDraft: loadDraft,
             saveDraft: saveDraft,
-            discardDraft: discardDraft
+            discardDraft: discardDraft,
+            cameraAccess: cameraAccess,
+            requestCameraAccess: requestCameraAccess,
+            traceStore: traceStore,
+            backgroundWork: backgroundWork
         )
+    }
+
+    private func expectTraceScreen(
+        isShown: Bool,
+        in sut: some View,
+        sourceLocation: SourceLocation = #_sourceLocation
+    ) {
+        let isFound = (try? sut.inspect().find(TraceView<PreparedPhoto>.self)) != nil
+        #expect(isFound == isShown, sourceLocation: sourceLocation)
+    }
+
+    private func expectCamera(
+        isShown: Bool,
+        in sut: some View,
+        sourceLocation: SourceLocation = #_sourceLocation
+    ) {
+        let isFound = (try? sut.inspect().find(CameraView.self)) != nil
+        #expect(isFound == isShown, sourceLocation: sourceLocation)
     }
 
     private func anyText() -> String {
@@ -235,6 +451,29 @@ struct CaptureViewComposerTests {
 private extension View {
     func typeText(_ text: String) throws {
         try textEditor().setInput(text)
+    }
+
+    func camera() throws -> CameraView {
+        try inspect().find(CameraView.self).actualView()
+    }
+
+    func usePhoto(_ image: UIImage) throws {
+        try camera().makeCoordinator().imagePickerController(
+            UIImagePickerController(),
+            didFinishPickingMediaWithInfo: [.originalImage: image]
+        )
+    }
+
+    func callTraceScreenOnAppear() throws {
+        try inspect().find(TraceView<PreparedPhoto>.self).vStack().callOnAppear()
+    }
+
+    func cameraErrorMessageOverTraceScreen() -> String? {
+        try? inspect().find(TraceView<PreparedPhoto>.self).alert().title().string()
+    }
+
+    func cameraErrorMessage() -> String? {
+        try? inspect().find(ViewType.Alert.self).title().string()
     }
 }
 

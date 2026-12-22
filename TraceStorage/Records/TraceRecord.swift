@@ -37,11 +37,11 @@ extension TraceRecord {
     }
 }
 
-private extension LocalBlock {
+extension LocalBlock {
     func toRecord(at position: Int) -> BlockRecord {
         switch content {
-        case let .photo(data):
-            return PhotoBlockRecord(id: id, createdAt: createdAt, position: position, data: data)
+        case .photo:
+            return PhotoBlockRecord(id: id, createdAt: createdAt, position: position)
         case let .text(text):
             return TextBlockRecord(id: id, createdAt: createdAt, position: position, text: text)
         }
@@ -51,8 +51,8 @@ private extension LocalBlock {
 private extension BlockRecord {
     func toLocalBlock() -> LocalBlock? {
         switch self {
-        case let photo as PhotoBlockRecord:
-            return LocalBlock(id: id, createdAt: createdAt, content: .photo(photo.data))
+        case is PhotoBlockRecord:
+            return LocalBlock(id: id, createdAt: createdAt, content: .photo)
         case let text as TextBlockRecord:
             return LocalBlock(id: id, createdAt: createdAt, content: .text(text.text))
         default:
