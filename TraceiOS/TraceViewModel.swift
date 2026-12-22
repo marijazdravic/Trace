@@ -36,10 +36,13 @@ public final class TraceViewModel<PreparedPhoto> {
     private let savePhoto: (PreparedPhoto, @escaping Completion<Void>) -> Void
     private let removePhotoBlock: (@escaping Completion<Void>) -> Void
     private let addText: (TextContent) throws -> Void
+    private let removeText: () throws -> Void
     private let onClose: () -> Void
     private var state = State.notStarted
     var isConfirmingLeave = false
-    var text = ""
+    var text = "" {
+        didSet { textDidChange() }
+    }
 
     var errorMessage: String? {
         switch state {
@@ -68,6 +71,7 @@ public final class TraceViewModel<PreparedPhoto> {
         savePhoto: @escaping (PreparedPhoto, @escaping Completion<Void>) -> Void,
         removePhotoBlock: @escaping (@escaping Completion<Void>) -> Void,
         addText: @escaping (TextContent) throws -> Void,
+        removeText: @escaping () throws -> Void,
         onClose: @escaping () -> Void
     ) {
         self.capturedImage = capturedImage
@@ -76,6 +80,7 @@ public final class TraceViewModel<PreparedPhoto> {
         self.savePhoto = savePhoto
         self.removePhotoBlock = removePhotoBlock
         self.addText = addText
+        self.removeText = removeText
         self.onClose = onClose
     }
 
@@ -187,6 +192,11 @@ public final class TraceViewModel<PreparedPhoto> {
         case .failure:
             state = .photoSaveFailed(preparedPhoto)
         }
+    }
+
+    private func textDidChange() {
+        guard TextContent(text) == nil else { return }
+        try? removeText()
     }
 
     private func saveText() {

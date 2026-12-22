@@ -281,6 +281,19 @@ struct TraceViewTests {
         #expect(try sut.typedText() == anotherEdit())
     }
 
+    @Test
+    func clearingSavedText_removesTextBlock() throws {
+        let (sut, spy) = makeSUT()
+        try sut.callOnAppear()
+        try sut.typeText(anyText())
+        completePhotoSaving(on: spy)
+        let messagesBeforeClearing = spy.messages
+
+        try sut.typeText(emptyText())
+
+        #expect(spy.messages == messagesBeforeClearing + [.removeText])
+    }
+
     // MARK: - Memory
 
     @Test(arguments: [PendingStep.preparation, .traceSave, .photoSave, .photoBlockRemoval])
@@ -313,6 +326,7 @@ struct TraceViewTests {
             savePhoto: spy.savePhoto,
             removePhotoBlock: spy.removePhotoBlock,
             addText: spy.addText,
+            removeText: spy.removeText,
             onClose: spy.close
         )
     }
@@ -321,6 +335,12 @@ struct TraceViewTests {
         case preparation
         case traceSave
         case photoSave
+    }
+
+    private func completePhotoSaving(on spy: TraceViewSpy) {
+        spy.completePreparation(with: .success(PreparedPhotoStub()))
+        spy.completeTraceSave(with: .success(()))
+        spy.completePhotoSave(with: .success(()))
     }
 
     private func fail(_ step: FailedStep, on spy: TraceViewSpy) {
@@ -372,6 +392,7 @@ struct TraceViewTests {
             case savePhoto(PreparedPhotoStub)
             case removePhotoBlock
             case addText(String)
+            case removeText
             case close
         }
 
@@ -403,6 +424,10 @@ struct TraceViewTests {
 
         func addText(_ text: TextContent) throws {
             messages.append(.addText(text.text))
+        }
+
+        func removeText() throws {
+            messages.append(.removeText)
         }
 
         func close() {
