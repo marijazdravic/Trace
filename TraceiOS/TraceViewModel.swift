@@ -73,6 +73,10 @@ public final class TraceViewModel<PreparedPhoto: Sendable> {
         photos.allSatisfy(\.isSaved) && !isClosed
     }
 
+    private var failedPhoto: PhotoSave<PreparedPhoto>? {
+        photos.first { $0.hasSaveFailed || $0.hasRemovalFailed }
+    }
+
     private var canSaveText: Bool {
         firstPhoto.isSaved && !isClosed
     }
@@ -112,7 +116,7 @@ public final class TraceViewModel<PreparedPhoto: Sendable> {
 
     func tryAgain() {
         guard !isClosed else { return }
-        if let failedPhoto = photos.first(where: { $0.hasSaveFailed || $0.hasRemovalFailed }) {
+        if let failedPhoto {
             failedPhoto.tryAgain()
         } else if canSaveText && hasTextSaveFailed {
             retryTextSave()
@@ -122,9 +126,7 @@ public final class TraceViewModel<PreparedPhoto: Sendable> {
     func goHome() {
         guard !isClosed else { return }
         isHomeRequested = true
-        if !firstPhoto.isSaved {
-            firstPhoto.tryAgain()
-        }
+        failedPhoto?.tryAgain()
         continueGoingHome()
     }
 
