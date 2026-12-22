@@ -40,6 +40,10 @@ extension TraceView {
         return try isResizable && image.isScaledToFit()
     }
 
+    func addPhotoButton() throws -> InspectableView<ViewType.Button> {
+        try view(ViewType.Button.self, withId: AccessibilityID.addPhotoButton)
+    }
+
     func tryAgainButton() throws -> InspectableView<ViewType.Button> {
         try view(ViewType.Button.self, withId: AccessibilityID.retryButton)
     }

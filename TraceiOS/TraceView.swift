@@ -33,6 +33,9 @@ public struct TraceView<PreparedPhoto: Sendable>: View {
             TextEditor(text: $model.text)
                 .accessibilityIdentifier(AccessibilityID.textEditor)
 
+            Button("Add photo", systemImage: "camera", action: model.requestPhoto)
+                .accessibilityIdentifier(AccessibilityID.addPhotoButton)
+
             if let errorMessage = model.errorMessage {
                 Text(errorMessage)
                     .accessibilityIdentifier(AccessibilityID.errorMessage)

@@ -670,6 +670,21 @@ struct TraceViewTests {
         #expect(spy.messages.last == .close)
     }
 
+    // MARK: - Additional Photo
+
+    @Test
+    func addPhoto_requestsCameraAndChangesNothingElse() throws {
+        let (sut, spy) = makeSUT()
+        try sut.callOnAppear()
+        completePhotoSaving(on: spy)
+        let messagesBeforeTap = spy.messages
+
+        try sut.addPhotoButton().tap()
+
+        #expect(spy.messages == messagesBeforeTap + [.openCamera])
+        #expect(sut.errorMessage() == nil)
+    }
+
     // MARK: - Memory
 
     @Test(arguments: [PendingStep.preparation, .traceSave, .photoSave, .photoBlockRemoval])
@@ -710,6 +725,7 @@ struct TraceViewTests {
         TraceViewModel(
             firstPhoto: firstPhoto,
             autosave: makeAutosave(spy: spy, scheduler: scheduler),
+            onAddPhoto: spy.openCamera,
             onClose: spy.close
         )
     }
@@ -798,6 +814,7 @@ struct TraceViewTests {
             case addText(String)
             case replaceText(String)
             case removeText
+            case openCamera
             case close
         }
 
@@ -840,6 +857,10 @@ struct TraceViewTests {
 
         func removeText() throws {
             messages.append(.removeText)
+        }
+
+        func openCamera() {
+            messages.append(.openCamera)
         }
 
         func close() {

@@ -20,6 +20,7 @@ public final class TraceViewModel<PreparedPhoto: Sendable> {
 
     private let firstPhoto: PhotoSave<PreparedPhoto>
     @ObservationIgnored private let autosave: DraftAutosave
+    private let onAddPhoto: () -> Void
     private let onClose: () -> Void
     private var isClosed = false
     private var hasTextSaveFailed = false
@@ -70,10 +71,12 @@ public final class TraceViewModel<PreparedPhoto: Sendable> {
     public init(
         firstPhoto: PhotoSave<PreparedPhoto>,
         autosave: DraftAutosave,
+        onAddPhoto: @escaping () -> Void,
         onClose: @escaping () -> Void
     ) {
         self.firstPhoto = firstPhoto
         self.autosave = autosave
+        self.onAddPhoto = onAddPhoto
         self.onClose = onClose
         firstPhoto.onSaved = { [weak self] in
             self?.firstPhotoDidSave()
@@ -109,6 +112,10 @@ public final class TraceViewModel<PreparedPhoto: Sendable> {
     func persistTextChanges() {
         guard canSaveText else { return }
         autosave.persistChanges(text)
+    }
+
+    func requestPhoto() {
+        onAddPhoto()
     }
 
     func requestLeave() {
