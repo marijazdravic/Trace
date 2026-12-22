@@ -532,6 +532,22 @@ struct TraceViewTests {
         #expect(sut.leaveWarning() == "The photo and your text will be lost.")
     }
 
+    @Test
+    func leaveWithoutSavingAfterHomeTextSaveFailure_closesWithoutSavingOrRemoving() throws {
+        let (sut, spy) = makeSUT()
+        spy.textAddResults = [.failure(anyNSError())]
+        try sut.callOnAppear()
+        completePhotoSaving(on: spy)
+        try sut.typeText(anyEdit())
+        try sut.tapHome()
+        let messagesBeforeLeaving = spy.messages
+        try sut.tapLeave()
+
+        try sut.tapLeaveWithoutSaving()
+
+        #expect(spy.messages == messagesBeforeLeaving + [.close])
+    }
+
     // MARK: - Memory
 
     @Test(arguments: [PendingStep.preparation, .traceSave, .photoSave, .photoBlockRemoval])

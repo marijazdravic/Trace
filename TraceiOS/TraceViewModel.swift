@@ -156,6 +156,8 @@ public final class TraceViewModel<PreparedPhoto> {
             close()
         case .photoSaveFailed:
             startRemovingPhotoBlock()
+        case .saved where hasTextSaveFailed:
+            close()
         case .notStarted, .preparing, .savingTrace, .savingPhoto, .saved, .removingPhotoBlock, .photoBlockRemovalFailed, .closed:
             break
         }
