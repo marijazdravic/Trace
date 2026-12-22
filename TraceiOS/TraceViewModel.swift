@@ -17,6 +17,7 @@ public final class TraceViewModel<PreparedPhoto: Sendable> {
     private static var unsavedPhotoWarning: String { "The photo will be lost." }
     private static var unsavedPhotoAndTextWarning: String { "The photo and your text will be lost." }
     private static var unsavedTextWarning: String { "Your text changes will be lost." }
+    private static var unsavedNewPhotoWarning: String { "The new photo will be lost." }
 
     private let firstPhoto: PhotoSave<PreparedPhoto>
     private var additionalPhotos = [PhotoSave<PreparedPhoto>]()
@@ -52,17 +53,20 @@ public final class TraceViewModel<PreparedPhoto: Sendable> {
 
     var canLeave: Bool {
         guard !isClosed else { return false }
-        if firstPhoto.hasSaveFailed {
+        if photos.contains(where: \.hasSaveFailed) {
             return true
         }
         return firstPhoto.isSaved && hasTextSaveFailed
     }
 
     var leaveWarning: String {
-        if firstPhoto.isSaved {
-            return Self.unsavedTextWarning
+        guard firstPhoto.isSaved else {
+            return TextContent(text) == nil ? Self.unsavedPhotoWarning : Self.unsavedPhotoAndTextWarning
         }
-        return TextContent(text) == nil ? Self.unsavedPhotoWarning : Self.unsavedPhotoAndTextWarning
+        if additionalPhotos.contains(where: \.hasSaveFailed) {
+            return Self.unsavedNewPhotoWarning
+        }
+        return Self.unsavedTextWarning
     }
 
     var canAddPhoto: Bool {
