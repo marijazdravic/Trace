@@ -309,6 +309,23 @@ struct CaptureViewComposerTests {
         expectCamera(isShown: true, in: sut)
     }
 
+    @Test
+    func cancelInCameraOverTraceScreen_returnsToTheSameUnchangedTrace() throws {
+        let store = TraceScreenStoreSpy()
+        let sut = makeSUT(traceStore: store)
+        try sut.tapButton(withId: AccessibilityID.photoOption)
+        try sut.usePhoto(anyImage())
+        try sut.callTraceScreenOnAppear()
+        try sut.tapButton(withId: AccessibilityID.addPhotoButton)
+        let messagesBeforeCancel = store.messages
+
+        try sut.camera().makeCoordinator().imagePickerControllerDidCancel(UIImagePickerController())
+
+        expectCamera(isShown: false, in: sut)
+        expectTraceScreen(isShown: true, in: sut)
+        #expect(store.messages == messagesBeforeCancel)
+    }
+
     // MARK: - Helpers
 
     private func makeSUT(

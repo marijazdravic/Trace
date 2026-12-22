@@ -52,6 +52,10 @@ final class CaptureNavigation {
         cameraOverTrace = CameraCover(camera: camera)
     }
 
+    func dismissCameraOverTrace() {
+        cameraOverTrace = nil
+    }
+
     func dismissCover() {
         cover = nil
     }
