@@ -349,6 +349,19 @@ struct TraceViewTests {
     }
 
     @Test
+    func clearingUnsavedText_removesNothing() throws {
+        let (sut, spy) = makeSUT()
+        try sut.callOnAppear()
+        completePhotoSaving(on: spy)
+        let messagesBeforeTyping = spy.messages
+
+        try sut.typeText(anyEdit())
+        try sut.typeText(emptyText())
+
+        #expect(spy.messages == messagesBeforeTyping)
+    }
+
+    @Test
     func textAfterClearing_addsTextBlockAgain() throws {
         let scheduler = TestScheduler()
         let (sut, spy) = makeSUT(scheduler: scheduler)
