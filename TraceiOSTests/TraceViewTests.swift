@@ -987,6 +987,23 @@ struct TraceViewTests {
     }
 
     @Test
+    func leaveAfterHomeTextSaveFailureAndAddedPhotoFailure_warnsAboutBoth() throws {
+        let (sut, viewModel, spy) = makeScreen()
+        let addedPhoto = TraceViewSpy()
+        spy.textAddResults = [.failure(anyNSError())]
+        try sut.callOnAppear()
+        completePhotoSaving(on: spy)
+        try sut.typeText(anyEdit())
+        try sut.tapHome()
+        viewModel.addPhoto(makePhotoSave(capturedImage: Image("added image"), spy: addedPhoto))
+        fail(.photoSave, on: addedPhoto)
+
+        try sut.tapLeave()
+
+        #expect(sut.leaveWarning() == "The new photo and your text changes will be lost.")
+    }
+
+    @Test
     func addPhotoTappedAfterClosing_doesNotRequestCamera() throws {
         let (sut, spy) = makeSUT()
         try sut.callOnAppear()
