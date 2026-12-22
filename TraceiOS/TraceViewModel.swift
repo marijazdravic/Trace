@@ -35,8 +35,7 @@ public final class TraceViewModel<PreparedPhoto> {
     private let saveTrace: (@escaping Completion<Void>) -> Void
     private let savePhoto: (PreparedPhoto, @escaping Completion<Void>) -> Void
     private let removePhotoBlock: (@escaping Completion<Void>) -> Void
-    private let addText: (TextContent) throws -> Void
-    private let removeText: () throws -> Void
+    @ObservationIgnored private let autosave: DraftAutosave
     private let onClose: () -> Void
     private var state = State.notStarted
     var isConfirmingLeave = false
@@ -72,6 +71,8 @@ public final class TraceViewModel<PreparedPhoto> {
         removePhotoBlock: @escaping (@escaping Completion<Void>) -> Void,
         addText: @escaping (TextContent) throws -> Void,
         removeText: @escaping () throws -> Void,
+        schedule: @escaping ScheduleDraftSave,
+        currentTime: @escaping () -> ContinuousClock.Instant,
         onClose: @escaping () -> Void
     ) {
         self.capturedImage = capturedImage
@@ -79,8 +80,13 @@ public final class TraceViewModel<PreparedPhoto> {
         self.saveTrace = saveTrace
         self.savePhoto = savePhoto
         self.removePhotoBlock = removePhotoBlock
-        self.addText = addText
-        self.removeText = removeText
+        self.autosave = DraftAutosave(
+            initialText: "",
+            save: addText,
+            discard: removeText,
+            schedule: schedule,
+            currentTime: currentTime
+        )
         self.onClose = onClose
     }
 
@@ -188,19 +194,13 @@ public final class TraceViewModel<PreparedPhoto> {
         switch result {
         case .success:
             state = .saved
-            saveText()
+            autosave.persistChanges(text)
         case .failure:
             state = .photoSaveFailed(preparedPhoto)
         }
     }
 
     private func textDidChange() {
-        guard TextContent(text) == nil else { return }
-        try? removeText()
-    }
-
-    private func saveText() {
-        guard let content = TextContent(text) else { return }
-        try? addText(content)
+        autosave.textDidChange(text)
     }
 }

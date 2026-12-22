@@ -282,6 +282,23 @@ struct TraceViewTests {
     }
 
     @Test
+    func textTypedAfterPhotoIsSaved_isSavedAfterAutosavePause() throws {
+        let scheduler = TestScheduler()
+        let (sut, spy) = makeSUT(scheduler: scheduler)
+        try sut.callOnAppear()
+        completePhotoSaving(on: spy)
+        let messagesBeforeTyping = spy.messages
+
+        try sut.typeText(anyEdit())
+        #expect(spy.messages == messagesBeforeTyping)
+
+        withExtendedLifetime(sut) {
+            scheduler.advance(by: .seconds(1))
+        }
+        #expect(spy.messages == messagesBeforeTyping + [.addText(anyEdit())])
+    }
+
+    @Test
     func clearingSavedText_removesTextBlock() throws {
         let (sut, spy) = makeSUT()
         try sut.callOnAppear()
@@ -312,13 +329,20 @@ struct TraceViewTests {
 
     // MARK: - Helpers
 
-    private func makeSUT(capturedImage: Image = Image("captured image")) -> (sut: TraceView<PreparedPhotoStub>, spy: TraceViewSpy) {
+    private func makeSUT(
+        capturedImage: Image = Image("captured image"),
+        scheduler: TestScheduler = TestScheduler()
+    ) -> (sut: TraceView<PreparedPhotoStub>, spy: TraceViewSpy) {
         let spy = TraceViewSpy()
-        let sut = TraceView(model: makeViewModel(capturedImage: capturedImage, spy: spy))
+        let sut = TraceView(model: makeViewModel(capturedImage: capturedImage, spy: spy, scheduler: scheduler))
         return (sut, spy)
     }
 
-    private func makeViewModel(capturedImage: Image, spy: TraceViewSpy) -> TraceViewModel<PreparedPhotoStub> {
+    private func makeViewModel(
+        capturedImage: Image,
+        spy: TraceViewSpy,
+        scheduler: TestScheduler = TestScheduler()
+    ) -> TraceViewModel<PreparedPhotoStub> {
         TraceViewModel(
             capturedImage: capturedImage,
             prepare: spy.prepare,
@@ -327,6 +351,8 @@ struct TraceViewTests {
             removePhotoBlock: spy.removePhotoBlock,
             addText: spy.addText,
             removeText: spy.removeText,
+            schedule: scheduler.schedule,
+            currentTime: { scheduler.currentInstant },
             onClose: spy.close
         )
     }
