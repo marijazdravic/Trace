@@ -37,5 +37,8 @@ struct CaptureRootView: View {
                     .ignoresSafeArea()
             }
         }
+        .alert("The camera isn't available.", isPresented: $navigation.isShowingCameraError) {
+            Button("OK", role: .cancel) {}
+        }
     }
 }

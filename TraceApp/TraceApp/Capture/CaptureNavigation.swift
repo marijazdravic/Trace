@@ -34,6 +34,11 @@ enum CaptureCover: Identifiable {
 final class CaptureNavigation {
     var route: CaptureRoute?
     var cover: CaptureCover?
+    var isShowingCameraError = false
+
+    func showCameraError() {
+        isShowingCameraError = true
+    }
 
     func showCamera(_ camera: CameraView) {
         cover = .camera(camera)

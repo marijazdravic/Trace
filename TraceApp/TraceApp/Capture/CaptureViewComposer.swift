@@ -56,6 +56,8 @@ final class CaptureViewComposer {
                         showCamera()
                     }
                 }
+            case .denied, .unavailable:
+                navigation.showCameraError()
             }
         }
 

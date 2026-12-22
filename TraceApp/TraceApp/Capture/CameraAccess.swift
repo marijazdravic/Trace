@@ -8,4 +8,6 @@
 enum CameraAccess {
     case authorized
     case notDetermined
+    case denied
+    case unavailable
 }

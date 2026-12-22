@@ -227,6 +227,16 @@ struct CaptureViewComposerTests {
         expectCamera(isShown: true, in: sut)
     }
 
+    @Test(arguments: [CameraAccess.denied, .unavailable])
+    func tapPhoto_withoutCameraAccess_showsCameraError(access: CameraAccess) throws {
+        let sut = makeSUT(cameraAccess: { access })
+
+        try sut.tapButton(withId: AccessibilityID.photoOption)
+
+        expectCamera(isShown: false, in: sut)
+        #expect(sut.cameraErrorMessage() == "The camera isn't available.")
+    }
+
     // MARK: - Helpers
 
     private func makeSUT(
@@ -273,6 +283,10 @@ struct CaptureViewComposerTests {
 private extension View {
     func typeText(_ text: String) throws {
         try textEditor().setInput(text)
+    }
+
+    func cameraErrorMessage() -> String? {
+        try? inspect().find(ViewType.Alert.self).title().string()
     }
 }
 
