@@ -486,6 +486,26 @@ struct TraceViewTests {
         #expect(sut.errorMessage() == "Could not save the text.")
     }
 
+    @Test
+    func homePhotoSaveFailure_staysOpenUntilTryAgainSavesPhoto() throws {
+        let (sut, spy) = makeSUT()
+        try sut.callOnAppear()
+        spy.completePreparation(with: .success(PreparedPhotoStub()))
+        spy.completeTraceSave(with: .success(()))
+        try sut.tapHome()
+
+        spy.completePhotoSave(with: .failure(anyNSError()))
+        #expect(!sut.showsProgress())
+        #expect(sut.errorMessage() == "Could not save the photo.")
+        #expect(!spy.messages.contains(.close))
+
+        try sut.tryAgainButton().tap()
+        #expect(sut.showsProgress())
+
+        spy.completePhotoSave(with: .success(()), at: 1)
+        #expect(spy.messages.last == .close)
+    }
+
     // MARK: - Memory
 
     @Test(arguments: [PendingStep.preparation, .traceSave, .photoSave, .photoBlockRemoval])

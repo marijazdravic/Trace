@@ -40,7 +40,7 @@ public final class TraceViewModel<PreparedPhoto> {
     private let onClose: () -> Void
     private var state = State.notStarted
     private var hasTextSaveFailed = false
-    private(set) var isWaitingToGoHome = false
+    private var isHomeRequested = false
     var isConfirmingLeave = false
     var text = "" {
         didSet { textDidChange() }
@@ -57,6 +57,10 @@ public final class TraceViewModel<PreparedPhoto> {
         case .notStarted, .preparing, .savingTrace, .savingPhoto, .removingPhotoBlock, .closed:
             nil
         }
+    }
+
+    var isWaitingToGoHome: Bool {
+        isHomeRequested && errorMessage == nil
     }
 
     var canLeave: Bool {
@@ -120,7 +124,7 @@ public final class TraceViewModel<PreparedPhoto> {
     }
 
     func goHome() {
-        isWaitingToGoHome = true
+        isHomeRequested = true
         guard case .saved = state else { return }
         saveTextThenClose()
     }
@@ -218,7 +222,7 @@ public final class TraceViewModel<PreparedPhoto> {
         switch result {
         case .success:
             state = .saved
-            if isWaitingToGoHome {
+            if isHomeRequested {
                 saveTextThenClose()
             } else {
                 autosave.persistChanges(text)
