@@ -717,6 +717,20 @@ struct TraceViewTests {
     }
 
     @Test
+    func addPhoto_isUnavailableWhileAddedPhotoSaves() throws {
+        let (sut, viewModel, spy) = makeScreen()
+        let addedPhoto = TraceViewSpy()
+        try sut.callOnAppear()
+        completePhotoSaving(on: spy)
+
+        viewModel.addPhoto(makePhotoSave(capturedImage: Image("added image"), spy: addedPhoto))
+        #expect(try sut.addPhotoButton().isDisabled())
+
+        completePhotoSaving(on: addedPhoto)
+        #expect(try !sut.addPhotoButton().isDisabled())
+    }
+
+    @Test
     func addPhotoTappedAfterClosing_doesNotRequestCamera() throws {
         let (sut, spy) = makeSUT()
         try sut.callOnAppear()

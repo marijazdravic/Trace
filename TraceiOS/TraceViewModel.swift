@@ -66,7 +66,7 @@ public final class TraceViewModel<PreparedPhoto: Sendable> {
     }
 
     var canAddPhoto: Bool {
-        firstPhoto.isSaved && !isClosed
+        photos.allSatisfy(\.isSaved) && !isClosed
     }
 
     private var canSaveText: Bool {
