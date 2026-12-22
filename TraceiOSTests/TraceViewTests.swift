@@ -316,6 +316,26 @@ struct TraceViewTests {
     }
 
     @Test
+    func laterTextSave_replacesTextOfSavedBlock() throws {
+        let scheduler = TestScheduler()
+        let (sut, spy) = makeSUT(scheduler: scheduler)
+        try sut.callOnAppear()
+        completePhotoSaving(on: spy)
+        try sut.typeText(anyEdit())
+        withExtendedLifetime(sut) {
+            scheduler.advance(by: .seconds(1))
+        }
+        let messagesAfterFirstSave = spy.messages
+
+        try sut.typeText(anotherEdit())
+        withExtendedLifetime(sut) {
+            scheduler.advance(by: .seconds(1))
+        }
+
+        #expect(spy.messages == messagesAfterFirstSave + [.replaceText(anotherEdit())])
+    }
+
+    @Test
     func clearingSavedText_removesTextBlock() throws {
         let (sut, spy) = makeSUT()
         try sut.callOnAppear()
@@ -367,6 +387,7 @@ struct TraceViewTests {
             savePhoto: spy.savePhoto,
             removePhotoBlock: spy.removePhotoBlock,
             addText: spy.addText,
+            replaceText: spy.replaceText,
             removeText: spy.removeText,
             schedule: scheduler.schedule,
             currentTime: { scheduler.currentInstant },
@@ -435,6 +456,7 @@ struct TraceViewTests {
             case savePhoto(PreparedPhotoStub)
             case removePhotoBlock
             case addText(String)
+            case replaceText(String)
             case removeText
             case close
         }
@@ -467,6 +489,10 @@ struct TraceViewTests {
 
         func addText(_ text: TextContent) throws {
             messages.append(.addText(text.text))
+        }
+
+        func replaceText(_ text: TextContent) throws {
+            messages.append(.replaceText(text.text))
         }
 
         func removeText() throws {
