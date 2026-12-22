@@ -114,7 +114,12 @@ struct RootViewComposerTests {
     // MARK: - Helpers
 
     private func makeSUT(openStore: @escaping () throws -> CaptureStore) -> some View {
-        RootViewComposer.composeRootView(openStore: openStore)
+        RootViewComposer.composeRootView(
+            openStore: openStore,
+            cameraAccess: { .authorized },
+            requestCameraAccess: { _ in },
+            backgroundWork: ImmediateBackgroundWork()
+        )
     }
 
     private func makeCaptureView(store: CaptureStore) throws -> CaptureRootView {
