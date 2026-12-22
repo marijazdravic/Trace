@@ -31,6 +31,7 @@ struct BackgroundWorkTests {
             sut.run({ throw workError }, completion: { continuation.resume(returning: $0) })
         }
 
-        #expect(throws: NSError.self) { try result.get() }
+        let deliveredError = #expect(throws: NSError.self) { try result.get() }
+        #expect(deliveredError === workError as NSError)
     }
 }
