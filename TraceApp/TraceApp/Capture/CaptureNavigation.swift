@@ -7,6 +7,7 @@
 
 import Observation
 import TraceiOS
+import UIKit
 
 enum CaptureRoute: Identifiable {
     case text(TextCaptureViewModel)
@@ -54,6 +55,12 @@ final class CaptureNavigation {
 
     func dismissCameraOverTrace() {
         cameraOverTrace = nil
+    }
+
+    func addPhotoToTrace(_ image: UIImage) {
+        cameraOverTrace = nil
+        guard case let .trace(screen) = cover else { return }
+        screen.addPhoto(image)
     }
 
     func dismissCover() {
