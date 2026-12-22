@@ -43,7 +43,10 @@ final class CaptureViewComposer {
         }
 
         func showCamera() {
-            navigation.showCamera(CameraView(onCapture: { _ in }, onCancel: {}))
+            navigation.showCamera(CameraView(
+                onCapture: { _ in },
+                onCancel: { [weak navigation] in navigation?.dismissCover() }
+            ))
         }
 
         func openCamera() {

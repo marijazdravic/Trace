@@ -10,6 +10,7 @@ import TraceiOS
 import SwiftUI
 import ViewInspector
 import TraceCore
+import UIKit
 @testable import TraceApp
 
 
@@ -250,6 +251,18 @@ struct CaptureViewComposerTests {
         #expect(sut.cameraErrorMessage() == "The camera isn't available.")
     }
 
+    @Test
+    func cancelInCamera_returnsToCaptureScreenAndSavesNothing() throws {
+        var savedTraces = [Trace]()
+        let sut = makeSUT(save: { savedTraces.append($0) })
+        try sut.tapButton(withId: AccessibilityID.photoOption)
+
+        try sut.camera().makeCoordinator().imagePickerControllerDidCancel(UIImagePickerController())
+
+        expectCamera(isShown: false, in: sut)
+        #expect(savedTraces.isEmpty)
+    }
+
     // MARK: - Helpers
 
     private func makeSUT(
@@ -296,6 +309,10 @@ struct CaptureViewComposerTests {
 private extension View {
     func typeText(_ text: String) throws {
         try textEditor().setInput(text)
+    }
+
+    func camera() throws -> CameraView {
+        try inspect().find(CameraView.self).actualView()
     }
 
     func cameraErrorMessage() -> String? {

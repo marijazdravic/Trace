@@ -36,6 +36,10 @@ final class CaptureNavigation {
     var cover: CaptureCover?
     var isShowingCameraError = false
 
+    func dismissCover() {
+        cover = nil
+    }
+
     func showCameraError() {
         isShowingCameraError = true
     }
