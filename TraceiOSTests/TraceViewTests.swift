@@ -763,6 +763,25 @@ struct TraceViewTests {
     }
 
     @Test
+    func tryAgainAfterAddedPhotoSaveFailure_savesOnlySamePreparedPhoto() throws {
+        let (sut, viewModel, spy) = makeScreen()
+        let addedPhoto = TraceViewSpy()
+        let preparedPhoto = PreparedPhotoStub()
+        try sut.callOnAppear()
+        completePhotoSaving(on: spy)
+        viewModel.addPhoto(makePhotoSave(capturedImage: Image("added image"), spy: addedPhoto))
+        addedPhoto.completePreparation(with: .success(preparedPhoto))
+        addedPhoto.completeBlockSave(with: .success(()))
+        addedPhoto.completePhotoSave(with: .failure(anyNSError()))
+        let messagesBeforeRetry = spy.messages
+
+        try sut.tryAgainButton().tap()
+
+        #expect(addedPhoto.messages == [.prepare, .saveBlock, .savePhoto(preparedPhoto), .savePhoto(preparedPhoto)])
+        #expect(spy.messages == messagesBeforeRetry)
+    }
+
+    @Test
     func addPhotoTappedAfterClosing_doesNotRequestCamera() throws {
         let (sut, spy) = makeSUT()
         try sut.callOnAppear()

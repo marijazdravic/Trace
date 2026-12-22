@@ -102,8 +102,8 @@ public final class TraceViewModel<PreparedPhoto: Sendable> {
 
     func tryAgain() {
         guard !isClosed else { return }
-        if firstPhoto.hasSaveFailed || firstPhoto.hasRemovalFailed {
-            firstPhoto.tryAgain()
+        if let failedPhoto = photos.first(where: { $0.hasSaveFailed || $0.hasRemovalFailed }) {
+            failedPhoto.tryAgain()
         } else if canSaveText && hasTextSaveFailed {
             saveTextThenGoHomeIfRequested()
         }
