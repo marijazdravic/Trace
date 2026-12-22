@@ -65,7 +65,7 @@ public final class TraceViewModel<PreparedPhoto: Sendable> {
     }
 
     var canAddPhoto: Bool {
-        firstPhoto.isSaved
+        firstPhoto.isSaved && !isClosed
     }
 
     private var canSaveText: Bool {
@@ -119,6 +119,7 @@ public final class TraceViewModel<PreparedPhoto: Sendable> {
     }
 
     func requestPhoto() {
+        guard canAddPhoto else { return }
         onAddPhoto()
     }
 

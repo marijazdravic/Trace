@@ -696,6 +696,19 @@ struct TraceViewTests {
         #expect(sut.errorMessage() == nil)
     }
 
+    @Test
+    func addPhotoTappedAfterClosing_doesNotRequestCamera() throws {
+        let (sut, spy) = makeSUT()
+        try sut.callOnAppear()
+        completePhotoSaving(on: spy)
+        let addPhotoButton = try sut.addPhotoButton()
+        try sut.tapHome()
+
+        try addPhotoButton.tap()
+
+        #expect(spy.messages.last == .close)
+    }
+
     // MARK: - Memory
 
     @Test(arguments: [PendingStep.preparation, .traceSave, .photoSave, .photoBlockRemoval])
