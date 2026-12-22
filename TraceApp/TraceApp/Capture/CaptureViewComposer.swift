@@ -53,7 +53,9 @@ final class CaptureViewComposer {
                         backgroundWork: backgroundWork,
                         schedule: scheduleDraftSave,
                         currentTime: { ContinuousClock.now },
-                        onAddPhoto: {},
+                        onAddPhoto: { [weak navigation] in
+                            navigation?.showCameraOverTrace(CameraView(onCapture: { _ in }, onCancel: {}))
+                        },
                         onClose: { [weak navigation] in navigation?.dismissCover() }
                     ))
                 },

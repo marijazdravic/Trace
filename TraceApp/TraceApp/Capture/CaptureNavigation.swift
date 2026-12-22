@@ -32,14 +32,24 @@ enum CaptureCover: Identifiable {
     }
 }
 
+struct CameraCover: Identifiable {
+    let id = "camera"
+    let camera: CameraView
+}
+
 @Observable
 final class CaptureNavigation {
     var route: CaptureRoute?
     var cover: CaptureCover?
+    var cameraOverTrace: CameraCover?
     var isShowingCameraError = false
 
     func showTrace(_ screen: TraceScreen) {
         cover = .trace(screen)
+    }
+
+    func showCameraOverTrace(_ camera: CameraView) {
+        cameraOverTrace = CameraCover(camera: camera)
     }
 
     func dismissCover() {

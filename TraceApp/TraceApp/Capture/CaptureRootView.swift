@@ -37,6 +37,10 @@ struct CaptureRootView: View {
                     .ignoresSafeArea()
             case .trace(let screen):
                 TraceView(model: screen.viewModel)
+                    .fullScreenCover(item: $navigation.cameraOverTrace) { cover in
+                        cover.camera
+                            .ignoresSafeArea()
+                    }
             }
         }
         .alert("The camera isn't available.", isPresented: $navigation.isShowingCameraError) {

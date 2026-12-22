@@ -295,6 +295,20 @@ struct CaptureViewComposerTests {
         expectTraceScreen(isShown: false, in: sut)
     }
 
+    @Test
+    func addPhotoOnTraceScreen_opensCameraOverIt() throws {
+        let sut = makeSUT()
+        try sut.tapButton(withId: AccessibilityID.photoOption)
+        try sut.usePhoto(anyImage())
+        try sut.callTraceScreenOnAppear()
+        expectCamera(isShown: false, in: sut)
+
+        try sut.tapButton(withId: AccessibilityID.addPhotoButton)
+
+        expectTraceScreen(isShown: true, in: sut)
+        expectCamera(isShown: true, in: sut)
+    }
+
     // MARK: - Helpers
 
     private func makeSUT(
