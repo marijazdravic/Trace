@@ -88,6 +88,18 @@ struct RemoveBlockUseCaseTests {
         }
     }
 
+    @Test
+    func removeBlock_failsOnBlockDeletionError() {
+        let blockToRemove = anyLocalPhotoBlock()
+        let (sut, store) = makeSUT()
+        store.completeRetrieval(with: anyLocalTrace(blocks: [anyLocalTextBlock(), blockToRemove]))
+        store.completeBlockDeletion(with: anyNSError())
+
+        #expect(throws: BlockLoader.RemoveError.failed) {
+            try sut.removeBlock(with: blockToRemove.id)
+        }
+    }
+
     // MARK: - Helpers
 
     private func makeSUT() -> (sut: BlockLoader, store: BlockStoreSpy) {
