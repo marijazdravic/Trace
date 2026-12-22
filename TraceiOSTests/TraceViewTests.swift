@@ -960,6 +960,33 @@ struct TraceViewTests {
     }
 
     @Test
+    func addPhotoWhileAddedPhotoSaves_isRefused() throws {
+        let (sut, viewModel, spy) = makeScreen()
+        let secondPhoto = TraceViewSpy()
+        try sut.callOnAppear()
+        completePhotoSaving(on: spy)
+        viewModel.addPhoto(makePhotoSave(capturedImage: Image("added image"), spy: TraceViewSpy()))
+
+        viewModel.addPhoto(makePhotoSave(capturedImage: Image("second image"), spy: secondPhoto))
+
+        #expect(try sut.shownImages().count == 2)
+        #expect(secondPhoto.messages.isEmpty)
+    }
+
+    @Test
+    func addPhotoAfterClosing_isRefused() throws {
+        let (sut, viewModel, spy) = makeScreen()
+        let addedPhoto = TraceViewSpy()
+        try sut.callOnAppear()
+        completePhotoSaving(on: spy)
+        try sut.tapHome()
+
+        viewModel.addPhoto(makePhotoSave(capturedImage: Image("added image"), spy: addedPhoto))
+
+        #expect(addedPhoto.messages.isEmpty)
+    }
+
+    @Test
     func addPhotoTappedAfterClosing_doesNotRequestCamera() throws {
         let (sut, spy) = makeSUT()
         try sut.callOnAppear()
