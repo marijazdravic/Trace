@@ -10,38 +10,22 @@ import TraceCore
 
 @MainActor
 @Observable
-public final class TraceViewModel<PreparedPhoto> {
-    public typealias Completion<Value> = @MainActor (Result<Value, Error>) -> Void
-
-    private enum State {
-        case notStarted
-        case preparing
-        case preparationFailed
-        case savingTrace(PreparedPhoto)
-        case traceSaveFailed(PreparedPhoto)
-        case savingPhoto(PreparedPhoto)
-        case photoSaveFailed(PreparedPhoto)
-        case saved
-        case removingPhotoBlock
-        case photoBlockRemovalFailed
-        case closed
-    }
-
+public final class TraceViewModel<PreparedPhoto: Sendable> {
     private static var saveErrorMessage: String { "Could not save the photo." }
     private static var removalErrorMessage: String { "Could not remove the photo." }
     private static var textSaveErrorMessage: String { "Could not save the text." }
     private static var unsavedPhotoWarning: String { "The photo will be lost." }
     private static var unsavedPhotoAndTextWarning: String { "The photo and your text will be lost." }
     private static var unsavedTextWarning: String { "Your text changes will be lost." }
+    private static var unsavedNewPhotoWarning: String { "The new photo will be lost." }
+    private static var unsavedNewPhotoAndTextWarning: String { "The new photo and your text changes will be lost." }
 
-    let capturedImage: Image
-    private let prepare: (@escaping Completion<PreparedPhoto>) -> Void
-    private let saveTrace: (@escaping Completion<Void>) -> Void
-    private let savePhoto: (PreparedPhoto, @escaping Completion<Void>) -> Void
-    private let removePhotoBlock: (@escaping Completion<Void>) -> Void
+    private let firstPhoto: PhotoSave<PreparedPhoto>
+    private var additionalPhotos = [PhotoSave<PreparedPhoto>]()
     @ObservationIgnored private let autosave: DraftAutosave
+    private let onAddPhoto: () -> Void
     private let onClose: () -> Void
-    private var state = State.notStarted
+    private var isClosed = false
     private var hasTextSaveFailed = false
     private var isHomeRequested = false
     var isConfirmingLeave = false
@@ -49,17 +33,19 @@ public final class TraceViewModel<PreparedPhoto> {
         didSet { textDidChange() }
     }
 
+    var photos: [PhotoSave<PreparedPhoto>] {
+        [firstPhoto] + additionalPhotos
+    }
+
     var errorMessage: String? {
-        switch state {
-        case .preparationFailed, .traceSaveFailed, .photoSaveFailed:
-            Self.saveErrorMessage
-        case .photoBlockRemovalFailed:
-            Self.removalErrorMessage
-        case .saved:
-            hasTextSaveFailed ? Self.textSaveErrorMessage : nil
-        case .notStarted, .preparing, .savingTrace, .savingPhoto, .removingPhotoBlock, .closed:
-            nil
+        guard !isClosed else { return nil }
+        if photos.contains(where: \.hasSaveFailed) {
+            return Self.saveErrorMessage
         }
+        if photos.contains(where: \.hasRemovalFailed) {
+            return Self.removalErrorMessage
+        }
+        return hasTextSaveFailed ? Self.textSaveErrorMessage : nil
     }
 
     var isWaitingToGoHome: Bool {
@@ -67,93 +53,99 @@ public final class TraceViewModel<PreparedPhoto> {
     }
 
     var canLeave: Bool {
-        switch state {
-        case .preparationFailed, .traceSaveFailed, .photoSaveFailed:
-            true
-        case .saved:
-            hasTextSaveFailed
-        case .notStarted, .preparing, .savingTrace, .savingPhoto, .removingPhotoBlock, .photoBlockRemovalFailed, .closed:
-            false
+        guard !isClosed else { return false }
+        let unsavedPhotos = photos.filter { !$0.isSaved }
+        guard unsavedPhotos.isEmpty else {
+            return unsavedPhotos.allSatisfy(\.hasSaveFailed)
         }
+        return hasTextSaveFailed
     }
 
     var leaveWarning: String {
-        if case .saved = state {
-            return Self.unsavedTextWarning
+        guard firstPhoto.isSaved else {
+            return TextContent(text) == nil ? Self.unsavedPhotoWarning : Self.unsavedPhotoAndTextWarning
         }
-        return TextContent(text) == nil ? Self.unsavedPhotoWarning : Self.unsavedPhotoAndTextWarning
+        if additionalPhotos.contains(where: \.hasSaveFailed) {
+            return autosave.hasUnsavedChanges(text) ? Self.unsavedNewPhotoAndTextWarning : Self.unsavedNewPhotoWarning
+        }
+        return Self.unsavedTextWarning
+    }
+
+    var canAddPhoto: Bool {
+        photos.allSatisfy(\.isSaved) && !isClosed
+    }
+
+    private var failedPhoto: PhotoSave<PreparedPhoto>? {
+        photos.first { $0.hasSaveFailed || $0.hasRemovalFailed }
+    }
+
+    private var canSaveText: Bool {
+        firstPhoto.isSaved && !isClosed
     }
 
     public init(
-        capturedImage: Image,
-        prepare: @escaping (@escaping Completion<PreparedPhoto>) -> Void,
-        saveTrace: @escaping (@escaping Completion<Void>) -> Void,
-        savePhoto: @escaping (PreparedPhoto, @escaping Completion<Void>) -> Void,
-        removePhotoBlock: @escaping (@escaping Completion<Void>) -> Void,
-        addText: @escaping (TextContent) throws -> Void,
-        replaceText: @escaping (TextContent) throws -> Void,
-        removeText: @escaping () throws -> Void,
-        schedule: @escaping ScheduleDraftSave,
-        currentTime: @escaping () -> ContinuousClock.Instant,
+        firstPhoto: PhotoSave<PreparedPhoto>,
+        autosave: DraftAutosave,
+        onAddPhoto: @escaping () -> Void,
         onClose: @escaping () -> Void
     ) {
-        self.capturedImage = capturedImage
-        self.prepare = prepare
-        self.saveTrace = saveTrace
-        self.savePhoto = savePhoto
-        self.removePhotoBlock = removePhotoBlock
-        let textBlock = TextBlockOperations(addText: addText, replaceText: replaceText, removeText: removeText)
-        self.autosave = DraftAutosave(
-            initialText: "",
-            save: textBlock.save,
-            discard: textBlock.remove,
-            schedule: schedule,
-            currentTime: currentTime
-        )
+        self.firstPhoto = firstPhoto
+        self.autosave = autosave
+        self.onAddPhoto = onAddPhoto
         self.onClose = onClose
+        firstPhoto.onSaved = { [weak self] in
+            self?.firstPhotoDidSave()
+        }
+        firstPhoto.onDiscarded = { [weak self] in
+            self?.close()
+        }
     }
 
     func startSaving() {
-        guard case .notStarted = state else { return }
-        startPreparing()
+        firstPhoto.start()
+    }
+
+    public func addPhoto(_ photo: PhotoSave<PreparedPhoto>) {
+        guard canAddPhoto else { return }
+        isHomeRequested = false
+        additionalPhotos.append(photo)
+        photo.onSaved = { [weak self] in
+            self?.continueGoingHome()
+        }
+        photo.onDiscarded = { [weak self] in
+            self?.close()
+        }
+        photo.start()
     }
 
     func tryAgain() {
-        switch state {
-        case .preparationFailed:
-            startPreparing()
-        case let .traceSaveFailed(preparedPhoto):
-            startSavingTrace(preparedPhoto)
-        case let .photoSaveFailed(preparedPhoto):
-            startSavingPhoto(preparedPhoto)
-        case .photoBlockRemovalFailed:
-            startRemovingPhotoBlock()
-        case .saved where hasTextSaveFailed:
-            saveTextThenGoHomeIfRequested()
-        case .notStarted, .preparing, .savingTrace, .savingPhoto, .saved, .removingPhotoBlock, .closed:
-            break
+        guard !isClosed else { return }
+        if let failedPhoto {
+            failedPhoto.tryAgain()
+        } else if canSaveText && hasTextSaveFailed {
+            retryTextSave()
         }
     }
 
     func goHome() {
+        guard !isClosed else { return }
         isHomeRequested = true
-        switch state {
-        case .saved:
-            saveTextThenGoHomeIfRequested()
-        case .preparationFailed, .traceSaveFailed, .photoSaveFailed, .photoBlockRemovalFailed:
-            tryAgain()
-        case .notStarted, .preparing, .savingTrace, .savingPhoto, .removingPhotoBlock, .closed:
-            break
-        }
+        failedPhoto?.tryAgain()
+        continueGoingHome()
     }
 
     func persistTextChanges() {
-        guard case .saved = state else { return }
+        guard canSaveText else { return }
         autosave.persistChanges(text)
     }
 
+    func requestPhoto() {
+        guard canAddPhoto else { return }
+        onAddPhoto()
+    }
+
     func requestLeave() {
-        isConfirmingLeave = true
+        isConfirmingLeave = canLeave
     }
 
     func stay() {
@@ -163,108 +155,56 @@ public final class TraceViewModel<PreparedPhoto> {
 
     func leaveWithoutSaving() {
         isConfirmingLeave = false
-        switch state {
-        case .preparationFailed, .traceSaveFailed:
+        guard canLeave else { return }
+        if let failedPhoto = photos.first(where: \.hasSaveFailed) {
+            failedPhoto.discard()
+        } else {
             close()
-        case .photoSaveFailed:
-            startRemovingPhotoBlock()
-        case .saved where hasTextSaveFailed:
-            close()
-        case .notStarted, .preparing, .savingTrace, .savingPhoto, .saved, .removingPhotoBlock, .photoBlockRemovalFailed, .closed:
-            break
         }
     }
 
-    private func startRemovingPhotoBlock() {
-        state = .removingPhotoBlock
-        removePhotoBlock { [weak self] result in
-            self?.photoBlockRemovalDidFinish(with: result)
+    private func firstPhotoDidSave() {
+        if isHomeRequested {
+            continueGoingHome()
+        } else {
+            autosave.persistChanges(text)
         }
     }
 
-    private func photoBlockRemovalDidFinish(with result: Result<Void, Error>) {
-        switch result {
-        case .success:
-            close()
-        case .failure:
-            state = .photoBlockRemovalFailed
+    private func retryTextSave() {
+        if isHomeRequested {
+            continueGoingHome()
+        } else {
+            saveTextReportingFailure()
         }
     }
 
-    private func saveTextThenGoHomeIfRequested() {
+    private func continueGoingHome() {
+        guard isHomeRequested, !isClosed else { return }
+        if firstPhoto.isSaved {
+            saveTextReportingFailure()
+        }
+        guard !hasTextSaveFailed, photos.allSatisfy(\.isSaved) else { return }
+        close()
+    }
+
+    private func saveTextReportingFailure() {
         do {
             try autosave.saveChanges(text)
+            hasTextSaveFailed = false
         } catch {
             hasTextSaveFailed = true
-            return
-        }
-        hasTextSaveFailed = false
-        if isHomeRequested {
-            close()
         }
     }
 
     private func close() {
-        state = .closed
+        isClosed = true
         autosave.cancelPendingSave()
         onClose()
     }
 
-    private func startPreparing() {
-        state = .preparing
-        prepare { [weak self] result in
-            self?.preparationDidFinish(with: result)
-        }
-    }
-
-    private func preparationDidFinish(with result: Result<PreparedPhoto, Error>) {
-        switch result {
-        case let .success(preparedPhoto):
-            startSavingTrace(preparedPhoto)
-        case .failure:
-            state = .preparationFailed
-        }
-    }
-
-    private func startSavingTrace(_ preparedPhoto: PreparedPhoto) {
-        state = .savingTrace(preparedPhoto)
-        saveTrace { [weak self] result in
-            self?.traceSaveDidFinish(with: result, preparedPhoto: preparedPhoto)
-        }
-    }
-
-    private func traceSaveDidFinish(with result: Result<Void, Error>, preparedPhoto: PreparedPhoto) {
-        switch result {
-        case .success:
-            startSavingPhoto(preparedPhoto)
-        case .failure:
-            state = .traceSaveFailed(preparedPhoto)
-        }
-    }
-
-    private func startSavingPhoto(_ preparedPhoto: PreparedPhoto) {
-        state = .savingPhoto(preparedPhoto)
-        savePhoto(preparedPhoto) { [weak self] result in
-            self?.photoSaveDidFinish(with: result, preparedPhoto: preparedPhoto)
-        }
-    }
-
-    private func photoSaveDidFinish(with result: Result<Void, Error>, preparedPhoto: PreparedPhoto) {
-        switch result {
-        case .success:
-            state = .saved
-            if isHomeRequested {
-                saveTextThenGoHomeIfRequested()
-            } else {
-                autosave.persistChanges(text)
-            }
-        case .failure:
-            state = .photoSaveFailed(preparedPhoto)
-        }
-    }
-
     private func textDidChange() {
-        guard case .saved = state else { return }
+        guard canSaveText else { return }
         autosave.textDidChange(text)
     }
 }

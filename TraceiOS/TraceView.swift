@@ -7,7 +7,7 @@
 
 import SwiftUI
 
-public struct TraceView<PreparedPhoto>: View {
+public struct TraceView<PreparedPhoto: Sendable>: View {
     @Bindable private var model: TraceViewModel<PreparedPhoto>
     @Environment(\.scenePhase) private var scenePhase
 
@@ -25,13 +25,19 @@ public struct TraceView<PreparedPhoto>: View {
                     .accessibilityIdentifier(AccessibilityID.progressIndicator)
             }
 
-            model.capturedImage
-                .resizable()
-                .scaledToFit()
-                .accessibilityIdentifier(AccessibilityID.capturedImage)
+            ForEach(model.photos) { photo in
+                photo.capturedImage
+                    .resizable()
+                    .scaledToFit()
+                    .accessibilityIdentifier(AccessibilityID.capturedImage)
+            }
 
             TextEditor(text: $model.text)
                 .accessibilityIdentifier(AccessibilityID.textEditor)
+
+            Button("Add photo", systemImage: "camera", action: model.requestPhoto)
+                .disabled(!model.canAddPhoto)
+                .accessibilityIdentifier(AccessibilityID.addPhotoButton)
 
             if let errorMessage = model.errorMessage {
                 Text(errorMessage)
