@@ -31,6 +31,7 @@ public final class TraceViewModel<PreparedPhoto> {
     private static var removalErrorMessage: String { "Could not remove the photo." }
     private static var textSaveErrorMessage: String { "Could not save the text." }
     private static var unsavedPhotoWarning: String { "The photo will be lost." }
+    private static var unsavedPhotoAndTextWarning: String { "The photo and your text will be lost." }
     private static var unsavedTextWarning: String { "Your text changes will be lost." }
 
     let capturedImage: Image
@@ -77,8 +78,10 @@ public final class TraceViewModel<PreparedPhoto> {
     }
 
     var leaveWarning: String {
-        guard case .saved = state else { return Self.unsavedPhotoWarning }
-        return Self.unsavedTextWarning
+        if case .saved = state {
+            return Self.unsavedTextWarning
+        }
+        return TextContent(text) == nil ? Self.unsavedPhotoWarning : Self.unsavedPhotoAndTextWarning
     }
 
     public init(
