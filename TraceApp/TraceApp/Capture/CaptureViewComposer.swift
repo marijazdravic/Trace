@@ -54,7 +54,7 @@ final class CaptureViewComposer {
                         schedule: scheduleDraftSave,
                         currentTime: { ContinuousClock.now },
                         onAddPhoto: {},
-                        onClose: {}
+                        onClose: { [weak navigation] in navigation?.dismissCover() }
                     ))
                 },
                 onCancel: { [weak navigation] in navigation?.dismissCover() }

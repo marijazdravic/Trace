@@ -283,6 +283,18 @@ struct CaptureViewComposerTests {
         #expect(draftRequestCount == 0)
     }
 
+    @Test
+    func home_closesTraceScreenAfterThePhotoIsSaved() throws {
+        let sut = makeSUT()
+        try sut.tapButton(withId: AccessibilityID.photoOption)
+        try sut.usePhoto(anyImage())
+        try sut.callTraceScreenOnAppear()
+
+        try sut.tapButton(withId: AccessibilityID.homeButton)
+
+        expectTraceScreen(isShown: false, in: sut)
+    }
+
     // MARK: - Helpers
 
     private func makeSUT(
@@ -305,6 +317,15 @@ struct CaptureViewComposerTests {
             traceStore: traceStore,
             backgroundWork: backgroundWork
         )
+    }
+
+    private func expectTraceScreen(
+        isShown: Bool,
+        in sut: some View,
+        sourceLocation: SourceLocation = #_sourceLocation
+    ) {
+        let isFound = (try? sut.inspect().find(TraceView<PreparedPhoto>.self)) != nil
+        #expect(isFound == isShown, sourceLocation: sourceLocation)
     }
 
     private func expectCamera(
@@ -337,6 +358,17 @@ private extension View {
 
     func camera() throws -> CameraView {
         try inspect().find(CameraView.self).actualView()
+    }
+
+    func usePhoto(_ image: UIImage) throws {
+        try camera().makeCoordinator().imagePickerController(
+            UIImagePickerController(),
+            didFinishPickingMediaWithInfo: [.originalImage: image]
+        )
+    }
+
+    func callTraceScreenOnAppear() throws {
+        try inspect().find(TraceView<PreparedPhoto>.self).vStack().callOnAppear()
     }
 
     func cameraErrorMessage() -> String? {
