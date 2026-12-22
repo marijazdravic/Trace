@@ -372,7 +372,7 @@ struct SwiftDataTraceStoreTests {
         #expect(retrieved.contains(secondTrace))
     }
 
-    @Test
+    @Test @MainActor
     func store_canBeUsedFromABackgroundTaskAndTheMainActor() async throws {
         let sut = try SwiftDataStore(configuration: ModelConfiguration(isStoredInMemoryOnly: true))
 
