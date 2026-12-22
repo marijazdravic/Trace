@@ -94,12 +94,15 @@ struct TraceViewComposerTests {
     }
 
     @Test
-    func preparationAndPhotoSave_runInTheBackgroundAfterTheScreenAppears() throws {
+    func preparationTraceSaveAndPhotoSave_runInTheBackgroundAfterTheScreenAppears() throws {
         let store = TraceScreenStoreSpy()
         let backgroundWork = PendingBackgroundWork()
         let sut = makeSUT(store: store, backgroundWork: backgroundWork)
 
         try sut.callOnAppear()
+        #expect(store.messages.isEmpty)
+
+        backgroundWork.runPendingWork()
         #expect(store.messages.isEmpty)
 
         backgroundWork.runPendingWork()

@@ -39,16 +39,17 @@ enum TraceViewComposer {
         let photoBlockID = UUID()
         let createdAt = Date()
         let textBlockID = UUID()
-        let traces = TraceLoader(store: store)
         let blocks = BlockLoader(store: store)
 
         let firstPhoto = photoSave(
             capturedImage: capturedImage,
             blockID: photoBlockID,
-            saveBlock: {
-                let block = Block(id: photoBlockID, createdAt: createdAt, content: .photo)
-                guard let trace = Trace(id: traceID, createdAt: createdAt, blocks: [block]) else { throw InvalidTrace() }
-                try traces.saveTrace(trace: trace)
+            saveBlock: { completion in
+                backgroundWork.run({
+                    let block = Block(id: photoBlockID, createdAt: createdAt, content: .photo)
+                    guard let trace = Trace(id: traceID, createdAt: createdAt, blocks: [block]) else { throw InvalidTrace() }
+                    try TraceLoader(store: store).saveTrace(trace: trace)
+                }, completion: completion)
             },
             store: store,
             backgroundWork: backgroundWork
@@ -75,7 +76,9 @@ enum TraceViewComposer {
             viewModel?.addPhoto(photoSave(
                 capturedImage: image,
                 blockID: addedBlockID,
-                saveBlock: { try blocks.appendPhotoBlock(id: addedBlockID, createdAt: addedAt, toTraceWith: traceID) },
+                saveBlock: { completion in
+                    completion(Result { try blocks.appendPhotoBlock(id: addedBlockID, createdAt: addedAt, toTraceWith: traceID) })
+                },
                 store: store,
                 backgroundWork: backgroundWork
             ))
@@ -85,7 +88,7 @@ enum TraceViewComposer {
     private static func photoSave(
         capturedImage: UIImage,
         blockID: UUID,
-        saveBlock: @escaping () throws -> Void,
+        saveBlock: @escaping (@escaping PhotoSave<PreparedPhoto>.Completion<Void>) -> Void,
         store: TraceScreenStore,
         backgroundWork: BackgroundWork
     ) -> PhotoSave<PreparedPhoto> {
@@ -94,9 +97,7 @@ enum TraceViewComposer {
             prepare: { completion in
                 backgroundWork.run({ try prepare(capturedImage) }, completion: completion)
             },
-            saveBlock: { completion in
-                completion(Result(catching: saveBlock))
-            },
+            saveBlock: saveBlock,
             savePhoto: { preparedPhoto, completion in
                 backgroundWork.run({
                     try PhotoLoader(store: store).save(
