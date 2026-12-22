@@ -372,6 +372,17 @@ struct SwiftDataTraceStoreTests {
         #expect(retrieved.contains(secondTrace))
     }
 
+    @Test
+    func store_canBeUsedFromABackgroundTaskAndTheMainActor() async throws {
+        let sut = try SwiftDataStore(configuration: ModelConfiguration(isStoredInMemoryOnly: true))
+
+        let backgroundTraceCount = try await Task.detached {
+            try sut.retrieve().count
+        }.value
+
+        #expect(try backgroundTraceCount == sut.retrieve().count)
+    }
+
     //MARK: - Helpers
     
     @Test
