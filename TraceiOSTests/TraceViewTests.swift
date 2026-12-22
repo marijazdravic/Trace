@@ -170,7 +170,7 @@ struct TraceViewTests {
     }
 
     @Test
-    func leaveTappedAfterTryAgainStarted_doesNotWarn() throws {
+    func leaveButtonAction_doesNotWarnAfterTryAgainStarted() throws {
         let (sut, spy) = makeSUT()
         try sut.callOnAppear()
         fail(.photoSave, on: spy)
@@ -214,7 +214,7 @@ struct TraceViewTests {
     }
 
     @Test
-    func leaveWithoutSavingTappedTwiceBeforeBlockIsSaved_closesOnce() throws {
+    func leaveWithoutSavingButtonAction_closesOnceWhenActivatedTwiceBeforeBlockIsSaved() throws {
         let (sut, spy) = makeSUT()
         try sut.callOnAppear()
         fail(.preparation, on: spy)
@@ -1004,7 +1004,7 @@ struct TraceViewTests {
     }
 
     @Test
-    func addPhotoTappedAfterClosing_doesNotRequestCamera() throws {
+    func addPhotoButtonAction_doesNotRequestCameraAfterClosing() throws {
         let (sut, spy) = makeSUT()
         try sut.callOnAppear()
         completePhotoSaving(on: spy)

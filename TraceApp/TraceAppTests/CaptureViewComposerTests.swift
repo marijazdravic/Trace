@@ -17,7 +17,7 @@ import UIKit
 struct CaptureViewComposerTests {
     
     @Test
-    func tapText_showsTextCaptureScreen() throws {
+    func textButtonAction_showsTextCaptureScreen() throws {
         let sut = makeSUT()
         
         expectTextCaptureScreen(isShown: false, in: sut)
@@ -28,7 +28,7 @@ struct CaptureViewComposerTests {
     }
     
     @Test
-    func tapText_displaysStoredDraft() throws {
+    func textButtonAction_displaysStoredDraft() throws {
         let draft = anyText()
         let sut = makeSUT(loadDraft: { draft })
 
@@ -38,7 +38,7 @@ struct CaptureViewComposerTests {
     }
 
     @Test
-    func tapText_displaysEmptyEditorWhenNoDraftExists() throws {
+    func textButtonAction_displaysEmptyEditorWhenNoDraftExists() throws {
         let sut = makeSUT(loadDraft: { nil })
 
         try sut.tapButton(withId: AccessibilityID.textOption)
@@ -59,7 +59,7 @@ struct CaptureViewComposerTests {
     }
 
     @Test
-    func tapText_reloadsDraftWhenReopeningEditor() throws {
+    func textButtonAction_reloadsDraftWhenReopeningEditor() throws {
         var draft = anyText()
         let sut = makeSUT(loadDraft: { draft })
         try sut.tapButton(withId: AccessibilityID.textOption)
@@ -206,7 +206,7 @@ struct CaptureViewComposerTests {
     // MARK: - Camera
 
     @Test
-    func tapPhoto_withCameraAccess_showsCamera() throws {
+    func photoButtonAction_showsCameraWithCameraAccess() throws {
         let sut = makeSUT(cameraAccess: { .authorized })
         expectCamera(isShown: false, in: sut)
 
@@ -216,7 +216,7 @@ struct CaptureViewComposerTests {
     }
 
     @Test
-    func tapPhoto_beforeAccessIsDecided_asksAndShowsCameraOnGrant() throws {
+    func photoButtonAction_asksForUndecidedAccessAndShowsCameraOnGrant() throws {
         var accessAnswers = [@MainActor (Bool) -> Void]()
         let sut = makeSUT(cameraAccess: { .notDetermined }, requestCameraAccess: { accessAnswers.append($0) })
 
@@ -242,7 +242,7 @@ struct CaptureViewComposerTests {
     }
 
     @Test(arguments: [CameraAccess.denied, .unavailable])
-    func tapPhoto_withoutCameraAccess_showsCameraError(access: CameraAccess) throws {
+    func photoButtonAction_showsCameraErrorWithoutCameraAccess(access: CameraAccess) throws {
         let sut = makeSUT(cameraAccess: { access })
 
         try sut.tapButton(withId: AccessibilityID.photoOption)

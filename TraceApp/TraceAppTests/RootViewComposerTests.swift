@@ -54,7 +54,7 @@ struct RootViewComposerTests {
     }
 
     @Test
-    func tapText_showsErrorInsteadOfEditorOnDraftLoadFailure() throws {
+    func textButtonAction_showsErrorInsteadOfEditorOnDraftLoadFailure() throws {
         let store = StoreSpy()
         store.draftResult = .failure(anyNSError())
         let capture = try makeCaptureView(store: store)
