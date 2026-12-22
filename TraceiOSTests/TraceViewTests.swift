@@ -411,6 +411,19 @@ struct TraceViewTests {
         #expect(spy.messages == messagesBeforeHome + [.close])
     }
 
+    @Test
+    func homeWithUnsavedText_savesTextThenCloses() throws {
+        let (sut, spy) = makeSUT()
+        try sut.callOnAppear()
+        completePhotoSaving(on: spy)
+        let messagesBeforeTyping = spy.messages
+        try sut.typeText(anyEdit())
+
+        try sut.tapHome()
+
+        #expect(spy.messages == messagesBeforeTyping + [.addText(anyEdit()), .close])
+    }
+
     // MARK: - Memory
 
     @Test(arguments: [PendingStep.preparation, .traceSave, .photoSave, .photoBlockRemoval])

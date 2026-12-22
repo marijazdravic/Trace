@@ -113,6 +113,7 @@ public final class TraceViewModel<PreparedPhoto> {
     }
 
     func goHome() {
+        autosave.persistChanges(text)
         close()
     }
 
