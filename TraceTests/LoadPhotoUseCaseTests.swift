@@ -47,6 +47,17 @@ struct LoadPhotoUseCaseTests {
             }
         }
     }
+
+    @Test
+    func load_failsOnEmptySavedData() {
+        let store = PhotoStoreSpy()
+        store.data = Data()
+        let sut = PhotoLoader(store: store)
+
+        #expect(throws: PhotoLoader.LoadError.failed) {
+            try sut.load(blockID: UUID(), version: .mainImage)
+        }
+    }
 }
 
 private final class PhotoStoreSpy: PhotoStore {
