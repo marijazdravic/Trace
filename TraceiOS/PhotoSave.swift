@@ -27,12 +27,12 @@ public final class PhotoSave<PreparedPhoto: Sendable>: Identifiable {
     }
 
     let capturedImage: Image
-    @ObservationIgnored var onSaved: (() -> Void)?
-    @ObservationIgnored var onDiscarded: (() -> Void)?
     private let prepare: (@escaping Completion<PreparedPhoto>) -> Void
     private let saveBlock: (@escaping Completion<Void>) -> Void
     private let savePhoto: (PreparedPhoto, @escaping Completion<Void>) -> Void
     private let removeBlock: (@escaping Completion<Void>) -> Void
+    @ObservationIgnored private var onSaved: (() -> Void)?
+    @ObservationIgnored private var onDiscarded: (() -> Void)?
     private var state = State.notStarted
 
     public nonisolated var id: ObjectIdentifier {
@@ -72,8 +72,10 @@ public final class PhotoSave<PreparedPhoto: Sendable>: Identifiable {
         self.removeBlock = removeBlock
     }
 
-    func start() {
+    func start(onSaved: @escaping () -> Void, onDiscarded: @escaping () -> Void) {
         guard case .notStarted = state else { return }
+        self.onSaved = onSaved
+        self.onDiscarded = onDiscarded
         startPreparing()
     }
 

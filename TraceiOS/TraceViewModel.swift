@@ -93,29 +93,23 @@ public final class TraceViewModel<PreparedPhoto: Sendable> {
         self.autosave = autosave
         self.onAddPhoto = onAddPhoto
         self.onClose = onClose
-        firstPhoto.onSaved = { [weak self] in
-            self?.firstPhotoDidSave()
-        }
-        firstPhoto.onDiscarded = { [weak self] in
-            self?.close()
-        }
     }
 
     func startSaving() {
-        firstPhoto.start()
+        firstPhoto.start(
+            onSaved: { [weak self] in self?.firstPhotoDidSave() },
+            onDiscarded: { [weak self] in self?.close() }
+        )
     }
 
     public func addPhoto(_ photo: PhotoSave<PreparedPhoto>) {
         guard canAddPhoto else { return }
         isHomeRequested = false
         additionalPhotos.append(photo)
-        photo.onSaved = { [weak self] in
-            self?.continueGoingHome()
-        }
-        photo.onDiscarded = { [weak self] in
-            self?.close()
-        }
-        photo.start()
+        photo.start(
+            onSaved: { [weak self] in self?.continueGoingHome() },
+            onDiscarded: { [weak self] in self?.close() }
+        )
     }
 
     func tryAgain() {
