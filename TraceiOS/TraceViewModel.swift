@@ -111,18 +111,15 @@ public final class TraceViewModel<PreparedPhoto> {
             startSavingPhoto(preparedPhoto)
         case .photoBlockRemovalFailed:
             startRemovingPhotoBlock()
+        case .saved where hasTextSaveFailed:
+            saveTextThenClose()
         case .notStarted, .preparing, .savingTrace, .savingPhoto, .saved, .removingPhotoBlock, .closed:
             break
         }
     }
 
     func goHome() {
-        do {
-            try autosave.saveChanges(text)
-            close()
-        } catch {
-            hasTextSaveFailed = true
-        }
+        saveTextThenClose()
     }
 
     func requestLeave() {
@@ -158,6 +155,15 @@ public final class TraceViewModel<PreparedPhoto> {
             close()
         case .failure:
             state = .photoBlockRemovalFailed
+        }
+    }
+
+    private func saveTextThenClose() {
+        do {
+            try autosave.saveChanges(text)
+            close()
+        } catch {
+            hasTextSaveFailed = true
         }
     }
 

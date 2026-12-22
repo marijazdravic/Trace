@@ -440,6 +440,21 @@ struct TraceViewTests {
         #expect(try sut.typedText() == anyEdit())
     }
 
+    @Test
+    func tryAgainAfterHomeTextSaveFailure_savesTextThenCloses() throws {
+        let (sut, spy) = makeSUT()
+        spy.textAddResults = [.failure(anyNSError()), .success(())]
+        try sut.callOnAppear()
+        completePhotoSaving(on: spy)
+        let messagesBeforeTyping = spy.messages
+        try sut.typeText(anyEdit())
+        try sut.tapHome()
+
+        try sut.tryAgainButton().tap()
+
+        #expect(spy.messages == messagesBeforeTyping + [.addText(anyEdit()), .addText(anyEdit()), .close])
+    }
+
     // MARK: - Memory
 
     @Test(arguments: [PendingStep.preparation, .traceSave, .photoSave, .photoBlockRemoval])
