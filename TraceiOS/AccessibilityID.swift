@@ -14,4 +14,7 @@ public enum AccessibilityID {
     public static let draftLoadErrorMessage = "draftLoadErrorMessage"
     public static let cancelButton = "cancelButton"
     public static let retryButton = "retryButton"
+    public static let leaveButton = "leaveButton"
+    public static let stayButton = "stayButton"
+    public static let leaveWithoutSavingButton = "leaveWithoutSavingButton"
 }

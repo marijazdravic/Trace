@@ -11,10 +11,58 @@ import ViewInspector
 
 extension TraceView {
     func callOnAppear() throws {
-        try inspect().image().callOnAppear()
+        try inspect().vStack().callOnAppear()
     }
 
     func shownImage() throws -> Image {
-        try inspect().image().actualImage()
+        try inspect().find(ViewType.Image.self).actualImage()
+    }
+
+    func tryAgainButton() throws -> InspectableView<ViewType.Button> {
+        try view(ViewType.Button.self, withId: AccessibilityID.retryButton)
+    }
+
+    func tapLeave() throws {
+        try leaveButton().tap()
+    }
+
+    func showsLeaveButton() -> Bool {
+        (try? leaveButton()) != nil
+    }
+
+    func tapStay() throws {
+        try leaveWarningButton(withId: AccessibilityID.stayButton).tap()
+    }
+
+    func tapLeaveWithoutSaving() throws {
+        try leaveWithoutSavingButton().tap()
+    }
+
+    func leaveWithoutSavingButton() throws -> InspectableView<ViewType.Button> {
+        try leaveWarningButton(withId: AccessibilityID.leaveWithoutSavingButton)
+    }
+
+    func leaveWarning() -> String? {
+        try? inspect().vStack().confirmationDialog().message().text().string()
+    }
+
+    func errorMessage() -> String? {
+        try? view(ViewType.Text.self, withId: AccessibilityID.errorMessage).string()
+    }
+
+    private func leaveButton() throws -> InspectableView<ViewType.Button> {
+        try view(ViewType.Button.self, withId: AccessibilityID.leaveButton)
+    }
+
+    private func leaveWarningButton(withId identifier: String) throws -> InspectableView<ViewType.Button> {
+        try inspect().vStack().confirmationDialog().actions().find(ViewType.Button.self, where: {
+            try $0.accessibilityIdentifier() == identifier
+        })
+    }
+
+    private func view<T: BaseViewType>(_ type: T.Type, withId identifier: String) throws -> InspectableView<T> {
+        try inspect().find(type, where: {
+            try $0.accessibilityIdentifier() == identifier
+        })
     }
 }

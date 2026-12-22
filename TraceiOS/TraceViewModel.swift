@@ -7,21 +7,179 @@
 
 import SwiftUI
 
-public final class TraceViewModel {
-    let capturedImage: Image
-    private let save: () async throws -> Void
-    private var hasStartedSaving = false
+@MainActor
+@Observable
+public final class TraceViewModel<PreparedPhoto> {
+    public typealias Completion<Value> = @MainActor (Result<Value, Error>) -> Void
 
-    public init(capturedImage: Image, save: @escaping () async throws -> Void) {
+    private enum State {
+        case notStarted
+        case preparing
+        case preparationFailed
+        case savingTrace(PreparedPhoto)
+        case traceSaveFailed(PreparedPhoto)
+        case savingPhoto(PreparedPhoto)
+        case photoSaveFailed(PreparedPhoto)
+        case saved
+        case removingPhotoBlock
+        case photoBlockRemovalFailed
+        case closed
+    }
+
+    private static var saveErrorMessage: String { "Could not save the photo." }
+    private static var removalErrorMessage: String { "Could not remove the photo." }
+
+    let capturedImage: Image
+    private let prepare: (@escaping Completion<PreparedPhoto>) -> Void
+    private let saveTrace: (@escaping Completion<Void>) -> Void
+    private let savePhoto: (PreparedPhoto, @escaping Completion<Void>) -> Void
+    private let removePhotoBlock: (@escaping Completion<Void>) -> Void
+    private let onClose: () -> Void
+    private var state = State.notStarted
+    var isConfirmingLeave = false
+
+    var errorMessage: String? {
+        switch state {
+        case .preparationFailed, .traceSaveFailed, .photoSaveFailed:
+            Self.saveErrorMessage
+        case .photoBlockRemovalFailed:
+            Self.removalErrorMessage
+        case .notStarted, .preparing, .savingTrace, .savingPhoto, .saved, .removingPhotoBlock, .closed:
+            nil
+        }
+    }
+
+    var canLeave: Bool {
+        switch state {
+        case .preparationFailed, .traceSaveFailed, .photoSaveFailed:
+            true
+        case .notStarted, .preparing, .savingTrace, .savingPhoto, .saved, .removingPhotoBlock, .photoBlockRemovalFailed, .closed:
+            false
+        }
+    }
+
+    public init(
+        capturedImage: Image,
+        prepare: @escaping (@escaping Completion<PreparedPhoto>) -> Void,
+        saveTrace: @escaping (@escaping Completion<Void>) -> Void,
+        savePhoto: @escaping (PreparedPhoto, @escaping Completion<Void>) -> Void,
+        removePhotoBlock: @escaping (@escaping Completion<Void>) -> Void,
+        onClose: @escaping () -> Void
+    ) {
         self.capturedImage = capturedImage
-        self.save = save
+        self.prepare = prepare
+        self.saveTrace = saveTrace
+        self.savePhoto = savePhoto
+        self.removePhotoBlock = removePhotoBlock
+        self.onClose = onClose
     }
 
     func startSaving() {
-        guard !hasStartedSaving else { return }
-        hasStartedSaving = true
-        Task.immediate { [save] in
-            try await save()
+        guard case .notStarted = state else { return }
+        startPreparing()
+    }
+
+    func tryAgain() {
+        switch state {
+        case .preparationFailed:
+            startPreparing()
+        case let .traceSaveFailed(preparedPhoto):
+            startSavingTrace(preparedPhoto)
+        case let .photoSaveFailed(preparedPhoto):
+            startSavingPhoto(preparedPhoto)
+        case .photoBlockRemovalFailed:
+            startRemovingPhotoBlock()
+        case .notStarted, .preparing, .savingTrace, .savingPhoto, .saved, .removingPhotoBlock, .closed:
+            break
+        }
+    }
+
+    func requestLeave() {
+        isConfirmingLeave = true
+    }
+
+    func stay() {
+        isConfirmingLeave = false
+    }
+
+    func leaveWithoutSaving() {
+        isConfirmingLeave = false
+        switch state {
+        case .preparationFailed, .traceSaveFailed:
+            close()
+        case .photoSaveFailed:
+            startRemovingPhotoBlock()
+        case .notStarted, .preparing, .savingTrace, .savingPhoto, .saved, .removingPhotoBlock, .photoBlockRemovalFailed, .closed:
+            break
+        }
+    }
+
+    private func startRemovingPhotoBlock() {
+        state = .removingPhotoBlock
+        removePhotoBlock { [weak self] result in
+            self?.photoBlockRemovalDidFinish(with: result)
+        }
+    }
+
+    private func photoBlockRemovalDidFinish(with result: Result<Void, Error>) {
+        switch result {
+        case .success:
+            close()
+        case .failure:
+            state = .photoBlockRemovalFailed
+        }
+    }
+
+    private func close() {
+        state = .closed
+        onClose()
+    }
+
+    private func startPreparing() {
+        state = .preparing
+        prepare { [weak self] result in
+            self?.preparationDidFinish(with: result)
+        }
+    }
+
+    private func preparationDidFinish(with result: Result<PreparedPhoto, Error>) {
+        switch result {
+        case let .success(preparedPhoto):
+            startSavingTrace(preparedPhoto)
+        case .failure:
+            state = .preparationFailed
+        }
+    }
+
+    private func startSavingTrace(_ preparedPhoto: PreparedPhoto) {
+        state = .savingTrace(preparedPhoto)
+        saveTrace { [weak self] result in
+            self?.traceSaveDidFinish(with: result, preparedPhoto: preparedPhoto)
+        }
+    }
+
+    private func traceSaveDidFinish(with result: Result<Void, Error>, preparedPhoto: PreparedPhoto) {
+        switch result {
+        case .success:
+            startSavingPhoto(preparedPhoto)
+        case .failure:
+            state = .traceSaveFailed(preparedPhoto)
+        }
+    }
+
+    private func startSavingPhoto(_ preparedPhoto: PreparedPhoto) {
+        state = .savingPhoto(preparedPhoto)
+        savePhoto(preparedPhoto) { [weak self] result in
+            self?.photoSaveDidFinish(with: result, preparedPhoto: preparedPhoto)
+        }
+    }
+
+    private func photoSaveDidFinish(with result: Result<Void, Error>, preparedPhoto: PreparedPhoto) {
+        switch result {
+        case .success:
+            state = .saved
+        case .failure:
+            state = .photoSaveFailed(preparedPhoto)
         }
     }
 }

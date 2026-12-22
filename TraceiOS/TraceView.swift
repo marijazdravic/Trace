@@ -7,15 +7,39 @@
 
 import SwiftUI
 
-public struct TraceView: View {
-    private let model: TraceViewModel
+public struct TraceView<PreparedPhoto>: View {
+    @Bindable private var model: TraceViewModel<PreparedPhoto>
 
-    public init(model: TraceViewModel) {
+    public init(model: TraceViewModel<PreparedPhoto>) {
         self.model = model
     }
 
     public var body: some View {
-        model.capturedImage
-            .onAppear(perform: model.startSaving)
+        VStack {
+            model.capturedImage
+
+            if let errorMessage = model.errorMessage {
+                Text(errorMessage)
+                    .accessibilityIdentifier(AccessibilityID.errorMessage)
+
+                Button("Try again", action: model.tryAgain)
+                    .accessibilityIdentifier(AccessibilityID.retryButton)
+
+                if model.canLeave {
+                    Button("Leave", action: model.requestLeave)
+                        .accessibilityIdentifier(AccessibilityID.leaveButton)
+                }
+            }
+        }
+        .onAppear(perform: model.startSaving)
+        .confirmationDialog("Leave without saving?", isPresented: $model.isConfirmingLeave, titleVisibility: .visible) {
+            Button("Leave without saving", role: .destructive, action: model.leaveWithoutSaving)
+                .accessibilityIdentifier(AccessibilityID.leaveWithoutSavingButton)
+
+            Button("Stay", role: .cancel, action: model.stay)
+                .accessibilityIdentifier(AccessibilityID.stayButton)
+        } message: {
+            Text("The photo will be lost.")
+        }
     }
 }
