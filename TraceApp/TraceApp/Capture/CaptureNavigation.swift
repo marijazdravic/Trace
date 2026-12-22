@@ -44,6 +44,11 @@ final class CaptureNavigation {
     var cover: CaptureCover?
     var cameraOverTrace: CameraCover?
     var isShowingCameraError = false
+    var isShowingCameraErrorOverTrace = false
+
+    func showCameraErrorOverTrace() {
+        isShowingCameraErrorOverTrace = true
+    }
 
     func showTrace(_ screen: TraceScreen) {
         cover = .trace(screen)

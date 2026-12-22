@@ -352,6 +352,21 @@ struct CaptureViewComposerTests {
         #expect(appendedTraceID == traceID)
     }
 
+    @Test(arguments: [CameraAccess.denied, .unavailable])
+    func addPhotoOnTraceScreenWithoutCameraAccess_showsCameraError(access: CameraAccess) throws {
+        var currentAccess = CameraAccess.authorized
+        let sut = makeSUT(cameraAccess: { currentAccess })
+        try sut.tapButton(withId: AccessibilityID.photoOption)
+        try sut.usePhoto(anyImage())
+        try sut.callTraceScreenOnAppear()
+        currentAccess = access
+
+        try sut.tapButton(withId: AccessibilityID.addPhotoButton)
+
+        expectCamera(isShown: false, in: sut)
+        #expect(sut.cameraErrorMessage() == "The camera isn't available.")
+    }
+
     // MARK: - Helpers
 
     private func makeSUT(

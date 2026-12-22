@@ -54,10 +54,18 @@ final class CaptureViewComposer {
                         schedule: scheduleDraftSave,
                         currentTime: { ContinuousClock.now },
                         onAddPhoto: { [weak navigation] in
-                            navigation?.showCameraOverTrace(CameraView(
-                                onCapture: { [weak navigation] image in navigation?.addPhotoToTrace(image) },
-                                onCancel: { [weak navigation] in navigation?.dismissCameraOverTrace() }
-                            ))
+                            guard let navigation else { return }
+                            openCameraWhenAllowed(
+                                access: cameraAccess(),
+                                requestAccess: requestCameraAccess,
+                                show: { [weak navigation] in
+                                    navigation?.showCameraOverTrace(CameraView(
+                                        onCapture: { [weak navigation] image in navigation?.addPhotoToTrace(image) },
+                                        onCancel: { [weak navigation] in navigation?.dismissCameraOverTrace() }
+                                    ))
+                                },
+                                showError: navigation.showCameraErrorOverTrace
+                            )
                         },
                         onClose: { [weak navigation] in navigation?.dismissCover() }
                     ))

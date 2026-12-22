@@ -9,6 +9,8 @@ import SwiftUI
 import TraceiOS
 
 struct CaptureRootView: View {
+    private static let cameraErrorMessage: LocalizedStringKey = "The camera isn't available."
+
     @Bindable var navigation: CaptureNavigation
     let capture: CaptureView
     let retryDraftLoad: () -> Void
@@ -41,9 +43,12 @@ struct CaptureRootView: View {
                         cover.camera
                             .ignoresSafeArea()
                     }
+                    .alert(Self.cameraErrorMessage, isPresented: $navigation.isShowingCameraErrorOverTrace) {
+                        Button("OK", role: .cancel) {}
+                    }
             }
         }
-        .alert("The camera isn't available.", isPresented: $navigation.isShowingCameraError) {
+        .alert(Self.cameraErrorMessage, isPresented: $navigation.isShowingCameraError) {
             Button("OK", role: .cancel) {}
         }
     }
