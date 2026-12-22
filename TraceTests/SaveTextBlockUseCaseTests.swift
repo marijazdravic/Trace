@@ -28,7 +28,7 @@ struct SaveTextBlockUseCaseTests {
         let (sut, store) = makeSUT()
         store.completeInsertion(with: anyNSError())
 
-        #expect(throws: BlockLoader.SaveError.failed) {
+        #expect(throws: TraceLoader.SaveError.failed) {
             try sut.addTextBlock(id: UUID(), createdAt: anyDate(), text: anyTextContent(), toTraceWith: UUID())
         }
     }
@@ -48,16 +48,16 @@ struct SaveTextBlockUseCaseTests {
         let (sut, store) = makeSUT()
         store.completeTextUpdate(with: anyNSError())
 
-        #expect(throws: BlockLoader.SaveError.failed) {
+        #expect(throws: TraceLoader.SaveError.failed) {
             try sut.replaceText(with: anyTextContent(), ofBlockWith: UUID())
         }
     }
 
     // MARK: - Helpers
 
-    private func makeSUT() -> (sut: BlockLoader, store: BlockStoreSpy) {
-        let store = BlockStoreSpy()
-        let sut = BlockLoader(store: store)
+    private func makeSUT() -> (sut: TraceLoader, store: TraceStoreSpy) {
+        let store = TraceStoreSpy()
+        let sut = TraceLoader(store: store)
         return (sut, store)
     }
 }

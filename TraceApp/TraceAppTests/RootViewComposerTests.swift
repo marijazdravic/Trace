@@ -186,15 +186,13 @@ struct RootViewComposerTests {
             recorded.withLock { $0.append(.insertTrace) }
         }
 
+        func retrieve(traceWith id: UUID) throws -> LocalTrace? { nil }
+
         func retrieve() throws -> [LocalTrace] {
             []
         }
 
         func delete(traceWith id: UUID) throws {}
-
-        func retrieveTrace(containingBlockWith blockID: UUID) throws -> LocalTrace? {
-            nil
-        }
 
         func delete(blockWith id: UUID) throws {}
 

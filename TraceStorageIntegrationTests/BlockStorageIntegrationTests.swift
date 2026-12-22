@@ -19,6 +19,28 @@ final class BlockStorageIntegrationTests {
     }
 
     @Test
+    func removeBlock_preservesBothTracesAndPhotoWhenTheBlockBelongsToAnotherTrace() throws {
+        let photoBlock = anyPhotoBlock()
+        let owner = anyTrace(blocks: [photoBlock])
+        let other = anyTrace()
+        let mainImage = try #require(Photo(data: Data([1, 2])))
+        let thumbnail = try #require(Photo(data: Data([3])))
+        try makeTraceLoader().saveTrace(trace: owner)
+        try makeTraceLoader().saveTrace(trace: other)
+        try makePhotoLoader().save(blockID: photoBlock.id, mainImage: mainImage, thumbnail: thumbnail)
+
+        try makeSUT().removeBlock(with: photoBlock.id, fromTraceWith: other.id)
+
+        let traces = try makeTraceLoader().loadTraces()
+        #expect(traces.count == 2)
+        #expect(traces.contains(owner))
+        #expect(traces.contains(other))
+        let store: PhotoStore = try temporaryStore.makeStore()
+        #expect(try store.retrieve(blockID: photoBlock.id, version: .mainImage) == mainImage.data)
+        #expect(try store.retrieve(blockID: photoBlock.id, version: .thumbnail) == thumbnail.data)
+    }
+
+    @Test
     func removeBlock_deletesTheTraceOfAnAbandonedOnlyPhotoBlock() throws {
         let abandonedPhotoBlock = anyPhotoBlock()
         let traceToDelete = anyTrace(blocks: [abandonedPhotoBlock])
@@ -26,7 +48,7 @@ final class BlockStorageIntegrationTests {
         try makeTraceLoader().saveTrace(trace: traceToDelete)
         try makeTraceLoader().saveTrace(trace: traceToKeep)
 
-        try makeSUT().removeBlock(with: abandonedPhotoBlock.id)
+        try makeSUT().removeBlock(with: abandonedPhotoBlock.id, fromTraceWith: traceToDelete.id)
 
         #expect(try makeTraceLoader().loadTraces() == [traceToKeep])
     }
@@ -38,7 +60,7 @@ final class BlockStorageIntegrationTests {
         let trace = anyTrace(blocks: [savedText, abandonedPhotoBlock])
         try makeTraceLoader().saveTrace(trace: trace)
 
-        try makeSUT().removeBlock(with: abandonedPhotoBlock.id)
+        try makeSUT().removeBlock(with: abandonedPhotoBlock.id, fromTraceWith: trace.id)
 
         #expect(try makeTraceLoader().loadTraces() == [anyTrace(id: trace.id, createdAt: trace.createdAt, blocks: [savedText])])
     }
@@ -48,10 +70,10 @@ final class BlockStorageIntegrationTests {
         let abandonedPhotoBlock = anyPhotoBlock()
         let trace = anyTrace(blocks: [anyTextBlock(), abandonedPhotoBlock])
         try makeTraceLoader().saveTrace(trace: trace)
-        let sutThatCannotSave = BlockLoader(store: try temporaryStore.makeStore(allowsSave: false))
+        let sutThatCannotSave = TraceLoader(store: try temporaryStore.makeStore(allowsSave: false))
 
-        #expect(throws: BlockLoader.RemoveError.failed) {
-            try sutThatCannotSave.removeBlock(with: abandonedPhotoBlock.id)
+        #expect(throws: TraceLoader.RemoveError.failed) {
+            try sutThatCannotSave.removeBlock(with: abandonedPhotoBlock.id, fromTraceWith: trace.id)
         }
 
         #expect(try makeTraceLoader().loadTraces() == [trace])
@@ -62,10 +84,11 @@ final class BlockStorageIntegrationTests {
         let photoBlock = anyPhotoBlock()
         let mainImage = try #require(Photo(data: Data([1, 2])))
         let thumbnail = try #require(Photo(data: Data([3])))
-        try makeTraceLoader().saveTrace(trace: anyTrace(blocks: [anyTextBlock(), photoBlock]))
+        let trace = anyTrace(blocks: [anyTextBlock(), photoBlock])
+        try makeTraceLoader().saveTrace(trace: trace)
         try makePhotoLoader().save(blockID: photoBlock.id, mainImage: mainImage, thumbnail: thumbnail)
 
-        try makeSUT().removeBlock(with: photoBlock.id)
+        try makeSUT().removeBlock(with: photoBlock.id, fromTraceWith: trace.id)
 
         let photoStore: PhotoStore = try temporaryStore.makeStore()
         #expect(throws: PhotoStoreError.photoBlockNotFound) {
@@ -91,9 +114,9 @@ final class BlockStorageIntegrationTests {
         let trace = anyTrace(blocks: [savedBlock])
         let newPhotoBlock = anyPhotoBlock()
         try makeTraceLoader().saveTrace(trace: trace)
-        let sutThatCannotSave = BlockLoader(store: try temporaryStore.makeStore(allowsSave: false))
+        let sutThatCannotSave = TraceLoader(store: try temporaryStore.makeStore(allowsSave: false))
 
-        #expect(throws: BlockLoader.SaveError.failed) {
+        #expect(throws: TraceLoader.SaveError.failed) {
             try sutThatCannotSave.appendPhotoBlock(id: newPhotoBlock.id, createdAt: newPhotoBlock.createdAt, toTraceWith: trace.id)
         }
         #expect(try makeTraceLoader().loadTraces() == [trace])
@@ -133,9 +156,9 @@ final class BlockStorageIntegrationTests {
         let textBlock = anyTextBlock(text: "saved text")
         let trace = anyTrace(blocks: [anyPhotoBlock(), textBlock])
         try makeTraceLoader().saveTrace(trace: trace)
-        let sutThatCannotSave = BlockLoader(store: try temporaryStore.makeStore(allowsSave: false))
+        let sutThatCannotSave = TraceLoader(store: try temporaryStore.makeStore(allowsSave: false))
 
-        #expect(throws: BlockLoader.SaveError.failed) {
+        #expect(throws: TraceLoader.SaveError.failed) {
             try sutThatCannotSave.replaceText(with: anyTextContent("unsaved text"), ofBlockWith: textBlock.id)
         }
 
@@ -149,7 +172,7 @@ final class BlockStorageIntegrationTests {
         let trace = anyTrace(blocks: [photoBlock, clearedTextBlock])
         try makeTraceLoader().saveTrace(trace: trace)
 
-        try makeSUT().removeBlock(with: clearedTextBlock.id)
+        try makeSUT().removeBlock(with: clearedTextBlock.id, fromTraceWith: trace.id)
 
         #expect(try makeTraceLoader().loadTraces() == [anyTrace(id: trace.id, createdAt: trace.createdAt, blocks: [photoBlock])])
     }
@@ -162,15 +185,15 @@ final class BlockStorageIntegrationTests {
         try makeTraceLoader().saveTrace(trace: traceToDelete)
         try makeTraceLoader().saveTrace(trace: traceToKeep)
 
-        try makeSUT().removeBlock(with: clearedTextBlock.id)
+        try makeSUT().removeBlock(with: clearedTextBlock.id, fromTraceWith: traceToDelete.id)
 
         #expect(try makeTraceLoader().loadTraces() == [traceToKeep])
     }
 
     // MARK: - Helpers
 
-    private func makeSUT() throws -> BlockLoader {
-        BlockLoader(store: try temporaryStore.makeStore())
+    private func makeSUT() throws -> TraceLoader {
+        TraceLoader(store: try temporaryStore.makeStore())
     }
 
     private func makePhotoLoader() throws -> PhotoLoader {

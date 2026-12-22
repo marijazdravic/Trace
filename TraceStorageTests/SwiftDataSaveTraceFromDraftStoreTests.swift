@@ -39,7 +39,7 @@ struct SwiftDataSaveTraceFromDraftStoreTests {
         try sut.insertTraceAndDiscardDraft(trace)
         try sut.insertDraft(draft)
 
-        #expect(throws: SwiftDataStore.Error.duplicateID) {
+        #expect(throws: TraceStoreError.duplicateID) {
             try sut.insertTraceAndDiscardDraft(anyLocalTrace(id: trace.id))
         }
 

@@ -11,7 +11,7 @@ import TraceCore
 import TraceiOS
 import UIKit
 
-typealias TraceScreenStore = TraceStore & BlockStore & PhotoStore & Sendable
+typealias TraceScreenStore = TraceStore & PhotoStore & Sendable
 
 struct PreparedPhoto: Sendable {
     let mainImage: Photo
@@ -39,11 +39,12 @@ enum TraceViewComposer {
         let photoBlockID = UUID()
         let createdAt = Date()
         let textBlockID = UUID()
-        let blocks = BlockLoader(store: store)
+        let traceLoader = TraceLoader(store: store)
 
         let firstPhoto = photoSave(
             capturedImage: capturedImage,
             blockID: photoBlockID,
+            traceID: traceID,
             saveBlock: { completion in
                 backgroundWork.run({
                     let block = Block(id: photoBlockID, createdAt: createdAt, content: .photo)
@@ -56,9 +57,9 @@ enum TraceViewComposer {
         )
 
         let textBlock = TextBlockOperations(
-            addText: { try blocks.addTextBlock(id: textBlockID, createdAt: createdAt, text: $0, toTraceWith: traceID) },
-            replaceText: { try blocks.replaceText(with: $0, ofBlockWith: textBlockID) },
-            removeText: { try blocks.removeBlock(with: textBlockID) }
+            addText: { try traceLoader.addTextBlock(id: textBlockID, createdAt: createdAt, text: $0, toTraceWith: traceID) },
+            replaceText: { try traceLoader.replaceText(with: $0, ofBlockWith: textBlockID) },
+            removeText: { try traceLoader.removeBlock(with: textBlockID, fromTraceWith: traceID) }
         )
         let autosave = DraftAutosave(
             initialText: "",
@@ -76,8 +77,9 @@ enum TraceViewComposer {
             viewModel?.addPhoto(photoSave(
                 capturedImage: image,
                 blockID: addedBlockID,
+                traceID: traceID,
                 saveBlock: { completion in
-                    completion(Result { try blocks.appendPhotoBlock(id: addedBlockID, createdAt: addedAt, toTraceWith: traceID) })
+                    completion(Result { try traceLoader.appendPhotoBlock(id: addedBlockID, createdAt: addedAt, toTraceWith: traceID) })
                 },
                 store: store,
                 backgroundWork: backgroundWork
@@ -88,6 +90,7 @@ enum TraceViewComposer {
     private static func photoSave(
         capturedImage: UIImage,
         blockID: UUID,
+        traceID: UUID,
         saveBlock: @escaping (@escaping PhotoSave<PreparedPhoto>.Completion<Void>) -> Void,
         store: TraceScreenStore,
         backgroundWork: BackgroundWork
@@ -108,7 +111,7 @@ enum TraceViewComposer {
                 }, completion: completion)
             },
             removeBlock: { completion in
-                completion(Result { try BlockLoader(store: store).removeBlock(with: blockID) })
+                completion(Result { try TraceLoader(store: store).removeBlock(with: blockID, fromTraceWith: traceID) })
             }
         )
     }

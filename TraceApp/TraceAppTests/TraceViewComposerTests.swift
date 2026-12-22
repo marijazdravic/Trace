@@ -53,7 +53,7 @@ struct TraceViewComposerTests {
         store.photoInsertResults = [.failure(anyNSError())]
         let sut = makeSUT(store: store)
         try sut.callOnAppear()
-        guard case let .insertTrace(traceID, _, blocks) = store.messages.first else {
+        guard case let .insertTrace(traceID, _, _) = store.messages.first else {
             Issue.record("Expected a Trace insert first, got \(store.messages)")
             return
         }
@@ -61,7 +61,7 @@ struct TraceViewComposerTests {
         try sut.tapButton(withId: AccessibilityID.leaveButton)
         try sut.tapLeaveWithoutSaving()
 
-        #expect(store.messages.suffix(2) == [.retrieveTrace(containingBlockID: blocks[0].id), .deleteTrace(traceID)])
+        #expect(store.messages.suffix(2) == [.retrieveTrace(with: traceID), .deleteTrace(traceID)])
     }
 
     @Test
@@ -88,7 +88,7 @@ struct TraceViewComposerTests {
         #expect(textMessages == [
             .insertBlock(.init(id: textBlock.id, createdAt: textBlock.createdAt, text: "first"), traceID: traceID),
             .updateText("second", blockID: textBlock.id),
-            .retrieveTrace(containingBlockID: textBlock.id),
+            .retrieveTrace(with: traceID),
             .deleteBlock(textBlock.id)
         ])
     }

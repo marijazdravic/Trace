@@ -9,7 +9,7 @@ import Foundation
 import Synchronization
 import TraceCore
 
-nonisolated final class TraceScreenStoreSpy: TraceStore, BlockStore, PhotoStore, Sendable {
+nonisolated final class TraceScreenStoreSpy: TraceStore, PhotoStore, Sendable {
     struct BlockSnapshot: Equatable, Sendable {
         let id: UUID
         let createdAt: Date
@@ -19,7 +19,7 @@ nonisolated final class TraceScreenStoreSpy: TraceStore, BlockStore, PhotoStore,
     enum Message: Equatable, Sendable {
         case insertTrace(id: UUID, createdAt: Date, blocks: [BlockSnapshot])
         case insertPhoto(blockID: UUID, hasMainImage: Bool, hasThumbnail: Bool)
-        case retrieveTrace(containingBlockID: UUID)
+        case retrieveTrace(with: UUID)
         case deleteTrace(UUID)
         case insertBlock(BlockSnapshot, traceID: UUID)
         case updateText(String, blockID: UUID)
@@ -58,19 +58,19 @@ nonisolated final class TraceScreenStoreSpy: TraceStore, BlockStore, PhotoStore,
         }
     }
 
+    func retrieve(traceWith id: UUID) throws -> LocalTrace? {
+        recorded.withLock { messages in
+            messages.append(.retrieveTrace(with: id))
+            return Self.traces(from: messages).first { $0.id == id }
+        }
+    }
+
     func retrieve() throws -> [LocalTrace] {
         []
     }
 
     func delete(traceWith id: UUID) throws {
         recorded.withLock { $0.append(.deleteTrace(id)) }
-    }
-
-    func retrieveTrace(containingBlockWith blockID: UUID) throws -> LocalTrace? {
-        recorded.withLock { messages in
-            messages.append(.retrieveTrace(containingBlockID: blockID))
-            return Self.traces(from: messages).first { $0.blocks.contains { $0.id == blockID } }
-        }
     }
 
     func delete(blockWith id: UUID) throws {

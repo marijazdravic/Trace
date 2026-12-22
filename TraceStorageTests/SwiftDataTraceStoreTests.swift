@@ -12,7 +12,27 @@ import TraceStorage
 
 @Suite(.serialized)
 struct SwiftDataTraceStoreTests {
-    
+
+    @Test
+    func retrieveTrace_deliversOnlyTheTraceWithTheRequestedID() throws {
+        let sut = try makeSUT()
+        let first = anyLocalTrace()
+        let second = anyLocalTrace(blocks: [anyLocalTextBlock(), anyLocalPhotoBlock()])
+        try sut.insert(first)
+        try sut.insert(second)
+
+        #expect(try sut.retrieve(traceWith: second.id) == second)
+        #expect(try sut.retrieve(traceWith: first.id) == first)
+        #expect(try sut.retrieve(traceWith: UUID()) == nil)
+    }
+
+    @Test
+    func retrieveTrace_deliversNilForAnUnknownTrace() throws {
+        let sut = try makeSUT()
+
+        #expect(try sut.retrieve(traceWith: UUID()) == nil)
+    }
+
     @Test
     func retrieve_deliversEmptyOnEmptyStore() throws {
         let sut = try makeSUT()
@@ -122,7 +142,7 @@ struct SwiftDataTraceStoreTests {
         let secondTrace = anyLocalTrace(id: firstTrace.id, blocks: [anyLocalPhotoBlock()])
         try sut.insert(firstTrace)
         
-        #expect(throws: SwiftDataStore.Error.duplicateID) {
+        #expect(throws: TraceStoreError.duplicateID) {
             try sut.insert(secondTrace)
         }
     }
@@ -148,7 +168,7 @@ struct SwiftDataTraceStoreTests {
         let textBlock = anyLocalTextBlock(id: photoBlock.id)
         let traceWithDuplicate = anyLocalTrace(blocks: [photoBlock, textBlock])
 
-        #expect(throws: SwiftDataStore.Error.duplicateBlockID) {
+        #expect(throws: TraceStoreError.duplicateBlockID) {
             try sut.insert(traceWithDuplicate)
         }
 
@@ -163,7 +183,7 @@ struct SwiftDataTraceStoreTests {
         let secondTrace = anyLocalTrace(blocks: [block])
         try sut.insert(firstTrace)
 
-        #expect(throws: SwiftDataStore.Error.duplicateBlockID) {
+        #expect(throws: TraceStoreError.duplicateBlockID) {
             try sut.insert(secondTrace)
         }
     }
@@ -208,7 +228,7 @@ struct SwiftDataTraceStoreTests {
     func insert_deliversErrorOnEmptyBlocks() throws {
         let sut = try makeSUT()
         
-        #expect(throws: SwiftDataStore.Error.emptyTrace) {
+        #expect(throws: TraceStoreError.emptyTrace) {
             try sut.insert(anyLocalTrace(blocks: []))
         }
     }
