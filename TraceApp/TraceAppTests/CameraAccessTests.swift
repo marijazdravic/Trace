@@ -40,7 +40,10 @@ struct CameraAccessTests {
         }
 
         let granted = await withCheckedContinuation { continuation in
-            sut { continuation.resume(returning: $0) }
+            sut { answer in
+                MainActor.assertIsolated()
+                continuation.resume(returning: answer)
+            }
         }
 
         #expect(granted)
