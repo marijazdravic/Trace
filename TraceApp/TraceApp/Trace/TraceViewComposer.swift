@@ -20,7 +20,6 @@ struct PreparedPhoto: Sendable {
 
 enum TraceViewComposer {
     private struct InvalidTrace: Error {}
-    private struct NotComposed: Error {}
 
     static func composeTraceViewModel(
         capturedImage: UIImage,
@@ -33,6 +32,7 @@ enum TraceViewComposer {
         let traceID = UUID()
         let photoBlockID = UUID()
         let createdAt = Date()
+        let textBlockID = UUID()
         let traces = TraceLoader(store: store)
         let blocks = BlockLoader(store: store)
 
@@ -63,9 +63,9 @@ enum TraceViewComposer {
         )
 
         let textBlock = TextBlockOperations(
-            addText: { _ in throw NotComposed() },
-            replaceText: { _ in throw NotComposed() },
-            removeText: { throw NotComposed() }
+            addText: { try blocks.addTextBlock(id: textBlockID, createdAt: createdAt, text: $0, toTraceWith: traceID) },
+            replaceText: { try blocks.replaceText(with: $0, ofBlockWith: textBlockID) },
+            removeText: { try blocks.removeBlock(with: textBlockID) }
         )
         let autosave = DraftAutosave(
             initialText: "",

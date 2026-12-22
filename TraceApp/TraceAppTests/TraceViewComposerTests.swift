@@ -65,6 +65,35 @@ struct TraceViewComposerTests {
         #expect(store.messages.suffix(2) == [.retrieveTrace(containingBlockID: blocks[0].id), .deleteTrace(traceID)])
     }
 
+    @Test
+    func text_isAddedReplacedAndRemovedAsOneTextBlockOfTheSameTrace() throws {
+        let store = TraceScreenStoreSpy()
+        let sut = makeSUT(store: store)
+        try sut.callOnAppear()
+        guard case let .insertTrace(traceID, _, _) = store.messages.first else {
+            Issue.record("Expected a Trace insert first, got \(store.messages)")
+            return
+        }
+
+        try sut.textEditor().setInput("first")
+        try sut.callOnDisappear()
+        try sut.textEditor().setInput("second")
+        try sut.callOnDisappear()
+        try sut.textEditor().setInput("")
+
+        let textMessages = Array(store.messages.dropFirst(2))
+        guard case let .insertBlock(textBlock, _) = textMessages.first else {
+            Issue.record("Expected a text block insert, got \(textMessages)")
+            return
+        }
+        #expect(textMessages == [
+            .insertBlock(.init(id: textBlock.id, createdAt: textBlock.createdAt, text: "first"), traceID: traceID),
+            .updateText("second", blockID: textBlock.id),
+            .retrieveTrace(containingBlockID: textBlock.id),
+            .deleteBlock(textBlock.id)
+        ])
+    }
+
     // MARK: - Helpers
 
     private func makeSUT(store: TraceScreenStoreSpy) -> TraceView<PreparedPhoto> {
@@ -100,6 +129,9 @@ struct TraceViewComposerTests {
             case insertPhoto(blockID: UUID, hasMainImage: Bool, hasThumbnail: Bool)
             case retrieveTrace(containingBlockID: UUID)
             case deleteTrace(UUID)
+            case insertBlock(BlockSnapshot, traceID: UUID)
+            case updateText(String, blockID: UUID)
+            case deleteBlock(UUID)
 
             var isTraceInsert: Bool {
                 guard case .insertTrace = self else { return false }
@@ -145,15 +177,22 @@ struct TraceViewComposerTests {
         func retrieveTrace(containingBlockWith blockID: UUID) throws -> LocalTrace? {
             recorded.withLock { messages in
                 messages.append(.retrieveTrace(containingBlockID: blockID))
-                return messages.lazy.compactMap(Self.trace).first { $0.blocks.contains { $0.id == blockID } }
+                return Self.traces(from: messages).first { $0.blocks.contains { $0.id == blockID } }
             }
         }
 
-        func delete(blockWith id: UUID) throws {}
+        func delete(blockWith id: UUID) throws {
+            recorded.withLock { $0.append(.deleteBlock(id)) }
+        }
 
-        func insert(_ block: LocalBlock, intoTraceWith traceID: UUID) throws {}
+        func insert(_ block: LocalBlock, intoTraceWith traceID: UUID) throws {
+            let message = Message.insertBlock(Self.snapshot(of: block), traceID: traceID)
+            recorded.withLock { $0.append(message) }
+        }
 
-        func updateText(_ text: String, ofBlockWith blockID: UUID) throws {}
+        func updateText(_ text: String, ofBlockWith blockID: UUID) throws {
+            recorded.withLock { $0.append(.updateText(text, blockID: blockID)) }
+        }
 
         func insert(blockID: UUID, mainImage: Data, thumbnail: Data) throws {
             let message = Message.insertPhoto(blockID: blockID, hasMainImage: !mainImage.isEmpty, hasThumbnail: !thumbnail.isEmpty)
@@ -168,11 +207,23 @@ struct TraceViewComposerTests {
             nil
         }
 
-        private static func trace(from message: Message) -> LocalTrace? {
-            guard case let .insertTrace(id, createdAt, blocks) = message else { return nil }
-            return LocalTrace(id: id, createdAt: createdAt, blocks: blocks.map { snapshot in
-                LocalBlock(id: snapshot.id, createdAt: snapshot.createdAt, content: snapshot.text.map(LocalBlockContent.text) ?? .photo)
-            })
+        private static func traces(from messages: [Message]) -> [LocalTrace] {
+            messages.reduce(into: [LocalTrace]()) { traces, message in
+                switch message {
+                case let .insertTrace(id, createdAt, blocks):
+                    traces.append(LocalTrace(id: id, createdAt: createdAt, blocks: blocks.map(localBlock)))
+                case let .insertBlock(block, traceID):
+                    guard let index = traces.firstIndex(where: { $0.id == traceID }) else { return }
+                    let trace = traces[index]
+                    traces[index] = LocalTrace(id: trace.id, createdAt: trace.createdAt, blocks: trace.blocks + [localBlock(from: block)])
+                default:
+                    return
+                }
+            }
+        }
+
+        private static func localBlock(from snapshot: BlockSnapshot) -> LocalBlock {
+            LocalBlock(id: snapshot.id, createdAt: snapshot.createdAt, content: snapshot.text.map(LocalBlockContent.text) ?? .photo)
         }
 
         private static func snapshot(of block: LocalBlock) -> BlockSnapshot {
@@ -189,6 +240,10 @@ struct TraceViewComposerTests {
 private extension TraceView {
     func callOnAppear() throws {
         try inspect().vStack().callOnAppear()
+    }
+
+    func callOnDisappear() throws {
+        try inspect().vStack().callOnDisappear()
     }
 
     func tapLeaveWithoutSaving() throws {
