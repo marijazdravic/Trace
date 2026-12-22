@@ -26,6 +26,13 @@ struct TraceViewTests {
     }
 
     @Test
+    func capturedImage_fitsScreenKeepingAspectRatio() throws {
+        let (sut, _) = makeSUT()
+
+        #expect(try sut.capturedImageFitsScreen())
+    }
+
+    @Test
     func onAppearAgain_doesNotStartAnotherSave() throws {
         let (sut, spy) = makeSUT()
 

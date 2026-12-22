@@ -23,7 +23,7 @@ extension TraceView {
     }
 
     func shownImage() throws -> Image {
-        try view(ViewType.Image.self, withId: AccessibilityID.capturedImage).actualImage()
+        try view(ViewType.Image.self, withId: AccessibilityID.capturedImage).actualImage().rootImage()
     }
 
     func typeText(_ text: String) throws {
@@ -32,6 +32,12 @@ extension TraceView {
 
     func typedText() throws -> String {
         try view(ViewType.TextEditor.self, withId: AccessibilityID.textEditor).input()
+    }
+
+    func capturedImageFitsScreen() throws -> Bool {
+        let image = try view(ViewType.Image.self, withId: AccessibilityID.capturedImage)
+        let isResizable = (try? image.actualImage().resizableParameters()) != nil
+        return try isResizable && image.isScaledToFit()
     }
 
     func tryAgainButton() throws -> InspectableView<ViewType.Button> {

@@ -26,6 +26,8 @@ public struct TraceView<PreparedPhoto>: View {
             }
 
             model.capturedImage
+                .resizable()
+                .scaledToFit()
                 .accessibilityIdentifier(AccessibilityID.capturedImage)
 
             TextEditor(text: $model.text)
