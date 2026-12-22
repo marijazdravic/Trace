@@ -282,6 +282,23 @@ struct TraceViewTests {
     }
 
     @Test
+    func textChangesWhilePhotoSaves_areNotSavedAndClearedTextStaysCleared() throws {
+        let scheduler = TestScheduler()
+        let (sut, spy) = makeSUT(scheduler: scheduler)
+        try sut.callOnAppear()
+
+        try sut.typeText(anyEdit())
+        withExtendedLifetime(sut) {
+            scheduler.advance(by: .seconds(1))
+        }
+        try sut.typeText(emptyText())
+        #expect(spy.messages == [.prepare])
+
+        completePhotoSaving(on: spy)
+        #expect(!spy.messages.contains(.addText(anyEdit())))
+    }
+
+    @Test
     func textTypedAfterPhotoIsSaved_isSavedAfterAutosavePause() throws {
         let scheduler = TestScheduler()
         let (sut, spy) = makeSUT(scheduler: scheduler)

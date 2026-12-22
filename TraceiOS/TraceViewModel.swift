@@ -201,6 +201,7 @@ public final class TraceViewModel<PreparedPhoto> {
     }
 
     private func textDidChange() {
+        guard case .saved = state else { return }
         autosave.textDidChange(text)
     }
 }
