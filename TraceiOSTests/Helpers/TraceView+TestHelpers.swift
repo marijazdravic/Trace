@@ -15,7 +15,7 @@ extension TraceView {
     }
 
     func shownImage() throws -> Image {
-        try inspect().find(ViewType.Image.self).actualImage()
+        try view(ViewType.Image.self, withId: AccessibilityID.capturedImage).actualImage()
     }
 
     func typeText(_ text: String) throws {

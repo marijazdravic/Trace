@@ -20,6 +20,7 @@ public struct TraceView<PreparedPhoto>: View {
                 .accessibilityIdentifier(AccessibilityID.homeButton)
 
             model.capturedImage
+                .accessibilityIdentifier(AccessibilityID.capturedImage)
 
             TextEditor(text: $model.text)
                 .accessibilityIdentifier(AccessibilityID.textEditor)
