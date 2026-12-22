@@ -18,6 +18,9 @@ public struct TraceView<PreparedPhoto>: View {
         VStack {
             model.capturedImage
 
+            TextEditor(text: $model.text)
+                .accessibilityIdentifier(AccessibilityID.textEditor)
+
             if let errorMessage = model.errorMessage {
                 Text(errorMessage)
                     .accessibilityIdentifier(AccessibilityID.errorMessage)

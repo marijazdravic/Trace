@@ -6,6 +6,7 @@
 //
 
 import SwiftUI
+import TraceCore
 
 @MainActor
 @Observable
@@ -34,9 +35,11 @@ public final class TraceViewModel<PreparedPhoto> {
     private let saveTrace: (@escaping Completion<Void>) -> Void
     private let savePhoto: (PreparedPhoto, @escaping Completion<Void>) -> Void
     private let removePhotoBlock: (@escaping Completion<Void>) -> Void
+    private let addText: (TextContent) throws -> Void
     private let onClose: () -> Void
     private var state = State.notStarted
     var isConfirmingLeave = false
+    var text = ""
 
     var errorMessage: String? {
         switch state {
@@ -64,6 +67,7 @@ public final class TraceViewModel<PreparedPhoto> {
         saveTrace: @escaping (@escaping Completion<Void>) -> Void,
         savePhoto: @escaping (PreparedPhoto, @escaping Completion<Void>) -> Void,
         removePhotoBlock: @escaping (@escaping Completion<Void>) -> Void,
+        addText: @escaping (TextContent) throws -> Void,
         onClose: @escaping () -> Void
     ) {
         self.capturedImage = capturedImage
@@ -71,6 +75,7 @@ public final class TraceViewModel<PreparedPhoto> {
         self.saveTrace = saveTrace
         self.savePhoto = savePhoto
         self.removePhotoBlock = removePhotoBlock
+        self.addText = addText
         self.onClose = onClose
     }
 
@@ -178,8 +183,14 @@ public final class TraceViewModel<PreparedPhoto> {
         switch result {
         case .success:
             state = .saved
+            saveText()
         case .failure:
             state = .photoSaveFailed(preparedPhoto)
         }
+    }
+
+    private func saveText() {
+        guard let content = TextContent(text) else { return }
+        try? addText(content)
     }
 }

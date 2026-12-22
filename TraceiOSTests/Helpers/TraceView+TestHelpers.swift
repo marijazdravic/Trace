@@ -18,6 +18,14 @@ extension TraceView {
         try inspect().find(ViewType.Image.self).actualImage()
     }
 
+    func typeText(_ text: String) throws {
+        try view(ViewType.TextEditor.self, withId: AccessibilityID.textEditor).setInput(text)
+    }
+
+    func typedText() throws -> String {
+        try view(ViewType.TextEditor.self, withId: AccessibilityID.textEditor).input()
+    }
+
     func tryAgainButton() throws -> InspectableView<ViewType.Button> {
         try view(ViewType.Button.self, withId: AccessibilityID.retryButton)
     }

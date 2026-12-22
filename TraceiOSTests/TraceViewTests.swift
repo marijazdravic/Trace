@@ -10,6 +10,7 @@ import Testing
 import TraceiOS
 import SwiftUI
 import ViewInspector
+import TraceCore
 
 struct TraceViewTests {
 
@@ -261,6 +262,27 @@ struct TraceViewTests {
         #expect(spy.messages == messagesBeforeRetry + [.removePhotoBlock, .close])
     }
 
+    // MARK: - Text
+
+    @Test
+    func textWrittenWhilePhotoSaves_isSavedAfterPhotoIsSaved() throws {
+        let (sut, spy) = makeSUT()
+        let preparedPhoto = PreparedPhotoStub()
+        try sut.callOnAppear()
+        try sut.typeText(anyEdit())
+        try sut.typeText(anotherEdit())
+        spy.completePreparation(with: .success(preparedPhoto))
+        spy.completeTraceSave(with: .success(()))
+        #expect(spy.messages == [.prepare, .saveTrace, .savePhoto(preparedPhoto)])
+
+        spy.completePhotoSave(with: .success(()))
+
+        #expect(spy.messages == [.prepare, .saveTrace, .savePhoto(preparedPhoto), .addText(anotherEdit())])
+        #expect(try sut.typedText() == anotherEdit())
+    }
+
+    // MARK: - Memory
+
     @Test(arguments: [PendingStep.preparation, .traceSave, .photoSave, .photoBlockRemoval])
     func pendingStep_doesNotKeepViewModelAlive(pendingStep: PendingStep) throws {
         let spy = TraceViewSpy()
@@ -290,6 +312,7 @@ struct TraceViewTests {
             saveTrace: spy.saveTrace,
             savePhoto: spy.savePhoto,
             removePhotoBlock: spy.removePhotoBlock,
+            addText: spy.addText,
             onClose: spy.close
         )
     }
@@ -348,6 +371,7 @@ struct TraceViewTests {
             case saveTrace
             case savePhoto(PreparedPhotoStub)
             case removePhotoBlock
+            case addText(String)
             case close
         }
 
@@ -375,6 +399,10 @@ struct TraceViewTests {
         func removePhotoBlock(completion: @escaping @MainActor (Result<Void, Error>) -> Void) {
             messages.append(.removePhotoBlock)
             photoBlockRemovalCompletions.append(completion)
+        }
+
+        func addText(_ text: TextContent) throws {
+            messages.append(.addText(text.text))
         }
 
         func close() {
