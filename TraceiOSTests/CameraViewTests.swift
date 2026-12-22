@@ -24,4 +24,16 @@ struct CameraViewTests {
 
         #expect(capturedImages.map(ObjectIdentifier.init) == [ObjectIdentifier(capturedImage)])
     }
+
+    @Test
+    func cancel_callsOnCancelWithoutImage() {
+        var cancelCount = 0
+        var captureCount = 0
+        let sut = CameraView(onCapture: { _ in captureCount += 1 }, onCancel: { cancelCount += 1 })
+
+        sut.makeCoordinator().imagePickerControllerDidCancel(UIImagePickerController())
+
+        #expect(cancelCount == 1)
+        #expect(captureCount == 0)
+    }
 }

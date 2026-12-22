@@ -27,14 +27,16 @@ public struct CameraView: UIViewControllerRepresentable {
     public func updateUIViewController(_ picker: UIImagePickerController, context: Context) {}
 
     public func makeCoordinator() -> Coordinator {
-        Coordinator(onCapture: onCapture)
+        Coordinator(onCapture: onCapture, onCancel: onCancel)
     }
 
     public final class Coordinator: NSObject, UIImagePickerControllerDelegate, UINavigationControllerDelegate {
         private let onCapture: (UIImage) -> Void
+        private let onCancel: () -> Void
 
-        init(onCapture: @escaping (UIImage) -> Void) {
+        init(onCapture: @escaping (UIImage) -> Void, onCancel: @escaping () -> Void) {
             self.onCapture = onCapture
+            self.onCancel = onCancel
         }
 
         public func imagePickerController(
@@ -44,6 +46,10 @@ public struct CameraView: UIViewControllerRepresentable {
             if let image = info[.originalImage] as? UIImage {
                 onCapture(image)
             }
+        }
+
+        public func imagePickerControllerDidCancel(_ picker: UIImagePickerController) {
+            onCancel()
         }
     }
 }
