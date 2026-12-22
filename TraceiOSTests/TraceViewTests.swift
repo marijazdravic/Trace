@@ -379,6 +379,24 @@ struct TraceViewTests {
         #expect(spy.messages == messagesAfterClearing + [.addText(anyEdit())])
     }
 
+    @Test
+    func textSaveFailureWhileTyping_showsNoErrorAndKeepsPhoto() throws {
+        let scheduler = TestScheduler()
+        let (sut, spy) = makeSUT(scheduler: scheduler)
+        spy.textAddResults = [.failure(anyNSError())]
+        try sut.callOnAppear()
+        completePhotoSaving(on: spy)
+        let messagesBeforeTyping = spy.messages
+
+        try sut.typeText(anyEdit())
+        withExtendedLifetime(sut) {
+            scheduler.advance(by: .seconds(1))
+        }
+
+        #expect(spy.messages == messagesBeforeTyping + [.addText(anyEdit())])
+        #expect(sut.errorMessage() == nil)
+    }
+
     // MARK: - Memory
 
     @Test(arguments: [PendingStep.preparation, .traceSave, .photoSave, .photoBlockRemoval])
@@ -493,6 +511,7 @@ struct TraceViewTests {
         }
 
         private(set) var messages = [Message]()
+        var textAddResults = [Result<Void, Error>]()
         private var preparationCompletions = [@MainActor (Result<PreparedPhotoStub, Error>) -> Void]()
         private var traceSaveCompletions = [@MainActor (Result<Void, Error>) -> Void]()
         private var photoSaveCompletions = [@MainActor (Result<Void, Error>) -> Void]()
@@ -520,6 +539,8 @@ struct TraceViewTests {
 
         func addText(_ text: TextContent) throws {
             messages.append(.addText(text.text))
+            guard !textAddResults.isEmpty else { return }
+            try textAddResults.removeFirst().get()
         }
 
         func replaceText(_ text: TextContent) throws {
