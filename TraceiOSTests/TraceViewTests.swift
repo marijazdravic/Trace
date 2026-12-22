@@ -903,6 +903,46 @@ struct TraceViewTests {
     }
 
     @Test
+    func leaveAfterHomeTextSaveFailure_isNotPossibleWhileAddedPhotoSaves() throws {
+        let (sut, viewModel, spy) = makeScreen()
+        spy.textAddResults = [.failure(anyNSError())]
+        try sut.callOnAppear()
+        completePhotoSaving(on: spy)
+        try sut.typeText(anyEdit())
+        try sut.tapHome()
+        try sut.tapLeave()
+        let leaveWithoutSavingButton = try sut.leaveWithoutSavingButton()
+        viewModel.addPhoto(makePhotoSave(capturedImage: Image("added image"), spy: TraceViewSpy()))
+
+        try leaveWithoutSavingButton.tap()
+
+        #expect(!sut.showsLeaveButton())
+        #expect(!spy.messages.contains(.close))
+    }
+
+    @Test
+    func leaveAfterHomeTextSaveFailure_isNotPossibleWhileAddedPhotoBlockIsRemoved() throws {
+        let (sut, viewModel, spy) = makeScreen()
+        let addedPhoto = TraceViewSpy()
+        spy.textAddResults = [.failure(anyNSError())]
+        try sut.callOnAppear()
+        completePhotoSaving(on: spy)
+        try sut.typeText(anyEdit())
+        try sut.tapHome()
+        viewModel.addPhoto(makePhotoSave(capturedImage: Image("added image"), spy: addedPhoto))
+        fail(.photoSave, on: addedPhoto)
+        try sut.tapLeave()
+        let leaveWithoutSavingButton = try sut.leaveWithoutSavingButton()
+        try leaveWithoutSavingButton.tap()
+        #expect(!sut.showsLeaveButton())
+
+        try leaveWithoutSavingButton.tap()
+        addedPhoto.completeBlockRemoval(with: .success(()))
+
+        #expect(spy.messages.filter { $0 == .close }.count == 1)
+    }
+
+    @Test
     func addPhotoTappedAfterClosing_doesNotRequestCamera() throws {
         let (sut, spy) = makeSUT()
         try sut.callOnAppear()

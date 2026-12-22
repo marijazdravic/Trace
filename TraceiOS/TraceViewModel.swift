@@ -54,10 +54,11 @@ public final class TraceViewModel<PreparedPhoto: Sendable> {
 
     var canLeave: Bool {
         guard !isClosed else { return false }
-        if photos.contains(where: \.hasSaveFailed) {
-            return true
+        let unsavedPhotos = photos.filter { !$0.isSaved }
+        guard unsavedPhotos.isEmpty else {
+            return unsavedPhotos.allSatisfy(\.hasSaveFailed)
         }
-        return firstPhoto.isSaved && hasTextSaveFailed
+        return hasTextSaveFailed
     }
 
     var leaveWarning: String {
@@ -152,10 +153,10 @@ public final class TraceViewModel<PreparedPhoto: Sendable> {
 
     func leaveWithoutSaving() {
         isConfirmingLeave = false
-        guard !isClosed else { return }
+        guard canLeave else { return }
         if let failedPhoto = photos.first(where: \.hasSaveFailed) {
             failedPhoto.discard()
-        } else if canSaveText && hasTextSaveFailed {
+        } else {
             close()
         }
     }
