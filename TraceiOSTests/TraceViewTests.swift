@@ -731,6 +731,23 @@ struct TraceViewTests {
     }
 
     @Test
+    func textTypedWhileAddedPhotoSaves_isSavedAfterAutosavePause() throws {
+        let scheduler = TestScheduler()
+        let (sut, viewModel, spy) = makeScreen(scheduler: scheduler)
+        try sut.callOnAppear()
+        completePhotoSaving(on: spy)
+        viewModel.addPhoto(makePhotoSave(capturedImage: Image("added image"), spy: TraceViewSpy()))
+        let messagesBeforeTyping = spy.messages
+
+        try sut.typeText(anyEdit())
+        withExtendedLifetime(sut) {
+            scheduler.advance(by: .seconds(1))
+        }
+
+        #expect(spy.messages == messagesBeforeTyping + [.addText(anyEdit())])
+    }
+
+    @Test
     func addPhotoTappedAfterClosing_doesNotRequestCamera() throws {
         let (sut, spy) = makeSUT()
         try sut.callOnAppear()
