@@ -367,6 +367,29 @@ struct CaptureViewComposerTests {
         #expect(sut.cameraErrorMessage() == "The camera isn't available.")
     }
 
+    @Test
+    func closingTraceScreen_releasesItsModelAndCapturedImage() throws {
+        weak var weakImage: UIImage?
+        weak var weakViewModel: TraceViewModel<PreparedPhoto>?
+        let sut = makeSUT()
+        try sut.tapButton(withId: AccessibilityID.photoOption)
+        do {
+            let image = anyImage()
+            weakImage = image
+            try sut.usePhoto(image)
+        }
+        if case let .trace(screen) = sut.navigation.cover {
+            weakViewModel = screen.viewModel
+        }
+        try #require(weakViewModel != nil)
+        try sut.callTraceScreenOnAppear()
+
+        try sut.tapButton(withId: AccessibilityID.homeButton)
+
+        #expect(weakViewModel == nil)
+        #expect(weakImage == nil)
+    }
+
     // MARK: - Helpers
 
     private func makeSUT(
