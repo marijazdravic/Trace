@@ -19,6 +19,11 @@ public struct TraceView<PreparedPhoto>: View {
             Button("Home", systemImage: "house", action: model.goHome)
                 .accessibilityIdentifier(AccessibilityID.homeButton)
 
+            if model.isWaitingToGoHome {
+                ProgressView()
+                    .accessibilityIdentifier(AccessibilityID.progressIndicator)
+            }
+
             model.capturedImage
                 .accessibilityIdentifier(AccessibilityID.capturedImage)
 

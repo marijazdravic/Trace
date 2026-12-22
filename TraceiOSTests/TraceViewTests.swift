@@ -455,6 +455,23 @@ struct TraceViewTests {
         #expect(spy.messages == messagesBeforeTyping + [.addText(anyEdit()), .addText(anyEdit()), .close])
     }
 
+    @Test
+    func homeWhilePhotoSaves_showsProgressThenClosesAfterPhotoIsSaved() throws {
+        let (sut, spy) = makeSUT()
+        let preparedPhoto = PreparedPhotoStub()
+        try sut.callOnAppear()
+        spy.completePreparation(with: .success(preparedPhoto))
+        spy.completeTraceSave(with: .success(()))
+        #expect(!sut.showsProgress())
+
+        try sut.tapHome()
+        #expect(sut.showsProgress())
+        #expect(spy.messages == [.prepare, .saveTrace, .savePhoto(preparedPhoto)])
+
+        spy.completePhotoSave(with: .success(()))
+        #expect(spy.messages == [.prepare, .saveTrace, .savePhoto(preparedPhoto), .close])
+    }
+
     // MARK: - Memory
 
     @Test(arguments: [PendingStep.preparation, .traceSave, .photoSave, .photoBlockRemoval])

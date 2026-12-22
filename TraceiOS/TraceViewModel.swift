@@ -40,6 +40,7 @@ public final class TraceViewModel<PreparedPhoto> {
     private let onClose: () -> Void
     private var state = State.notStarted
     private var hasTextSaveFailed = false
+    private(set) var isWaitingToGoHome = false
     var isConfirmingLeave = false
     var text = "" {
         didSet { textDidChange() }
@@ -119,6 +120,8 @@ public final class TraceViewModel<PreparedPhoto> {
     }
 
     func goHome() {
+        isWaitingToGoHome = true
+        guard case .saved = state else { return }
         saveTextThenClose()
     }
 
@@ -216,6 +219,9 @@ public final class TraceViewModel<PreparedPhoto> {
         case .success:
             state = .saved
             autosave.persistChanges(text)
+            if isWaitingToGoHome {
+                close()
+            }
         case .failure:
             state = .photoSaveFailed(preparedPhoto)
         }

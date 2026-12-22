@@ -19,4 +19,5 @@ public enum AccessibilityID {
     public static let leaveWithoutSavingButton = "leaveWithoutSavingButton"
     public static let homeButton = "homeButton"
     public static let capturedImage = "capturedImage"
+    public static let progressIndicator = "progressIndicator"
 }

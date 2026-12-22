@@ -34,6 +34,10 @@ extension TraceView {
         try view(ViewType.Button.self, withId: AccessibilityID.homeButton).tap()
     }
 
+    func showsProgress() -> Bool {
+        (try? view(ViewType.ProgressView.self, withId: AccessibilityID.progressIndicator)) != nil
+    }
+
     func tapLeave() throws {
         try leaveButton().tap()
     }
