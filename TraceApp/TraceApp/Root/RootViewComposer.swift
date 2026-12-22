@@ -8,12 +8,17 @@
 import SwiftUI
 import TraceCore
 
-typealias CaptureStore = DraftStore & SaveTraceFromDraftStore
+typealias CaptureStore = DraftStore & SaveTraceFromDraftStore & TraceScreenStore
 
 enum RootViewComposer {
     static let storageErrorMessage = "Your saved data isn't available right now."
 
-    static func composeRootView(openStore: @escaping () throws -> CaptureStore) -> RootView<CaptureRootView> {
+    static func composeRootView(
+        openStore: @escaping () throws -> CaptureStore,
+        cameraAccess: @escaping () -> CameraAccess,
+        requestCameraAccess: @escaping (@escaping @MainActor (Bool) -> Void) -> Void,
+        backgroundWork: BackgroundWork
+    ) -> RootView<CaptureRootView> {
         RootView(
             viewModel: RootViewModel(
                 result: Result(catching: openStore),
@@ -24,7 +29,11 @@ enum RootViewComposer {
                     save: SaveTraceFromDraftLoader(store: store).saveTrace,
                     loadDraft: { try drafts.loadDraft()?.text },
                     saveDraft: drafts.saveDraft,
-                    discardDraft: drafts.discardDraft
+                    discardDraft: drafts.discardDraft,
+                    cameraAccess: cameraAccess,
+                    requestCameraAccess: requestCameraAccess,
+                    traceStore: store,
+                    backgroundWork: backgroundWork
                 )
             })
     }
