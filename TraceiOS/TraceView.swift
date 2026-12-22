@@ -51,7 +51,7 @@ public struct TraceView<PreparedPhoto>: View {
             Button("Stay", role: .cancel, action: model.stay)
                 .accessibilityIdentifier(AccessibilityID.stayButton)
         } message: {
-            Text("The photo will be lost.")
+            Text(model.leaveWarning)
         }
     }
 }
