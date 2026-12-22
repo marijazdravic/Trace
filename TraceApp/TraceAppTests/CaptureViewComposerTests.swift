@@ -227,6 +227,19 @@ struct CaptureViewComposerTests {
         expectCamera(isShown: true, in: sut)
     }
 
+    @Test
+    func refusingAccessAtFirstRequest_returnsWithoutCameraOrError() throws {
+        var accessAnswers = [@MainActor (Bool) -> Void]()
+        let sut = makeSUT(cameraAccess: { .notDetermined }, requestCameraAccess: { accessAnswers.append($0) })
+        try sut.tapButton(withId: AccessibilityID.photoOption)
+        try #require(accessAnswers.count == 1)
+
+        accessAnswers[0](false)
+
+        expectCamera(isShown: false, in: sut)
+        #expect(sut.cameraErrorMessage() == nil)
+    }
+
     @Test(arguments: [CameraAccess.denied, .unavailable])
     func tapPhoto_withoutCameraAccess_showsCameraError(access: CameraAccess) throws {
         let sut = makeSUT(cameraAccess: { access })
