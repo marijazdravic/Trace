@@ -673,17 +673,21 @@ struct TraceViewTests {
     // MARK: - Memory
 
     @Test(arguments: [PendingStep.preparation, .traceSave, .photoSave, .photoBlockRemoval])
-    func pendingStep_doesNotKeepViewModelAlive(pendingStep: PendingStep) throws {
+    func pendingStep_doesNotKeepViewModelOrPhotoSaveAlive(pendingStep: PendingStep) throws {
         let spy = TraceViewSpy()
         weak var weakViewModel: TraceViewModel<PreparedPhotoStub>?
+        weak var weakPhotoSave: PhotoSave<PreparedPhotoStub>?
 
         do {
-            let viewModel = makeViewModel(capturedImage: Image("captured image"), spy: spy)
+            let photoSave = makePhotoSave(capturedImage: Image("captured image"), spy: spy)
+            let viewModel = makeViewModel(firstPhoto: photoSave, spy: spy)
             weakViewModel = viewModel
+            weakPhotoSave = photoSave
             try wait(for: pendingStep, sut: TraceView(model: viewModel), spy: spy)
         }
 
         #expect(weakViewModel == nil)
+        #expect(weakPhotoSave == nil)
     }
 
     // MARK: - Helpers
@@ -693,25 +697,30 @@ struct TraceViewTests {
         scheduler: TestScheduler = TestScheduler()
     ) -> (sut: TraceView<PreparedPhotoStub>, spy: TraceViewSpy) {
         let spy = TraceViewSpy()
-        let sut = TraceView(model: makeViewModel(capturedImage: capturedImage, spy: spy, scheduler: scheduler))
+        let firstPhoto = makePhotoSave(capturedImage: capturedImage, spy: spy)
+        let sut = TraceView(model: makeViewModel(firstPhoto: firstPhoto, spy: spy, scheduler: scheduler))
         return (sut, spy)
     }
 
     private func makeViewModel(
-        capturedImage: Image,
+        firstPhoto: PhotoSave<PreparedPhotoStub>,
         spy: TraceViewSpy,
         scheduler: TestScheduler = TestScheduler()
     ) -> TraceViewModel<PreparedPhotoStub> {
         TraceViewModel(
-            firstPhoto: PhotoSave(
-                capturedImage: capturedImage,
-                prepare: spy.prepare,
-                saveBlock: spy.saveTrace,
-                savePhoto: spy.savePhoto,
-                removeBlock: spy.removePhotoBlock
-            ),
+            firstPhoto: firstPhoto,
             autosave: makeAutosave(spy: spy, scheduler: scheduler),
             onClose: spy.close
+        )
+    }
+
+    private func makePhotoSave(capturedImage: Image, spy: TraceViewSpy) -> PhotoSave<PreparedPhotoStub> {
+        PhotoSave(
+            capturedImage: capturedImage,
+            prepare: spy.prepare,
+            saveBlock: spy.saveTrace,
+            savePhoto: spy.savePhoto,
+            removeBlock: spy.removePhotoBlock
         )
     }
 
