@@ -548,6 +548,27 @@ struct TraceViewTests {
         #expect(spy.messages == messagesBeforeLeaving + [.close])
     }
 
+    @Test
+    func leaveWithoutSaving_doesNotSaveDiscardedTextAfterAutosavePause() throws {
+        let scheduler = TestScheduler()
+        let (sut, spy) = makeSUT(scheduler: scheduler)
+        spy.textAddResults = [.failure(anyNSError())]
+        try sut.callOnAppear()
+        completePhotoSaving(on: spy)
+        try sut.typeText(anyEdit())
+        try sut.tapHome()
+        try sut.typeText(anotherEdit())
+        try sut.tapLeave()
+        try sut.tapLeaveWithoutSaving()
+        let messagesAfterLeaving = spy.messages
+
+        withExtendedLifetime(sut) {
+            scheduler.advance(by: .seconds(1))
+        }
+
+        #expect(spy.messages == messagesAfterLeaving)
+    }
+
     // MARK: - Memory
 
     @Test(arguments: [PendingStep.preparation, .traceSave, .photoSave, .photoBlockRemoval])

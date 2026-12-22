@@ -97,7 +97,7 @@ final class DraftAutosave {
         lastSavedText = content.text
     }
 
-    private func cancelPendingSave() {
+    func cancelPendingSave() {
         cancelScheduledSave?()
         cancelScheduledSave = nil
     }

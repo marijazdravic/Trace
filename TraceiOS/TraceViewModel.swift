@@ -190,6 +190,7 @@ public final class TraceViewModel<PreparedPhoto> {
 
     private func close() {
         state = .closed
+        autosave.cancelPendingSave()
         onClose()
     }
 
