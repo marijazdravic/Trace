@@ -149,12 +149,13 @@ struct TraceViewComposerTests {
         store: TraceScreenStoreSpy,
         backgroundWork: BackgroundWork = ImmediateBackgroundWork()
     ) -> TraceScreen {
-        TraceViewComposer.composeTraceScreen(
+        let fixedInstant = ContinuousClock.now
+        return TraceViewComposer.composeTraceScreen(
             capturedImage: anyImage(),
             store: store,
             backgroundWork: backgroundWork,
             schedule: { _, _ in {} },
-            currentTime: { ContinuousClock.now },
+            currentTime: { fixedInstant },
             onAddPhoto: {},
             onClose: {}
         )
