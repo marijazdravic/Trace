@@ -218,9 +218,10 @@ public final class TraceViewModel<PreparedPhoto> {
         switch result {
         case .success:
             state = .saved
-            autosave.persistChanges(text)
             if isWaitingToGoHome {
-                close()
+                saveTextThenClose()
+            } else {
+                autosave.persistChanges(text)
             }
         case .failure:
             state = .photoSaveFailed(preparedPhoto)
