@@ -34,6 +34,7 @@ enum TraceViewComposer {
         let photoBlockID = UUID()
         let createdAt = Date()
         let traces = TraceLoader(store: store)
+        let blocks = BlockLoader(store: store)
 
         let firstPhoto = PhotoSave<PreparedPhoto>(
             capturedImage: Image(uiImage: capturedImage),
@@ -57,7 +58,7 @@ enum TraceViewComposer {
                 })
             },
             removeBlock: { completion in
-                completion(.failure(NotComposed()))
+                completion(Result { try blocks.removeBlock(with: photoBlockID) })
             }
         )
 
