@@ -20,9 +20,24 @@ enum CaptureRoute: Identifiable {
     }
 }
 
+enum CaptureCover: Identifiable {
+    case camera(CameraView)
+
+    var id: String {
+        switch self {
+        case .camera: "camera"
+        }
+    }
+}
+
 @Observable
 final class CaptureNavigation {
     var route: CaptureRoute?
+    var cover: CaptureCover?
+
+    func showCamera(_ camera: CameraView) {
+        cover = .camera(camera)
+    }
 
     func showTextCapture(_ viewModel: TextCaptureViewModel) {
         route = .text(viewModel)

@@ -30,5 +30,12 @@ struct CaptureRootView: View {
                 }
             }
         }
+        .fullScreenCover(item: $navigation.cover) { cover in
+            switch cover {
+            case .camera(let camera):
+                camera
+                    .ignoresSafeArea()
+            }
+        }
     }
 }

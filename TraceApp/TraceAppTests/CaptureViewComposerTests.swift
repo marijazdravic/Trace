@@ -202,20 +202,43 @@ struct CaptureViewComposerTests {
         #expect(saveCount == 0)
     }
 
+    // MARK: - Camera
+
+    @Test
+    func tapPhoto_withCameraAccess_showsCamera() throws {
+        let sut = makeSUT(cameraAccess: { .authorized })
+        expectCamera(isShown: false, in: sut)
+
+        try sut.tapButton(withId: AccessibilityID.photoOption)
+
+        expectCamera(isShown: true, in: sut)
+    }
+
     // MARK: - Helpers
 
     private func makeSUT(
         save: @escaping (Trace) throws -> Void = { _ in },
         loadDraft: @escaping () throws -> String? = { nil },
         saveDraft: @escaping (TextContent) throws -> Void = { _ in },
-        discardDraft: @escaping () throws -> Void = {}
+        discardDraft: @escaping () throws -> Void = {},
+        cameraAccess: @escaping () -> CameraAccess = { .authorized }
     ) -> CaptureRootView {
         CaptureViewComposer.composeCaptureView(
             save: save,
             loadDraft: loadDraft,
             saveDraft: saveDraft,
-            discardDraft: discardDraft
+            discardDraft: discardDraft,
+            cameraAccess: cameraAccess
         )
+    }
+
+    private func expectCamera(
+        isShown: Bool,
+        in sut: some View,
+        sourceLocation: SourceLocation = #_sourceLocation
+    ) {
+        let isFound = (try? sut.inspect().find(CameraView.self)) != nil
+        #expect(isFound == isShown, sourceLocation: sourceLocation)
     }
 
     private func anyText() -> String {

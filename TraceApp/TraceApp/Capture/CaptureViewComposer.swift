@@ -14,7 +14,8 @@ final class CaptureViewComposer {
         save: @escaping (Trace) throws -> Void,
         loadDraft: @escaping () throws -> String?,
         saveDraft: @escaping (TextContent) throws -> Void,
-        discardDraft: @escaping () throws -> Void
+        discardDraft: @escaping () throws -> Void,
+        cameraAccess: @escaping () -> CameraAccess
     ) -> CaptureRootView {
         let navigation = CaptureNavigation()
 
@@ -40,9 +41,13 @@ final class CaptureViewComposer {
             navigation.showTextCapture(viewModel)
         }
 
+        func openCamera() {
+            navigation.showCamera(CameraView(onCapture: { _ in }, onCancel: {}))
+        }
+
         let capture = CaptureView(
             onTextTap: openTextEditor,
-            onPhotoTap: {},
+            onPhotoTap: openCamera,
             onCollectionTap: {})
 
         return CaptureRootView(navigation: navigation, capture: capture, retryDraftLoad: openTextEditor)

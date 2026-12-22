@@ -24,7 +24,8 @@ enum RootViewComposer {
                     save: SaveTraceFromDraftLoader(store: store).saveTrace,
                     loadDraft: { try drafts.loadDraft()?.text },
                     saveDraft: drafts.saveDraft,
-                    discardDraft: drafts.discardDraft
+                    discardDraft: drafts.discardDraft,
+                    cameraAccess: { .authorized }
                 )
             })
     }
