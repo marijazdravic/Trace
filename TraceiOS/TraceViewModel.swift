@@ -29,6 +29,7 @@ public final class TraceViewModel<PreparedPhoto> {
 
     private static var saveErrorMessage: String { "Could not save the photo." }
     private static var removalErrorMessage: String { "Could not remove the photo." }
+    private static var textSaveErrorMessage: String { "Could not save the text." }
 
     let capturedImage: Image
     private let prepare: (@escaping Completion<PreparedPhoto>) -> Void
@@ -38,6 +39,7 @@ public final class TraceViewModel<PreparedPhoto> {
     @ObservationIgnored private let autosave: DraftAutosave
     private let onClose: () -> Void
     private var state = State.notStarted
+    private var hasTextSaveFailed = false
     var isConfirmingLeave = false
     var text = "" {
         didSet { textDidChange() }
@@ -49,7 +51,9 @@ public final class TraceViewModel<PreparedPhoto> {
             Self.saveErrorMessage
         case .photoBlockRemovalFailed:
             Self.removalErrorMessage
-        case .notStarted, .preparing, .savingTrace, .savingPhoto, .saved, .removingPhotoBlock, .closed:
+        case .saved:
+            hasTextSaveFailed ? Self.textSaveErrorMessage : nil
+        case .notStarted, .preparing, .savingTrace, .savingPhoto, .removingPhotoBlock, .closed:
             nil
         }
     }
@@ -113,8 +117,12 @@ public final class TraceViewModel<PreparedPhoto> {
     }
 
     func goHome() {
-        autosave.persistChanges(text)
-        close()
+        do {
+            try autosave.saveChanges(text)
+            close()
+        } catch {
+            hasTextSaveFailed = true
+        }
     }
 
     func requestLeave() {

@@ -424,6 +424,22 @@ struct TraceViewTests {
         #expect(spy.messages == messagesBeforeTyping + [.addText(anyEdit()), .close])
     }
 
+    @Test
+    func homeTextSaveFailure_staysOpenWithTextAndError() throws {
+        let (sut, spy) = makeSUT()
+        spy.textAddResults = [.failure(anyNSError())]
+        try sut.callOnAppear()
+        completePhotoSaving(on: spy)
+        let messagesBeforeTyping = spy.messages
+        try sut.typeText(anyEdit())
+
+        try sut.tapHome()
+
+        #expect(spy.messages == messagesBeforeTyping + [.addText(anyEdit())])
+        #expect(sut.errorMessage() == "Could not save the text.")
+        #expect(try sut.typedText() == anyEdit())
+    }
+
     // MARK: - Memory
 
     @Test(arguments: [PendingStep.preparation, .traceSave, .photoSave, .photoBlockRemoval])
