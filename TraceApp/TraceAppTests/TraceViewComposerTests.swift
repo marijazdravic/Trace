@@ -163,10 +163,6 @@ struct TraceViewComposerTests {
 }
 
 private extension TraceView {
-    func callOnAppear() throws {
-        try inspect().vStack().callOnAppear()
-    }
-
     func callOnDisappear() throws {
         try inspect().vStack().callOnDisappear()
     }
