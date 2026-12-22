@@ -10,7 +10,7 @@ import TraceCore
 public typealias CancelDraftSave = () -> Void
 public typealias ScheduleDraftSave = (Duration, @escaping () -> Void) -> CancelDraftSave
 
-final class DraftAutosave {
+public final class DraftAutosave {
     private static let autosaveDelay: Duration = .seconds(1)
 
     private let schedule: ScheduleDraftSave
@@ -22,7 +22,7 @@ final class DraftAutosave {
     private let currentTime: () -> ContinuousClock.Instant
     private var firstUnsavedEdit: ContinuousClock.Instant?
 
-    init(initialText: String,
+    public init(initialText: String,
          save: @escaping (TextContent) throws -> Void,
          discard: @escaping () throws -> Void,
          schedule: @escaping ScheduleDraftSave,

@@ -7,13 +7,13 @@
 
 import TraceCore
 
-final class TextBlockOperations {
+public final class TextBlockOperations {
     private let addText: (TextContent) throws -> Void
     private let replaceText: (TextContent) throws -> Void
     private let removeText: () throws -> Void
     private var isTextBlockSaved = false
 
-    init(addText: @escaping (TextContent) throws -> Void,
+    public init(addText: @escaping (TextContent) throws -> Void,
          replaceText: @escaping (TextContent) throws -> Void,
          removeText: @escaping () throws -> Void) {
         self.addText = addText
@@ -21,7 +21,7 @@ final class TextBlockOperations {
         self.removeText = removeText
     }
 
-    func save(_ text: TextContent) throws {
+    public func save(_ text: TextContent) throws {
         if isTextBlockSaved {
             try replaceText(text)
         } else {
@@ -30,7 +30,7 @@ final class TextBlockOperations {
         }
     }
 
-    func remove() throws {
+    public func remove() throws {
         if isTextBlockSaved {
             try removeText()
             isTextBlockSaved = false

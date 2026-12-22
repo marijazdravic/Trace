@@ -708,12 +708,19 @@ struct TraceViewTests {
             saveTrace: spy.saveTrace,
             savePhoto: spy.savePhoto,
             removePhotoBlock: spy.removePhotoBlock,
-            addText: spy.addText,
-            replaceText: spy.replaceText,
-            removeText: spy.removeText,
-            schedule: scheduler.schedule,
-            currentTime: { scheduler.currentInstant },
+            autosave: makeAutosave(spy: spy, scheduler: scheduler),
             onClose: spy.close
+        )
+    }
+
+    private func makeAutosave(spy: TraceViewSpy, scheduler: TestScheduler) -> DraftAutosave {
+        let textBlock = TextBlockOperations(addText: spy.addText, replaceText: spy.replaceText, removeText: spy.removeText)
+        return DraftAutosave(
+            initialText: "",
+            save: textBlock.save,
+            discard: textBlock.remove,
+            schedule: scheduler.schedule,
+            currentTime: { scheduler.currentInstant }
         )
     }
 

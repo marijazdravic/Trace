@@ -90,11 +90,7 @@ public final class TraceViewModel<PreparedPhoto: Sendable> {
         saveTrace: @escaping (@escaping Completion<Void>) -> Void,
         savePhoto: @escaping (PreparedPhoto, @escaping Completion<Void>) -> Void,
         removePhotoBlock: @escaping (@escaping Completion<Void>) -> Void,
-        addText: @escaping (TextContent) throws -> Void,
-        replaceText: @escaping (TextContent) throws -> Void,
-        removeText: @escaping () throws -> Void,
-        schedule: @escaping ScheduleDraftSave,
-        currentTime: @escaping () -> ContinuousClock.Instant,
+        autosave: DraftAutosave,
         onClose: @escaping () -> Void
     ) {
         self.capturedImage = capturedImage
@@ -102,14 +98,7 @@ public final class TraceViewModel<PreparedPhoto: Sendable> {
         self.saveTrace = saveTrace
         self.savePhoto = savePhoto
         self.removePhotoBlock = removePhotoBlock
-        let textBlock = TextBlockOperations(addText: addText, replaceText: replaceText, removeText: removeText)
-        self.autosave = DraftAutosave(
-            initialText: "",
-            save: textBlock.save,
-            discard: textBlock.remove,
-            schedule: schedule,
-            currentTime: currentTime
-        )
+        self.autosave = autosave
         self.onClose = onClose
     }
 
