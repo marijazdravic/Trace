@@ -615,6 +615,24 @@ struct TraceViewTests {
         #expect(spy.messages == messagesAfterLeaving)
     }
 
+    @Test
+    func stayAfterHomeTextSaveFailure_keepsScreenOpenWhenTryAgainSavesText() throws {
+        let (sut, spy) = makeSUT()
+        spy.textAddResults = [.failure(anyNSError()), .success(())]
+        try sut.callOnAppear()
+        completePhotoSaving(on: spy)
+        let messagesBeforeTyping = spy.messages
+        try sut.typeText(anyEdit())
+        try sut.tapHome()
+        try sut.tapLeave()
+        try sut.tapStay()
+
+        try sut.tryAgainButton().tap()
+
+        #expect(spy.messages == messagesBeforeTyping + [.addText(anyEdit()), .addText(anyEdit())])
+        #expect(sut.errorMessage() == nil)
+    }
+
     // MARK: - Memory
 
     @Test(arguments: [PendingStep.preparation, .traceSave, .photoSave, .photoBlockRemoval])

@@ -129,7 +129,7 @@ public final class TraceViewModel<PreparedPhoto> {
         case .photoBlockRemovalFailed:
             startRemovingPhotoBlock()
         case .saved where hasTextSaveFailed:
-            saveTextThenClose()
+            saveTextThenGoHomeIfRequested()
         case .notStarted, .preparing, .savingTrace, .savingPhoto, .saved, .removingPhotoBlock, .closed:
             break
         }
@@ -138,7 +138,7 @@ public final class TraceViewModel<PreparedPhoto> {
     func goHome() {
         isHomeRequested = true
         guard case .saved = state else { return }
-        saveTextThenClose()
+        saveTextThenGoHomeIfRequested()
     }
 
     func persistTextChanges() {
@@ -152,6 +152,7 @@ public final class TraceViewModel<PreparedPhoto> {
 
     func stay() {
         isConfirmingLeave = false
+        isHomeRequested = false
     }
 
     func leaveWithoutSaving() {
@@ -184,12 +185,16 @@ public final class TraceViewModel<PreparedPhoto> {
         }
     }
 
-    private func saveTextThenClose() {
+    private func saveTextThenGoHomeIfRequested() {
         do {
             try autosave.saveChanges(text)
-            close()
         } catch {
             hasTextSaveFailed = true
+            return
+        }
+        hasTextSaveFailed = false
+        if isHomeRequested {
+            close()
         }
     }
 
@@ -243,7 +248,7 @@ public final class TraceViewModel<PreparedPhoto> {
         case .success:
             state = .saved
             if isHomeRequested {
-                saveTextThenClose()
+                saveTextThenGoHomeIfRequested()
             } else {
                 autosave.persistChanges(text)
             }
