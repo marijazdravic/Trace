@@ -41,7 +41,7 @@ public final class TraceViewModel<PreparedPhoto: Sendable> {
         if photos.contains(where: \.hasSaveFailed) {
             return Self.saveErrorMessage
         }
-        if firstPhoto.hasRemovalFailed {
+        if photos.contains(where: \.hasRemovalFailed) {
             return Self.removalErrorMessage
         }
         return hasTextSaveFailed ? Self.textSaveErrorMessage : nil

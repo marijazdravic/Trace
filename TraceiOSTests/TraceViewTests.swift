@@ -832,6 +832,26 @@ struct TraceViewTests {
     }
 
     @Test
+    func addedPhotoBlockRemovalFailure_staysOpenUntilTryAgainRemovesIt() throws {
+        let (sut, viewModel, spy) = makeScreen()
+        let addedPhoto = TraceViewSpy()
+        try sut.callOnAppear()
+        completePhotoSaving(on: spy)
+        viewModel.addPhoto(makePhotoSave(capturedImage: Image("added image"), spy: addedPhoto))
+        fail(.photoSave, on: addedPhoto)
+        try sut.tapLeave()
+        try sut.tapLeaveWithoutSaving()
+
+        addedPhoto.completeBlockRemoval(with: .failure(anyNSError()))
+        #expect(sut.errorMessage() == "Could not remove the photo.")
+        #expect(!spy.messages.contains(.close))
+
+        try sut.tryAgainButton().tap()
+        addedPhoto.completeBlockRemoval(with: .success(()), at: 1)
+        #expect(spy.messages.last == .close)
+    }
+
+    @Test
     func addPhotoTappedAfterClosing_doesNotRequestCamera() throws {
         let (sut, spy) = makeSUT()
         try sut.callOnAppear()
