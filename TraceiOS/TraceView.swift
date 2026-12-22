@@ -43,11 +43,11 @@ public struct TraceView<PreparedPhoto: Sendable>: View {
                 Text(errorMessage)
                     .accessibilityIdentifier(AccessibilityID.errorMessage)
 
-                Button("Try again", action: model.tryAgain)
+                Button("Try Again", action: model.tryAgain)
                     .accessibilityIdentifier(AccessibilityID.retryButton)
 
                 if model.canLeave {
-                    Button("Leave", action: model.requestLeave)
+                    Button(model.discardTitle, action: model.requestLeave)
                         .accessibilityIdentifier(AccessibilityID.leaveButton)
                 }
             }
@@ -59,11 +59,11 @@ public struct TraceView<PreparedPhoto: Sendable>: View {
                 model.persistTextChanges()
             }
         }
-        .confirmationDialog("Leave without saving?", isPresented: $model.isConfirmingLeave, titleVisibility: .visible) {
-            Button("Leave without saving", role: .destructive, action: model.leaveWithoutSaving)
+        .confirmationDialog(model.discardConfirmationTitle, isPresented: $model.isConfirmingLeave, titleVisibility: .visible) {
+            Button(model.discardTitle, role: .destructive, action: model.leaveWithoutSaving)
                 .accessibilityIdentifier(AccessibilityID.leaveWithoutSavingButton)
 
-            Button("Stay", role: .cancel, action: model.stay)
+            Button("Cancel", role: .cancel, action: model.stay)
                 .accessibilityIdentifier(AccessibilityID.stayButton)
         } message: {
             Text(model.leaveWarning)

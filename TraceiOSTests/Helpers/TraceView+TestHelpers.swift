@@ -71,7 +71,15 @@ extension TraceView {
     }
 
     func tapStay() throws {
-        try leaveWarningButton(withId: AccessibilityID.stayButton).tap()
+        try stayButton().tap()
+    }
+
+    func stayButton() throws -> InspectableView<ViewType.Button> {
+        try leaveWarningButton(withId: AccessibilityID.stayButton)
+    }
+
+    func leaveWarningTitle() throws -> String {
+        try inspect().vStack().confirmationDialog().title().string()
     }
 
     func tapLeaveWithoutSaving() throws {
@@ -104,5 +112,11 @@ extension TraceView {
         try inspect().find(type, where: {
             try $0.accessibilityIdentifier() == identifier
         })
+    }
+}
+
+extension InspectableView where View == ViewType.Button {
+    func title() throws -> String {
+        try labelView().text().string()
     }
 }

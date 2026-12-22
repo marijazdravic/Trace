@@ -80,6 +80,17 @@ struct TraceViewTests {
     }
 
     @Test
+    func photoSaveFailure_offersTryAgainAndDiscardPhoto() throws {
+        let (sut, spy) = makeSUT()
+        try sut.callOnAppear()
+
+        fail(.photoSave, on: spy)
+
+        #expect(try sut.tryAgainButton().title() == "Try Again")
+        #expect(try sut.leaveButton().title() == "Discard Photo")
+    }
+
+    @Test
     func tryAgainAfterPhotoSaveFailure_savesSamePreparedPhotoOnce() throws {
         let (sut, spy) = makeSUT()
         let preparedPhoto = PreparedPhotoStub()
@@ -167,6 +178,19 @@ struct TraceViewTests {
         try sut.tapLeave()
 
         #expect(sut.leaveWarning() == "The photo will be lost.")
+    }
+
+    @Test
+    func discardPhotoButtonAction_asksToDiscardPhotoOrCancel() throws {
+        let (sut, spy) = makeSUT()
+        try sut.callOnAppear()
+        fail(.photoSave, on: spy)
+
+        try sut.tapLeave()
+
+        #expect(try sut.leaveWarningTitle() == "Discard Photo?")
+        #expect(try sut.leaveWithoutSavingButton().title() == "Discard Photo")
+        #expect(try sut.stayButton().title() == "Cancel")
     }
 
     @Test
@@ -487,6 +511,35 @@ struct TraceViewTests {
         #expect(spy.messages == messagesBeforeTyping + [.addText(anyEdit())])
         #expect(sut.errorMessage() == "Could not save the text.")
         #expect(try sut.typedText() == anyEdit())
+    }
+
+    @Test
+    func homeButtonAction_offersDiscardChangesWhenTextSaveFails() throws {
+        let (sut, spy) = makeSUT()
+        spy.textAddResults = [.failure(anyNSError())]
+        try sut.callOnAppear()
+        completePhotoSaving(on: spy)
+        try sut.typeText(anyEdit())
+
+        try sut.tapHome()
+
+        #expect(try sut.leaveButton().title() == "Discard Changes")
+    }
+
+    @Test
+    func discardChangesButtonAction_asksToDiscardChangesOrCancel() throws {
+        let (sut, spy) = makeSUT()
+        spy.textAddResults = [.failure(anyNSError())]
+        try sut.callOnAppear()
+        completePhotoSaving(on: spy)
+        try sut.typeText(anyEdit())
+        try sut.tapHome()
+
+        try sut.tapLeave()
+
+        #expect(try sut.leaveWarningTitle() == "Discard Changes?")
+        #expect(try sut.leaveWithoutSavingButton().title() == "Discard Changes")
+        #expect(try sut.stayButton().title() == "Cancel")
     }
 
     @Test
