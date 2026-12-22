@@ -888,6 +888,21 @@ struct TraceViewTests {
     }
 
     @Test
+    func leaveAfterAddedPhotoSaveFailureWithUnsavedText_warnsThatNewPhotoAndTextChangesWillBeLost() throws {
+        let (sut, viewModel, spy) = makeScreen()
+        let addedPhoto = TraceViewSpy()
+        try sut.callOnAppear()
+        completePhotoSaving(on: spy)
+        viewModel.addPhoto(makePhotoSave(capturedImage: Image("added image"), spy: addedPhoto))
+        try sut.typeText(anyEdit())
+        fail(.photoSave, on: addedPhoto)
+
+        try sut.tapLeave()
+
+        #expect(sut.leaveWarning() == "The new photo and your text changes will be lost.")
+    }
+
+    @Test
     func addPhotoTappedAfterClosing_doesNotRequestCamera() throws {
         let (sut, spy) = makeSUT()
         try sut.callOnAppear()

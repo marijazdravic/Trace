@@ -52,6 +52,15 @@ public final class DraftAutosave {
         lastSavedText = text
     }
 
+    func hasUnsavedChanges(_ text: String) -> Bool {
+        switch DraftAutosavePolicy.change(for: TextContent(text), lastSavedText: lastSavedText) {
+        case .save, .discard:
+            true
+        case .none:
+            false
+        }
+    }
+
     func persistChanges(_ text: String) {
         autosave { try persist(TextContent(text)) }
     }
