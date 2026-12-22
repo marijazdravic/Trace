@@ -7,7 +7,7 @@
 
 import SwiftUI
 
-public struct TraceView<PreparedPhoto>: View {
+public struct TraceView<PreparedPhoto: Sendable>: View {
     @Bindable private var model: TraceViewModel<PreparedPhoto>
     @Environment(\.scenePhase) private var scenePhase
 

@@ -10,7 +10,7 @@ import TraceCore
 
 @MainActor
 @Observable
-public final class TraceViewModel<PreparedPhoto> {
+public final class TraceViewModel<PreparedPhoto: Sendable> {
     public typealias Completion<Value> = @MainActor (Result<Value, Error>) -> Void
 
     private enum State {
