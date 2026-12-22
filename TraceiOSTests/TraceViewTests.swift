@@ -935,6 +935,27 @@ struct TraceViewTests {
         #expect(weakPhotoSave == nil)
     }
 
+    @Test
+    func pendingAddedPhoto_doesNotKeepViewModelOrItselfAlive() throws {
+        let spy = TraceViewSpy()
+        let addedPhotoSpy = TraceViewSpy()
+        weak var weakViewModel: TraceViewModel<PreparedPhotoStub>?
+        weak var weakAddedPhoto: PhotoSave<PreparedPhotoStub>?
+
+        do {
+            let viewModel = makeViewModel(firstPhoto: makePhotoSave(capturedImage: Image("first image"), spy: spy), spy: spy)
+            let addedPhoto = makePhotoSave(capturedImage: Image("added image"), spy: addedPhotoSpy)
+            weakViewModel = viewModel
+            weakAddedPhoto = addedPhoto
+            try TraceView(model: viewModel).callOnAppear()
+            completePhotoSaving(on: spy)
+            viewModel.addPhoto(addedPhoto)
+        }
+
+        #expect(weakViewModel == nil)
+        #expect(weakAddedPhoto == nil)
+    }
+
     // MARK: - Helpers
 
     private func makeSUT(
