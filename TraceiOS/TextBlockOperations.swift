@@ -32,5 +32,6 @@ final class TextBlockOperations {
 
     func remove() throws {
         try removeText()
+        isTextBlockSaved = false
     }
 }

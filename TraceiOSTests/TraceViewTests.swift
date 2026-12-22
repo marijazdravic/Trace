@@ -348,6 +348,24 @@ struct TraceViewTests {
         #expect(spy.messages == messagesBeforeClearing + [.removeText])
     }
 
+    @Test
+    func textAfterClearing_addsTextBlockAgain() throws {
+        let scheduler = TestScheduler()
+        let (sut, spy) = makeSUT(scheduler: scheduler)
+        try sut.callOnAppear()
+        try sut.typeText(anyText())
+        completePhotoSaving(on: spy)
+        try sut.typeText(emptyText())
+        let messagesAfterClearing = spy.messages
+
+        try sut.typeText(anyEdit())
+        withExtendedLifetime(sut) {
+            scheduler.advance(by: .seconds(1))
+        }
+
+        #expect(spy.messages == messagesAfterClearing + [.addText(anyEdit())])
+    }
+
     // MARK: - Memory
 
     @Test(arguments: [PendingStep.preparation, .traceSave, .photoSave, .photoBlockRemoval])
