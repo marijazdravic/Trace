@@ -64,6 +64,10 @@ public final class TraceViewModel<PreparedPhoto: Sendable> {
         return TextContent(text) == nil ? Self.unsavedPhotoWarning : Self.unsavedPhotoAndTextWarning
     }
 
+    var canAddPhoto: Bool {
+        firstPhoto.isSaved
+    }
+
     private var canSaveText: Bool {
         firstPhoto.isSaved && !isClosed
     }

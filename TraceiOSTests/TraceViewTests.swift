@@ -673,6 +673,17 @@ struct TraceViewTests {
     // MARK: - Additional Photo
 
     @Test
+    func addPhoto_isAvailableOnlyAfterFirstPhotoIsSaved() throws {
+        let (sut, spy) = makeSUT()
+        try sut.callOnAppear()
+        #expect(try sut.addPhotoButton().isDisabled())
+
+        completePhotoSaving(on: spy)
+
+        #expect(try !sut.addPhotoButton().isDisabled())
+    }
+
+    @Test
     func addPhoto_requestsCameraAndChangesNothingElse() throws {
         let (sut, spy) = makeSUT()
         try sut.callOnAppear()
