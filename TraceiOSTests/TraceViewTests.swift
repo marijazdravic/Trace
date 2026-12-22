@@ -796,6 +796,42 @@ struct TraceViewTests {
     }
 
     @Test
+    func leaveWithoutSavingAfterAddedPhotoSaveFailure_removesOnlyItsBlockThenCloses() throws {
+        let (sut, viewModel, spy) = makeScreen()
+        let addedPhoto = TraceViewSpy()
+        try sut.callOnAppear()
+        completePhotoSaving(on: spy)
+        viewModel.addPhoto(makePhotoSave(capturedImage: Image("added image"), spy: addedPhoto))
+        fail(.photoSave, on: addedPhoto)
+        let messagesBeforeLeaving = spy.messages
+        try sut.tapLeave()
+
+        try sut.tapLeaveWithoutSaving()
+        #expect(addedPhoto.messages.last == .removeBlock)
+        #expect(spy.messages == messagesBeforeLeaving)
+
+        addedPhoto.completeBlockRemoval(with: .success(()))
+        #expect(spy.messages == messagesBeforeLeaving + [.close])
+    }
+
+    @Test
+    func leaveWithoutSavingAfterAddedPhotoBlockSaveFailure_closesWithoutRemoval() throws {
+        let (sut, viewModel, spy) = makeScreen()
+        let addedPhoto = TraceViewSpy()
+        try sut.callOnAppear()
+        completePhotoSaving(on: spy)
+        viewModel.addPhoto(makePhotoSave(capturedImage: Image("added image"), spy: addedPhoto))
+        fail(.blockSave, on: addedPhoto)
+        let messagesBeforeLeaving = spy.messages
+        try sut.tapLeave()
+
+        try sut.tapLeaveWithoutSaving()
+
+        #expect(addedPhoto.messages == [.prepare, .saveBlock])
+        #expect(spy.messages == messagesBeforeLeaving + [.close])
+    }
+
+    @Test
     func addPhotoTappedAfterClosing_doesNotRequestCamera() throws {
         let (sut, spy) = makeSUT()
         try sut.callOnAppear()

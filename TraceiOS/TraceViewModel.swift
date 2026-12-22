@@ -101,6 +101,9 @@ public final class TraceViewModel<PreparedPhoto: Sendable> {
 
     public func addPhoto(_ photo: PhotoSave<PreparedPhoto>) {
         additionalPhotos.append(photo)
+        photo.onDiscarded = { [weak self] in
+            self?.close()
+        }
         photo.start()
     }
 
@@ -145,8 +148,8 @@ public final class TraceViewModel<PreparedPhoto: Sendable> {
     func leaveWithoutSaving() {
         isConfirmingLeave = false
         guard !isClosed else { return }
-        if firstPhoto.hasSaveFailed {
-            firstPhoto.discard()
+        if let failedPhoto = photos.first(where: \.hasSaveFailed) {
+            failedPhoto.discard()
         } else if canSaveText && hasTextSaveFailed {
             close()
         }
