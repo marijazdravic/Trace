@@ -748,6 +748,21 @@ struct TraceViewTests {
     }
 
     @Test
+    func addedPhotoBlockSaveFailure_showsErrorWithoutSavingPhoto() throws {
+        let (sut, viewModel, spy) = makeScreen()
+        let addedPhoto = TraceViewSpy()
+        try sut.callOnAppear()
+        completePhotoSaving(on: spy)
+        viewModel.addPhoto(makePhotoSave(capturedImage: Image("added image"), spy: addedPhoto))
+
+        fail(.blockSave, on: addedPhoto)
+
+        #expect(addedPhoto.messages == [.prepare, .saveBlock])
+        #expect(sut.errorMessage() == "Could not save the photo.")
+        #expect(try sut.addPhotoButton().isDisabled())
+    }
+
+    @Test
     func addPhotoTappedAfterClosing_doesNotRequestCamera() throws {
         let (sut, spy) = makeSUT()
         try sut.callOnAppear()
