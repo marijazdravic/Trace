@@ -34,6 +34,20 @@ struct TraceViewComposerTests {
         #expect(hasMainImage && hasThumbnail)
     }
 
+    @Test
+    func tryAgainAfterFailedTraceSave_savesTheSameTrace() throws {
+        let store = TraceScreenStoreSpy()
+        store.traceInsertResults = [.failure(anyNSError())]
+        let sut = makeSUT(store: store)
+        try sut.callOnAppear()
+
+        try sut.tapButton(withId: AccessibilityID.retryButton)
+
+        let traceInserts = store.messages.filter(\.isTraceInsert)
+        try #require(traceInserts.count == 2)
+        #expect(traceInserts[0] == traceInserts[1])
+    }
+
     // MARK: - Helpers
 
     private func makeSUT(store: TraceScreenStoreSpy) -> TraceView<PreparedPhoto> {
@@ -67,9 +81,20 @@ struct TraceViewComposerTests {
         enum Message: Equatable, Sendable {
             case insertTrace(id: UUID, createdAt: Date, blocks: [BlockSnapshot])
             case insertPhoto(blockID: UUID, hasMainImage: Bool, hasThumbnail: Bool)
+
+            var isTraceInsert: Bool {
+                guard case .insertTrace = self else { return false }
+                return true
+            }
         }
 
         private let recorded = Mutex<[Message]>([])
+        private let traceInsertFailures = Mutex<[Result<Void, Error>]>([])
+
+        var traceInsertResults: [Result<Void, Error>] {
+            get { traceInsertFailures.withLock { $0 } }
+            set { traceInsertFailures.withLock { $0 = newValue } }
+        }
 
         var messages: [Message] {
             recorded.withLock { $0 }
@@ -78,6 +103,10 @@ struct TraceViewComposerTests {
         func insert(_ trace: LocalTrace) throws {
             let message = Message.insertTrace(id: trace.id, createdAt: trace.createdAt, blocks: trace.blocks.map(Self.snapshot))
             recorded.withLock { $0.append(message) }
+            try traceInsertFailures.withLock { results in
+                guard !results.isEmpty else { return }
+                try results.removeFirst().get()
+            }
         }
 
         func retrieve() throws -> [LocalTrace] {
