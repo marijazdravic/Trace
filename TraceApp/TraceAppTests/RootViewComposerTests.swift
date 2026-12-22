@@ -11,6 +11,7 @@ import Synchronization
 import Testing
 import TraceCore
 import TraceiOS
+import UIKit
 import ViewInspector
 @testable import TraceApp
 
@@ -111,6 +112,21 @@ struct RootViewComposerTests {
         #expect(store.messages == [.retrieveDraft, .insertDraft(text)])
     }
 
+    @Test
+    func usePhoto_savesTheNewTraceAndItsPhotoInTheAppStore() throws {
+        let store = StoreSpy()
+        let capture = try makeCaptureView(store: store)
+        try capture.tapButton(withId: AccessibilityID.photoOption)
+
+        try capture.inspect().find(CameraView.self).actualView().makeCoordinator().imagePickerController(
+            UIImagePickerController(),
+            didFinishPickingMediaWithInfo: [.originalImage: anyImage()]
+        )
+        try capture.inspect().find(TraceView<PreparedPhoto>.self).vStack().callOnAppear()
+
+        #expect(store.messages == [.insertTrace, .insertPhoto])
+    }
+
     // MARK: - Helpers
 
     private func makeSUT(openStore: @escaping () throws -> CaptureStore) -> some View {
@@ -132,6 +148,8 @@ struct RootViewComposerTests {
             case insertTraceAndDiscardDraft(texts: [String?])
             case insertDraft(String)
             case deleteDraft
+            case insertTrace
+            case insertPhoto
         }
 
         private let recorded = Mutex<[Message]>([])
@@ -164,7 +182,9 @@ struct RootViewComposerTests {
             recorded.withLock { $0.append(message) }
         }
 
-        func insert(_ trace: LocalTrace) throws {}
+        func insert(_ trace: LocalTrace) throws {
+            recorded.withLock { $0.append(.insertTrace) }
+        }
 
         func retrieve() throws -> [LocalTrace] {
             []
@@ -182,7 +202,9 @@ struct RootViewComposerTests {
 
         func updateText(_ text: String, ofBlockWith blockID: UUID) throws {}
 
-        func insert(blockID: UUID, mainImage: Data, thumbnail: Data) throws {}
+        func insert(blockID: UUID, mainImage: Data, thumbnail: Data) throws {
+            recorded.withLock { $0.append(.insertPhoto) }
+        }
 
         func retrieve(blockID: UUID, version: PhotoVersion) throws -> Data? {
             nil
