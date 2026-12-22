@@ -364,7 +364,7 @@ struct CaptureViewComposerTests {
         try sut.tapButton(withId: AccessibilityID.addPhotoButton)
 
         expectCamera(isShown: false, in: sut)
-        #expect(sut.cameraErrorMessage() == "The camera isn't available.")
+        #expect(sut.cameraErrorMessageOverTraceScreen() == "The camera isn't available.")
     }
 
     @Test
@@ -464,6 +464,10 @@ private extension View {
 
     func callTraceScreenOnAppear() throws {
         try inspect().find(TraceView<PreparedPhoto>.self).vStack().callOnAppear()
+    }
+
+    func cameraErrorMessageOverTraceScreen() -> String? {
+        try? inspect().find(TraceView<PreparedPhoto>.self).alert().title().string()
     }
 
     func cameraErrorMessage() -> String? {
