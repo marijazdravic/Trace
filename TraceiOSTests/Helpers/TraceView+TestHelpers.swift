@@ -14,6 +14,10 @@ extension TraceView {
         try inspect().vStack().callOnAppear()
     }
 
+    func callOnDisappear() throws {
+        try inspect().vStack().callOnDisappear()
+    }
+
     func callScenePhaseChange(to phase: ScenePhase) throws {
         try inspect().vStack().callOnChange(oldValue: ScenePhase.active, newValue: phase)
     }

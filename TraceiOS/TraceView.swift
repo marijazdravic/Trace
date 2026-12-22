@@ -45,6 +45,7 @@ public struct TraceView<PreparedPhoto>: View {
             }
         }
         .onAppear(perform: model.startSaving)
+        .onDisappear(perform: model.persistTextChanges)
         .onChange(of: scenePhase) { _, newPhase in
             if newPhase == .background {
                 model.persistTextChanges()

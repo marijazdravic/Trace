@@ -413,6 +413,19 @@ struct TraceViewTests {
         #expect(spy.messages == messagesBeforeBackground + [.replaceText(anyEdit())])
     }
 
+    @Test
+    func onDisappear_savesUnsavedText() throws {
+        let (sut, spy) = makeSUT()
+        try sut.callOnAppear()
+        completePhotoSaving(on: spy)
+        let messagesBeforeTyping = spy.messages
+        try sut.typeText(anyEdit())
+
+        try sut.callOnDisappear()
+
+        #expect(spy.messages == messagesBeforeTyping + [.addText(anyEdit())])
+    }
+
     // MARK: - Home
 
     @Test
