@@ -254,13 +254,15 @@ struct CaptureViewComposerTests {
     @Test
     func cancelInCamera_returnsToCaptureScreenAndSavesNothing() throws {
         var savedTraces = [Trace]()
-        let sut = makeSUT(save: { savedTraces.append($0) })
+        let traceStore = TraceScreenStoreSpy()
+        let sut = makeSUT(save: { savedTraces.append($0) }, traceStore: traceStore)
         try sut.tapButton(withId: AccessibilityID.photoOption)
 
         try sut.camera().makeCoordinator().imagePickerControllerDidCancel(UIImagePickerController())
 
         expectCamera(isShown: false, in: sut)
         #expect(savedTraces.isEmpty)
+        #expect(traceStore.messages.isEmpty)
     }
 
     @Test
