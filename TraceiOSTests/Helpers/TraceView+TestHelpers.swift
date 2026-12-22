@@ -14,12 +14,42 @@ extension TraceView {
         try inspect().vStack().callOnAppear()
     }
 
+    func callOnDisappear() throws {
+        try inspect().vStack().callOnDisappear()
+    }
+
+    func callScenePhaseChange(to phase: ScenePhase) throws {
+        try inspect().vStack().callOnChange(oldValue: ScenePhase.active, newValue: phase)
+    }
+
     func shownImage() throws -> Image {
-        try inspect().find(ViewType.Image.self).actualImage()
+        try view(ViewType.Image.self, withId: AccessibilityID.capturedImage).actualImage().rootImage()
+    }
+
+    func typeText(_ text: String) throws {
+        try view(ViewType.TextEditor.self, withId: AccessibilityID.textEditor).setInput(text)
+    }
+
+    func typedText() throws -> String {
+        try view(ViewType.TextEditor.self, withId: AccessibilityID.textEditor).input()
+    }
+
+    func capturedImageFitsScreen() throws -> Bool {
+        let image = try view(ViewType.Image.self, withId: AccessibilityID.capturedImage)
+        let isResizable = (try? image.actualImage().resizableParameters()) != nil
+        return try isResizable && image.isScaledToFit()
     }
 
     func tryAgainButton() throws -> InspectableView<ViewType.Button> {
         try view(ViewType.Button.self, withId: AccessibilityID.retryButton)
+    }
+
+    func tapHome() throws {
+        try view(ViewType.Button.self, withId: AccessibilityID.homeButton).tap()
+    }
+
+    func showsProgress() -> Bool {
+        (try? view(ViewType.ProgressView.self, withId: AccessibilityID.progressIndicator)) != nil
     }
 
     func tapLeave() throws {

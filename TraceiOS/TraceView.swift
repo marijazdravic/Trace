@@ -9,6 +9,7 @@ import SwiftUI
 
 public struct TraceView<PreparedPhoto>: View {
     @Bindable private var model: TraceViewModel<PreparedPhoto>
+    @Environment(\.scenePhase) private var scenePhase
 
     public init(model: TraceViewModel<PreparedPhoto>) {
         self.model = model
@@ -16,7 +17,21 @@ public struct TraceView<PreparedPhoto>: View {
 
     public var body: some View {
         VStack {
+            Button("Home", systemImage: "house", action: model.goHome)
+                .accessibilityIdentifier(AccessibilityID.homeButton)
+
+            if model.isWaitingToGoHome {
+                ProgressView()
+                    .accessibilityIdentifier(AccessibilityID.progressIndicator)
+            }
+
             model.capturedImage
+                .resizable()
+                .scaledToFit()
+                .accessibilityIdentifier(AccessibilityID.capturedImage)
+
+            TextEditor(text: $model.text)
+                .accessibilityIdentifier(AccessibilityID.textEditor)
 
             if let errorMessage = model.errorMessage {
                 Text(errorMessage)
@@ -32,6 +47,12 @@ public struct TraceView<PreparedPhoto>: View {
             }
         }
         .onAppear(perform: model.startSaving)
+        .onDisappear(perform: model.persistTextChanges)
+        .onChange(of: scenePhase) { _, newPhase in
+            if newPhase == .background {
+                model.persistTextChanges()
+            }
+        }
         .confirmationDialog("Leave without saving?", isPresented: $model.isConfirmingLeave, titleVisibility: .visible) {
             Button("Leave without saving", role: .destructive, action: model.leaveWithoutSaving)
                 .accessibilityIdentifier(AccessibilityID.leaveWithoutSavingButton)
@@ -39,7 +60,7 @@ public struct TraceView<PreparedPhoto>: View {
             Button("Stay", role: .cancel, action: model.stay)
                 .accessibilityIdentifier(AccessibilityID.stayButton)
         } message: {
-            Text("The photo will be lost.")
+            Text(model.leaveWarning)
         }
     }
 }
