@@ -153,7 +153,7 @@ public final class TraceViewModel<PreparedPhoto> {
     }
 
     func requestLeave() {
-        isConfirmingLeave = true
+        isConfirmingLeave = canLeave
     }
 
     func stay() {

@@ -170,6 +170,19 @@ struct TraceViewTests {
     }
 
     @Test
+    func leaveTappedAfterTryAgainStarted_doesNotWarn() throws {
+        let (sut, spy) = makeSUT()
+        try sut.callOnAppear()
+        fail(.photoSave, on: spy)
+        let leaveButton = try sut.leaveButton()
+        try sut.tryAgainButton().tap()
+
+        try leaveButton.tap()
+
+        #expect(sut.leaveWarning() == nil)
+    }
+
+    @Test
     func stay_keepsCapturedImageAndErrorMessage() throws {
         let capturedImage = Image("captured image")
         let (sut, spy) = makeSUT(capturedImage: capturedImage)

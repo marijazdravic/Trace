@@ -80,7 +80,7 @@ extension TraceView {
         try? view(ViewType.Text.self, withId: AccessibilityID.errorMessage).string()
     }
 
-    private func leaveButton() throws -> InspectableView<ViewType.Button> {
+    func leaveButton() throws -> InspectableView<ViewType.Button> {
         try view(ViewType.Button.self, withId: AccessibilityID.leaveButton)
     }
 
