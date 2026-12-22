@@ -199,7 +199,7 @@ struct TraceViewTests {
         #expect(spy.messages == messagesBeforeLeaving)
     }
 
-    @Test(arguments: [FailedStep.preparation, .traceSave])
+    @Test(arguments: [FailedStep.preparation, .blockSave])
     func leaveWithoutSavingBeforeBlockIsSaved_closesWithoutRemovingAnything(failedStep: FailedStep) throws {
         let (sut, spy) = makeSUT()
         try sut.callOnAppear()
@@ -762,7 +762,7 @@ struct TraceViewTests {
 
     // MARK: - Memory
 
-    @Test(arguments: [PendingStep.preparation, .traceSave, .photoSave, .photoBlockRemoval])
+    @Test(arguments: [PendingStep.preparation, .blockSave, .photoSave, .blockRemoval])
     func pendingStep_doesNotKeepViewModelOrPhotoSaveAlive(pendingStep: PendingStep) throws {
         let spy = TraceViewSpy()
         weak var weakViewModel: TraceViewModel<PreparedPhotoStub>?
@@ -836,7 +836,7 @@ struct TraceViewTests {
 
     enum FailedStep {
         case preparation
-        case traceSave
+        case blockSave
         case photoSave
     }
 
@@ -850,7 +850,7 @@ struct TraceViewTests {
         switch step {
         case .preparation:
             spy.completePreparation(with: .failure(anyNSError()))
-        case .traceSave:
+        case .blockSave:
             spy.completePreparation(with: .success(PreparedPhotoStub()))
             spy.completeBlockSave(with: .failure(anyNSError()))
         case .photoSave:
@@ -862,9 +862,9 @@ struct TraceViewTests {
 
     enum PendingStep {
         case preparation
-        case traceSave
+        case blockSave
         case photoSave
-        case photoBlockRemoval
+        case blockRemoval
     }
 
     private func wait(for step: PendingStep, sut: TraceView<PreparedPhotoStub>, spy: TraceViewSpy) throws {
@@ -872,12 +872,12 @@ struct TraceViewTests {
         switch step {
         case .preparation:
             break
-        case .traceSave:
+        case .blockSave:
             spy.completePreparation(with: .success(PreparedPhotoStub()))
         case .photoSave:
             spy.completePreparation(with: .success(PreparedPhotoStub()))
             spy.completeBlockSave(with: .success(()))
-        case .photoBlockRemoval:
+        case .blockRemoval:
             fail(.photoSave, on: spy)
             try sut.tapLeave()
             try sut.tapLeaveWithoutSaving()
