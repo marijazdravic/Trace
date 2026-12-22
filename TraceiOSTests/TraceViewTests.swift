@@ -633,6 +633,23 @@ struct TraceViewTests {
         #expect(sut.errorMessage() == nil)
     }
 
+    @Test
+    func homeAfterPhotoSaveFailure_savesPhotoAgainThenCloses() throws {
+        let (sut, spy) = makeSUT()
+        let preparedPhoto = PreparedPhotoStub()
+        try sut.callOnAppear()
+        spy.completePreparation(with: .success(preparedPhoto))
+        spy.completeTraceSave(with: .success(()))
+        spy.completePhotoSave(with: .failure(anyNSError()))
+
+        try sut.tapHome()
+        #expect(spy.messages == [.prepare, .saveTrace, .savePhoto(preparedPhoto), .savePhoto(preparedPhoto)])
+        #expect(sut.showsProgress())
+
+        spy.completePhotoSave(with: .success(()), at: 1)
+        #expect(spy.messages.last == .close)
+    }
+
     // MARK: - Memory
 
     @Test(arguments: [PendingStep.preparation, .traceSave, .photoSave, .photoBlockRemoval])

@@ -137,8 +137,14 @@ public final class TraceViewModel<PreparedPhoto> {
 
     func goHome() {
         isHomeRequested = true
-        guard case .saved = state else { return }
-        saveTextThenGoHomeIfRequested()
+        switch state {
+        case .saved:
+            saveTextThenGoHomeIfRequested()
+        case .preparationFailed, .traceSaveFailed, .photoSaveFailed, .photoBlockRemovalFailed:
+            tryAgain()
+        case .notStarted, .preparing, .savingTrace, .savingPhoto, .removingPhotoBlock, .closed:
+            break
+        }
     }
 
     func persistTextChanges() {
