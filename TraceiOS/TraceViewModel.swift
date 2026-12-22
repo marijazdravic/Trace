@@ -141,6 +141,11 @@ public final class TraceViewModel<PreparedPhoto> {
         saveTextThenClose()
     }
 
+    func persistTextChanges() {
+        guard case .saved = state else { return }
+        autosave.persistChanges(text)
+    }
+
     func requestLeave() {
         isConfirmingLeave = true
     }

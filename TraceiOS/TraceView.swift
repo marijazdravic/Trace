@@ -9,6 +9,7 @@ import SwiftUI
 
 public struct TraceView<PreparedPhoto>: View {
     @Bindable private var model: TraceViewModel<PreparedPhoto>
+    @Environment(\.scenePhase) private var scenePhase
 
     public init(model: TraceViewModel<PreparedPhoto>) {
         self.model = model
@@ -44,6 +45,11 @@ public struct TraceView<PreparedPhoto>: View {
             }
         }
         .onAppear(perform: model.startSaving)
+        .onChange(of: scenePhase) { _, newPhase in
+            if newPhase == .background {
+                model.persistTextChanges()
+            }
+        }
         .confirmationDialog("Leave without saving?", isPresented: $model.isConfirmingLeave, titleVisibility: .visible) {
             Button("Leave without saving", role: .destructive, action: model.leaveWithoutSaving)
                 .accessibilityIdentifier(AccessibilityID.leaveWithoutSavingButton)

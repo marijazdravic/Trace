@@ -14,6 +14,10 @@ extension TraceView {
         try inspect().vStack().callOnAppear()
     }
 
+    func callScenePhaseChange(to phase: ScenePhase) throws {
+        try inspect().vStack().callOnChange(oldValue: ScenePhase.active, newValue: phase)
+    }
+
     func shownImage() throws -> Image {
         try view(ViewType.Image.self, withId: AccessibilityID.capturedImage).actualImage()
     }

@@ -397,6 +397,22 @@ struct TraceViewTests {
         #expect(sut.errorMessage() == nil)
     }
 
+    @Test
+    func sceneBackground_savesUnsavedTextOnlyAfterPhotoIsSaved() throws {
+        let (sut, spy) = makeSUT()
+        try sut.callOnAppear()
+        try sut.typeText(anyText())
+        try sut.callScenePhaseChange(to: .background)
+        #expect(spy.messages == [.prepare])
+
+        completePhotoSaving(on: spy)
+        try sut.typeText(anyEdit())
+        let messagesBeforeBackground = spy.messages
+        try sut.callScenePhaseChange(to: .background)
+
+        #expect(spy.messages == messagesBeforeBackground + [.replaceText(anyEdit())])
+    }
+
     // MARK: - Home
 
     @Test
