@@ -1,0 +1,123 @@
+//
+//  TraceViewComposerTests.swift
+//  TraceAppTests
+//
+//  Created by Marija Zdravic on 22.12.2026..
+//
+
+import Foundation
+import Synchronization
+import Testing
+import TraceCore
+import TraceiOS
+import UIKit
+import ViewInspector
+@testable import TraceApp
+
+struct TraceViewComposerTests {
+
+    @Test
+    func appear_savesNewTraceWithOnePhotoBlockThenItsPreparedPhoto() throws {
+        let store = TraceScreenStoreSpy()
+        let sut = makeSUT(store: store)
+
+        try sut.callOnAppear()
+
+        let messages = store.messages
+        try #require(messages.count == 2)
+        guard case let .insertTrace(_, createdAt, blocks) = messages[0],
+              case let .insertPhoto(photoBlockID, hasMainImage, hasThumbnail) = messages[1] else {
+            Issue.record("Unexpected messages \(messages)")
+            return
+        }
+        #expect(blocks == [.init(id: photoBlockID, createdAt: createdAt, text: nil)])
+        #expect(hasMainImage && hasThumbnail)
+    }
+
+    // MARK: - Helpers
+
+    private func makeSUT(store: TraceScreenStoreSpy) -> TraceView<PreparedPhoto> {
+        let viewModel = TraceViewComposer.composeTraceViewModel(
+            capturedImage: anyImage(),
+            store: store,
+            schedule: { _, _ in {} },
+            currentTime: { ContinuousClock.now },
+            onAddPhoto: {},
+            onClose: {}
+        )
+        return TraceView(model: viewModel)
+    }
+
+    private func anyImage() -> UIImage {
+        let format = UIGraphicsImageRendererFormat()
+        format.scale = 1
+        return UIGraphicsImageRenderer(size: CGSize(width: 4, height: 3), format: format).image { context in
+            UIColor.red.setFill()
+            context.fill(CGRect(x: 0, y: 0, width: 4, height: 3))
+        }
+    }
+
+    private nonisolated final class TraceScreenStoreSpy: TraceStore, BlockStore, PhotoStore, Sendable {
+        struct BlockSnapshot: Equatable, Sendable {
+            let id: UUID
+            let createdAt: Date
+            let text: String?
+        }
+
+        enum Message: Equatable, Sendable {
+            case insertTrace(id: UUID, createdAt: Date, blocks: [BlockSnapshot])
+            case insertPhoto(blockID: UUID, hasMainImage: Bool, hasThumbnail: Bool)
+        }
+
+        private let recorded = Mutex<[Message]>([])
+
+        var messages: [Message] {
+            recorded.withLock { $0 }
+        }
+
+        func insert(_ trace: LocalTrace) throws {
+            let message = Message.insertTrace(id: trace.id, createdAt: trace.createdAt, blocks: trace.blocks.map(Self.snapshot))
+            recorded.withLock { $0.append(message) }
+        }
+
+        func retrieve() throws -> [LocalTrace] {
+            []
+        }
+
+        func delete(traceWith id: UUID) throws {}
+
+        func retrieveTrace(containingBlockWith blockID: UUID) throws -> LocalTrace? {
+            nil
+        }
+
+        func delete(blockWith id: UUID) throws {}
+
+        func insert(_ block: LocalBlock, intoTraceWith traceID: UUID) throws {}
+
+        func updateText(_ text: String, ofBlockWith blockID: UUID) throws {}
+
+        func insert(blockID: UUID, mainImage: Data, thumbnail: Data) throws {
+            let message = Message.insertPhoto(blockID: blockID, hasMainImage: !mainImage.isEmpty, hasThumbnail: !thumbnail.isEmpty)
+            recorded.withLock { $0.append(message) }
+        }
+
+        func retrieve(blockID: UUID, version: PhotoVersion) throws -> Data? {
+            nil
+        }
+
+        private static func snapshot(of block: LocalBlock) -> BlockSnapshot {
+            switch block.content {
+            case .photo:
+                BlockSnapshot(id: block.id, createdAt: block.createdAt, text: nil)
+            case let .text(text):
+                BlockSnapshot(id: block.id, createdAt: block.createdAt, text: text)
+            }
+        }
+    }
+}
+
+private extension TraceView {
+    func callOnAppear() throws {
+        try inspect().vStack().callOnAppear()
+    }
+}

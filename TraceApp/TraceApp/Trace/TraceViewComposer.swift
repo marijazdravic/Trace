@@ -1,0 +1,84 @@
+//
+//  TraceViewComposer.swift
+//  TraceApp
+//
+//  Created by Marija Zdravic on 22.12.2026..
+//
+
+import Foundation
+import SwiftUI
+import TraceCore
+import TraceiOS
+import UIKit
+
+typealias TraceScreenStore = TraceStore & BlockStore & PhotoStore & Sendable
+
+struct PreparedPhoto: Sendable {
+    let mainImage: Photo
+    let thumbnail: Photo
+}
+
+enum TraceViewComposer {
+    private struct InvalidTrace: Error {}
+    private struct NotComposed: Error {}
+
+    static func composeTraceViewModel(
+        capturedImage: UIImage,
+        store: TraceScreenStore,
+        schedule: @escaping ScheduleDraftSave,
+        currentTime: @escaping () -> ContinuousClock.Instant,
+        onAddPhoto: @escaping () -> Void,
+        onClose: @escaping () -> Void
+    ) -> TraceViewModel<PreparedPhoto> {
+        let traceID = UUID()
+        let photoBlockID = UUID()
+        let createdAt = Date()
+        let traces = TraceLoader(store: store)
+
+        let firstPhoto = PhotoSave<PreparedPhoto>(
+            capturedImage: Image(uiImage: capturedImage),
+            prepare: { completion in
+                completion(Result { try prepare(capturedImage) })
+            },
+            saveBlock: { completion in
+                completion(Result {
+                    let block = Block(id: photoBlockID, createdAt: createdAt, content: .photo)
+                    guard let trace = Trace(id: traceID, createdAt: createdAt, blocks: [block]) else { throw InvalidTrace() }
+                    try traces.saveTrace(trace: trace)
+                })
+            },
+            savePhoto: { preparedPhoto, completion in
+                completion(Result {
+                    try PhotoLoader(store: store).save(
+                        blockID: photoBlockID,
+                        mainImage: preparedPhoto.mainImage,
+                        thumbnail: preparedPhoto.thumbnail
+                    )
+                })
+            },
+            removeBlock: { completion in
+                completion(.failure(NotComposed()))
+            }
+        )
+
+        let textBlock = TextBlockOperations(
+            addText: { _ in throw NotComposed() },
+            replaceText: { _ in throw NotComposed() },
+            removeText: { throw NotComposed() }
+        )
+        let autosave = DraftAutosave(
+            initialText: "",
+            save: textBlock.save,
+            discard: textBlock.remove,
+            schedule: schedule,
+            currentTime: currentTime
+        )
+
+        return TraceViewModel(firstPhoto: firstPhoto, autosave: autosave, onAddPhoto: onAddPhoto, onClose: onClose)
+    }
+
+    private nonisolated static func prepare(_ image: UIImage) throws -> PreparedPhoto {
+        let versions = try PhotoPreparation.prepare(image)
+        return PreparedPhoto(mainImage: versions.mainImage, thumbnail: versions.thumbnail)
+    }
+}
