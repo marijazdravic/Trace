@@ -22,10 +22,12 @@ enum CaptureRoute: Identifiable {
 
 enum CaptureCover: Identifiable {
     case camera(CameraView)
+    case trace(TraceScreen)
 
     var id: String {
         switch self {
         case .camera: "camera"
+        case .trace: "trace"
         }
     }
 }
@@ -35,6 +37,10 @@ final class CaptureNavigation {
     var route: CaptureRoute?
     var cover: CaptureCover?
     var isShowingCameraError = false
+
+    func showTrace(_ screen: TraceScreen) {
+        cover = .trace(screen)
+    }
 
     func dismissCover() {
         cover = nil

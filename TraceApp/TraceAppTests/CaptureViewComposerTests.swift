@@ -263,6 +263,26 @@ struct CaptureViewComposerTests {
         #expect(savedTraces.isEmpty)
     }
 
+    @Test
+    func usePhoto_showsTraceScreenWithTheImageAndTouchesNoDraft() throws {
+        var draftRequestCount = 0
+        let sut = makeSUT(
+            loadDraft: { draftRequestCount += 1; return nil },
+            saveDraft: { _ in draftRequestCount += 1 },
+            discardDraft: { draftRequestCount += 1 }
+        )
+        try sut.tapButton(withId: AccessibilityID.photoOption)
+
+        try sut.camera().makeCoordinator().imagePickerController(
+            UIImagePickerController(),
+            didFinishPickingMediaWithInfo: [.originalImage: anyImage()]
+        )
+
+        expectCamera(isShown: false, in: sut)
+        #expect((try? sut.inspect().find(TraceView<PreparedPhoto>.self)) != nil)
+        #expect(draftRequestCount == 0)
+    }
+
     // MARK: - Helpers
 
     private func makeSUT(
@@ -271,7 +291,9 @@ struct CaptureViewComposerTests {
         saveDraft: @escaping (TextContent) throws -> Void = { _ in },
         discardDraft: @escaping () throws -> Void = {},
         cameraAccess: @escaping () -> CameraAccess = { .authorized },
-        requestCameraAccess: @escaping (@escaping @MainActor (Bool) -> Void) -> Void = { _ in }
+        requestCameraAccess: @escaping (@escaping @MainActor (Bool) -> Void) -> Void = { _ in },
+        traceStore: TraceScreenStore = TraceScreenStoreSpy(),
+        backgroundWork: BackgroundWork = ImmediateBackgroundWork()
     ) -> CaptureRootView {
         CaptureViewComposer.composeCaptureView(
             save: save,
@@ -279,7 +301,9 @@ struct CaptureViewComposerTests {
             saveDraft: saveDraft,
             discardDraft: discardDraft,
             cameraAccess: cameraAccess,
-            requestCameraAccess: requestCameraAccess
+            requestCameraAccess: requestCameraAccess,
+            traceStore: traceStore,
+            backgroundWork: backgroundWork
         )
     }
 

@@ -16,7 +16,9 @@ final class CaptureViewComposer {
         saveDraft: @escaping (TextContent) throws -> Void,
         discardDraft: @escaping () throws -> Void,
         cameraAccess: @escaping () -> CameraAccess,
-        requestCameraAccess: @escaping (@escaping @MainActor (Bool) -> Void) -> Void
+        requestCameraAccess: @escaping (@escaping @MainActor (Bool) -> Void) -> Void,
+        traceStore: TraceScreenStore,
+        backgroundWork: BackgroundWork
     ) -> CaptureRootView {
         let navigation = CaptureNavigation()
 
@@ -44,7 +46,17 @@ final class CaptureViewComposer {
 
         func showCamera() {
             navigation.showCamera(CameraView(
-                onCapture: { _ in },
+                onCapture: { [weak navigation] image in
+                    navigation?.showTrace(TraceViewComposer.composeTraceScreen(
+                        capturedImage: image,
+                        store: traceStore,
+                        backgroundWork: backgroundWork,
+                        schedule: scheduleDraftSave,
+                        currentTime: { ContinuousClock.now },
+                        onAddPhoto: {},
+                        onClose: {}
+                    ))
+                },
                 onCancel: { [weak navigation] in navigation?.dismissCover() }
             ))
         }

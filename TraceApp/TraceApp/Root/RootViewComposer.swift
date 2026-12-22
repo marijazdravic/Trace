@@ -8,7 +8,7 @@
 import SwiftUI
 import TraceCore
 
-typealias CaptureStore = DraftStore & SaveTraceFromDraftStore
+typealias CaptureStore = DraftStore & SaveTraceFromDraftStore & TraceScreenStore
 
 enum RootViewComposer {
     static let storageErrorMessage = "Your saved data isn't available right now."
@@ -26,7 +26,9 @@ enum RootViewComposer {
                     saveDraft: drafts.saveDraft,
                     discardDraft: drafts.discardDraft,
                     cameraAccess: { .authorized },
-                    requestCameraAccess: { _ in }
+                    requestCameraAccess: { _ in },
+                    traceStore: store,
+                    backgroundWork: DetachedBackgroundWork()
                 )
             })
     }

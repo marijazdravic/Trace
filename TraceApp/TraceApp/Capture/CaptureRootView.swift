@@ -35,6 +35,8 @@ struct CaptureRootView: View {
             case .camera(let camera):
                 camera
                     .ignoresSafeArea()
+            case .trace(let screen):
+                TraceView(model: screen.viewModel)
             }
         }
         .alert("The camera isn't available.", isPresented: $navigation.isShowingCameraError) {

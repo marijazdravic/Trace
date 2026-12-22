@@ -7,6 +7,7 @@
 
 import Foundation
 import SwiftUI
+import Synchronization
 import Testing
 import TraceCore
 import TraceiOS
@@ -78,7 +79,7 @@ struct RootViewComposerTests {
 
         try capture.tapButton(withId: AccessibilityID.doneButton)
 
-        #expect(store.messages == [.retrieveDraft, .insertTraceAndDiscardDraft([.text(edit)])])
+        #expect(store.messages == [.retrieveDraft, .insertTraceAndDiscardDraft(texts: [edit])])
     }
 
     @Test
@@ -121,31 +122,70 @@ struct RootViewComposerTests {
     }
 
     private nonisolated final class StoreSpy: CaptureStore {
-        enum Message: Equatable {
+        enum Message: Equatable, Sendable {
             case retrieveDraft
-            case insertTraceAndDiscardDraft([LocalBlockContent])
+            case insertTraceAndDiscardDraft(texts: [String?])
             case insertDraft(String)
             case deleteDraft
         }
 
-        private(set) var messages = [Message]()
-        var draftResult: Result<String?, Error> = .success(nil)
+        private let recorded = Mutex<[Message]>([])
+        private let draftResultStub = Mutex<Result<String?, Error>>(.success(nil))
+
+        var messages: [Message] {
+            recorded.withLock { $0 }
+        }
+
+        var draftResult: Result<String?, Error> {
+            get { draftResultStub.withLock { $0 } }
+            set { draftResultStub.withLock { $0 = newValue } }
+        }
 
         func retrieveDraft() throws -> String? {
-            messages.append(.retrieveDraft)
+            recorded.withLock { $0.append(.retrieveDraft) }
             return try draftResult.get()
         }
 
         func insertDraft(_ text: String) throws {
-            messages.append(.insertDraft(text))
+            recorded.withLock { $0.append(.insertDraft(text)) }
         }
 
         func deleteDraft() throws {
-            messages.append(.deleteDraft)
+            recorded.withLock { $0.append(.deleteDraft) }
         }
 
         func insertTraceAndDiscardDraft(_ trace: LocalTrace) throws {
-            messages.append(.insertTraceAndDiscardDraft(trace.blocks.map(\.content)))
+            let message = Message.insertTraceAndDiscardDraft(texts: trace.blocks.map(Self.text))
+            recorded.withLock { $0.append(message) }
+        }
+
+        func insert(_ trace: LocalTrace) throws {}
+
+        func retrieve() throws -> [LocalTrace] {
+            []
+        }
+
+        func delete(traceWith id: UUID) throws {}
+
+        func retrieveTrace(containingBlockWith blockID: UUID) throws -> LocalTrace? {
+            nil
+        }
+
+        func delete(blockWith id: UUID) throws {}
+
+        func insert(_ block: LocalBlock, intoTraceWith traceID: UUID) throws {}
+
+        func updateText(_ text: String, ofBlockWith blockID: UUID) throws {}
+
+        func insert(blockID: UUID, mainImage: Data, thumbnail: Data) throws {}
+
+        func retrieve(blockID: UUID, version: PhotoVersion) throws -> Data? {
+            nil
+        }
+
+        private static func text(of block: LocalBlock) -> String? {
+            guard case let .text(text) = block.content else { return nil }
+            return text
         }
     }
 }
