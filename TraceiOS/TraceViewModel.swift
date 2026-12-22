@@ -101,6 +101,9 @@ public final class TraceViewModel<PreparedPhoto: Sendable> {
 
     public func addPhoto(_ photo: PhotoSave<PreparedPhoto>) {
         additionalPhotos.append(photo)
+        photo.onSaved = { [weak self] in
+            self?.continueGoingHome()
+        }
         photo.onDiscarded = { [weak self] in
             self?.close()
         }
@@ -112,18 +115,17 @@ public final class TraceViewModel<PreparedPhoto: Sendable> {
         if let failedPhoto = photos.first(where: { $0.hasSaveFailed || $0.hasRemovalFailed }) {
             failedPhoto.tryAgain()
         } else if canSaveText && hasTextSaveFailed {
-            saveTextThenGoHomeIfRequested()
+            retryTextSave()
         }
     }
 
     func goHome() {
         guard !isClosed else { return }
         isHomeRequested = true
-        if firstPhoto.isSaved {
-            saveTextThenGoHomeIfRequested()
-        } else {
+        if !firstPhoto.isSaved {
             firstPhoto.tryAgain()
         }
+        continueGoingHome()
     }
 
     func persistTextChanges() {
@@ -157,22 +159,35 @@ public final class TraceViewModel<PreparedPhoto: Sendable> {
 
     private func firstPhotoDidSave() {
         if isHomeRequested {
-            saveTextThenGoHomeIfRequested()
+            continueGoingHome()
         } else {
             autosave.persistChanges(text)
         }
     }
 
-    private func saveTextThenGoHomeIfRequested() {
+    private func retryTextSave() {
+        if isHomeRequested {
+            continueGoingHome()
+        } else {
+            saveTextReportingFailure()
+        }
+    }
+
+    private func continueGoingHome() {
+        guard isHomeRequested, !isClosed else { return }
+        if firstPhoto.isSaved {
+            saveTextReportingFailure()
+        }
+        guard !hasTextSaveFailed, photos.allSatisfy(\.isSaved) else { return }
+        close()
+    }
+
+    private func saveTextReportingFailure() {
         do {
             try autosave.saveChanges(text)
+            hasTextSaveFailed = false
         } catch {
             hasTextSaveFailed = true
-            return
-        }
-        hasTextSaveFailed = false
-        if isHomeRequested {
-            close()
         }
     }
 

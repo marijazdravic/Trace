@@ -852,6 +852,22 @@ struct TraceViewTests {
     }
 
     @Test
+    func homeWhileAddedPhotoSaves_waitsThenClosesAfterItIsSaved() throws {
+        let (sut, viewModel, spy) = makeScreen()
+        let addedPhoto = TraceViewSpy()
+        try sut.callOnAppear()
+        completePhotoSaving(on: spy)
+        viewModel.addPhoto(makePhotoSave(capturedImage: Image("added image"), spy: addedPhoto))
+
+        try sut.tapHome()
+        #expect(sut.showsProgress())
+        #expect(!spy.messages.contains(.close))
+
+        completePhotoSaving(on: addedPhoto)
+        #expect(spy.messages.last == .close)
+    }
+
+    @Test
     func addPhotoTappedAfterClosing_doesNotRequestCamera() throws {
         let (sut, spy) = makeSUT()
         try sut.callOnAppear()
