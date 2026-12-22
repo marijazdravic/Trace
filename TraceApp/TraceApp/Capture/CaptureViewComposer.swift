@@ -62,18 +62,12 @@ final class CaptureViewComposer {
         }
 
         func openCamera() {
-            switch cameraAccess() {
-            case .authorized:
-                showCamera()
-            case .notDetermined:
-                requestCameraAccess { granted in
-                    if granted {
-                        showCamera()
-                    }
-                }
-            case .denied, .unavailable:
-                navigation.showCameraError()
-            }
+            openCameraWhenAllowed(
+                access: cameraAccess(),
+                requestAccess: requestCameraAccess,
+                show: showCamera,
+                showError: navigation.showCameraError
+            )
         }
 
         let capture = CaptureView(
@@ -82,6 +76,26 @@ final class CaptureViewComposer {
             onCollectionTap: {})
 
         return CaptureRootView(navigation: navigation, capture: capture, retryDraftLoad: openTextEditor)
+    }
+
+    static func openCameraWhenAllowed(
+        access: CameraAccess,
+        requestAccess: (@escaping @MainActor (Bool) -> Void) -> Void,
+        show: @escaping () -> Void,
+        showError: () -> Void
+    ) {
+        switch access {
+        case .authorized:
+            show()
+        case .notDetermined:
+            requestAccess { granted in
+                if granted {
+                    show()
+                }
+            }
+        case .denied, .unavailable:
+            showError()
+        }
     }
 
     static func scheduleDraftSave(
