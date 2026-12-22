@@ -30,6 +30,10 @@ extension TraceView {
         try view(ViewType.Button.self, withId: AccessibilityID.retryButton)
     }
 
+    func tapHome() throws {
+        try view(ViewType.Button.self, withId: AccessibilityID.homeButton).tap()
+    }
+
     func tapLeave() throws {
         try leaveButton().tap()
     }

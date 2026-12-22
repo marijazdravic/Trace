@@ -16,6 +16,9 @@ public struct TraceView<PreparedPhoto>: View {
 
     public var body: some View {
         VStack {
+            Button("Home", systemImage: "house", action: model.goHome)
+                .accessibilityIdentifier(AccessibilityID.homeButton)
+
             model.capturedImage
 
             TextEditor(text: $model.text)

@@ -112,6 +112,10 @@ public final class TraceViewModel<PreparedPhoto> {
         }
     }
 
+    func goHome() {
+        close()
+    }
+
     func requestLeave() {
         isConfirmingLeave = true
     }
