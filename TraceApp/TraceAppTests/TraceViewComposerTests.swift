@@ -94,12 +94,32 @@ struct TraceViewComposerTests {
         ])
     }
 
+    @Test
+    func preparationAndPhotoSave_runInTheBackgroundAfterTheScreenAppears() throws {
+        let store = TraceScreenStoreSpy()
+        let backgroundWork = PendingBackgroundWork()
+        let sut = makeSUT(store: store, backgroundWork: backgroundWork)
+
+        try sut.callOnAppear()
+        #expect(store.messages.isEmpty)
+
+        backgroundWork.runPendingWork()
+        #expect(store.messages.map(\.isTraceInsert) == [true])
+
+        backgroundWork.runPendingWork()
+        #expect(store.messages.count == 2)
+    }
+
     // MARK: - Helpers
 
-    private func makeSUT(store: TraceScreenStoreSpy) -> TraceView<PreparedPhoto> {
+    private func makeSUT(
+        store: TraceScreenStoreSpy,
+        backgroundWork: BackgroundWork = ImmediateBackgroundWork()
+    ) -> TraceView<PreparedPhoto> {
         let viewModel = TraceViewComposer.composeTraceViewModel(
             capturedImage: anyImage(),
             store: store,
+            backgroundWork: backgroundWork,
             schedule: { _, _ in {} },
             currentTime: { ContinuousClock.now },
             onAddPhoto: {},
@@ -114,6 +134,32 @@ struct TraceViewComposerTests {
         return UIGraphicsImageRenderer(size: CGSize(width: 4, height: 3), format: format).image { context in
             UIColor.red.setFill()
             context.fill(CGRect(x: 0, y: 0, width: 4, height: 3))
+        }
+    }
+
+    private struct ImmediateBackgroundWork: BackgroundWork {
+        func run<Value: Sendable>(
+            _ work: @escaping @Sendable () throws -> Value,
+            completion: @escaping @MainActor (Result<Value, Error>) -> Void
+        ) {
+            completion(Result(catching: work))
+        }
+    }
+
+    private final class PendingBackgroundWork: BackgroundWork {
+        private var pendingWork = [() -> Void]()
+
+        func run<Value: Sendable>(
+            _ work: @escaping @Sendable () throws -> Value,
+            completion: @escaping @MainActor (Result<Value, Error>) -> Void
+        ) {
+            pendingWork.append { completion(Result(catching: work)) }
+        }
+
+        func runPendingWork() {
+            let work = pendingWork
+            pendingWork.removeAll()
+            work.forEach { $0() }
         }
     }
 

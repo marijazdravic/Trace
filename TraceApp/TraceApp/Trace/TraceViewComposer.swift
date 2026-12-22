@@ -24,6 +24,7 @@ enum TraceViewComposer {
     static func composeTraceViewModel(
         capturedImage: UIImage,
         store: TraceScreenStore,
+        backgroundWork: BackgroundWork,
         schedule: @escaping ScheduleDraftSave,
         currentTime: @escaping () -> ContinuousClock.Instant,
         onAddPhoto: @escaping () -> Void,
@@ -39,7 +40,7 @@ enum TraceViewComposer {
         let firstPhoto = PhotoSave<PreparedPhoto>(
             capturedImage: Image(uiImage: capturedImage),
             prepare: { completion in
-                completion(Result { try prepare(capturedImage) })
+                backgroundWork.run({ try prepare(capturedImage) }, completion: completion)
             },
             saveBlock: { completion in
                 completion(Result {
@@ -49,13 +50,13 @@ enum TraceViewComposer {
                 })
             },
             savePhoto: { preparedPhoto, completion in
-                completion(Result {
+                backgroundWork.run({
                     try PhotoLoader(store: store).save(
                         blockID: photoBlockID,
                         mainImage: preparedPhoto.mainImage,
                         thumbnail: preparedPhoto.thumbnail
                     )
-                })
+                }, completion: completion)
             },
             removeBlock: { completion in
                 completion(Result { try blocks.removeBlock(with: photoBlockID) })
