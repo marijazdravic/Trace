@@ -943,6 +943,23 @@ struct TraceViewTests {
     }
 
     @Test
+    func addedPhotoAfterHomeTextSaveFailure_withdrawsHomeRequest() throws {
+        let (sut, viewModel, spy) = makeScreen()
+        let addedPhoto = TraceViewSpy()
+        spy.textAddResults = [.failure(anyNSError()), .success(())]
+        try sut.callOnAppear()
+        completePhotoSaving(on: spy)
+        try sut.typeText(anyEdit())
+        try sut.tapHome()
+        viewModel.addPhoto(makePhotoSave(capturedImage: Image("added image"), spy: addedPhoto))
+
+        completePhotoSaving(on: addedPhoto)
+
+        #expect(!spy.messages.contains(.close))
+        #expect(!sut.showsProgress())
+    }
+
+    @Test
     func addPhotoTappedAfterClosing_doesNotRequestCamera() throws {
         let (sut, spy) = makeSUT()
         try sut.callOnAppear()

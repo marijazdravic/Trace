@@ -106,6 +106,7 @@ public final class TraceViewModel<PreparedPhoto: Sendable> {
     }
 
     public func addPhoto(_ photo: PhotoSave<PreparedPhoto>) {
+        isHomeRequested = false
         additionalPhotos.append(photo)
         photo.onSaved = { [weak self] in
             self?.continueGoingHome()
