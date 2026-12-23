@@ -39,10 +39,10 @@ struct CaptureRootView: View {
 
     private func draftLoadErrorView() -> some View {
         ContentUnavailableView {
-            Label("Could not load your draft.", systemImage: "exclamationmark.triangle")
+            Label("Something went wrong.", systemImage: "exclamationmark.triangle")
                 .accessibilityIdentifier(AccessibilityID.draftLoadErrorMessage)
         } actions: {
-            Button("Try again", action: retryDraftLoad)
+            Button("Try Again", action: retryDraftLoad)
                 .accessibilityIdentifier(AccessibilityID.retryButton)
             Button("Cancel", role: .cancel, action: close)
                 .accessibilityIdentifier(AccessibilityID.cancelButton)

@@ -91,6 +91,17 @@ struct CaptureViewComposerTests {
     }
 
     @Test
+    func textButtonAction_showsErrorWithTryAgainAndCancelWhenTextCannotBeLoaded() throws {
+        let sut = makeSUT(loadDraft: { throw anyNSError() })
+
+        try sut.tapButton(withId: AccessibilityID.textOption)
+
+        _ = try sut.inspect().find(text: "Something went wrong.")
+        _ = try sut.inspect().find(button: "Try Again")
+        _ = try sut.inspect().find(button: "Cancel")
+    }
+
+    @Test
     func cancel_dismissesDraftLoadErrorWithoutRetrying() throws {
         var attempts = 0
         let sut = makeSUT(loadDraft: {
