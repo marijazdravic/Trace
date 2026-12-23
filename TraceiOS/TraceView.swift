@@ -15,6 +15,14 @@ public struct TraceView<PreparedPhoto: Sendable>: View {
         self.model = model
     }
 
+    private var discardButtonTitle: LocalizedStringKey {
+        model.hasUnsavedPhoto ? "Discard Photo" : "Discard Changes"
+    }
+
+    private var discardConfirmationTitle: LocalizedStringKey {
+        model.hasUnsavedPhoto ? "Discard Photo?" : "Discard Changes?"
+    }
+
     public var body: some View {
         VStack {
             Button("Home", systemImage: "house", action: model.goHome)
@@ -47,7 +55,7 @@ public struct TraceView<PreparedPhoto: Sendable>: View {
                     .accessibilityIdentifier(AccessibilityID.retryButton)
 
                 if model.canLeave {
-                    Button(model.discardTitle, action: model.requestLeave)
+                    Button(discardButtonTitle, action: model.requestLeave)
                         .accessibilityIdentifier(AccessibilityID.leaveButton)
                 }
             }
@@ -59,8 +67,8 @@ public struct TraceView<PreparedPhoto: Sendable>: View {
                 model.persistTextChanges()
             }
         }
-        .confirmationDialog(model.discardConfirmationTitle, isPresented: $model.isConfirmingLeave, titleVisibility: .visible) {
-            Button(model.discardTitle, role: .destructive, action: model.leaveWithoutSaving)
+        .confirmationDialog(discardConfirmationTitle, isPresented: $model.isConfirmingLeave, titleVisibility: .visible) {
+            Button(discardButtonTitle, role: .destructive, action: model.leaveWithoutSaving)
                 .accessibilityIdentifier(AccessibilityID.leaveWithoutSavingButton)
 
             Button("Cancel", role: .cancel, action: model.stay)

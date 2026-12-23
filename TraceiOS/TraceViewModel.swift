@@ -14,8 +14,6 @@ public final class TraceViewModel<PreparedPhoto: Sendable> {
     private static var saveErrorMessage: String { "Could not save the photo." }
     private static var removalErrorMessage: String { "Could not remove the photo." }
     private static var textSaveErrorMessage: String { "Could not save the text." }
-    private static var discardPhotoTitle: String { "Discard Photo" }
-    private static var discardChangesTitle: String { "Discard Changes" }
     private static var unsavedPhotoWarning: String { "The photo will be lost." }
     private static var unsavedPhotoAndTextWarning: String { "The photo and your text will be lost." }
     private static var unsavedTextWarning: String { "Your text changes will be lost." }
@@ -63,12 +61,8 @@ public final class TraceViewModel<PreparedPhoto: Sendable> {
         return hasTextSaveFailed
     }
 
-    var discardTitle: String {
-        photos.allSatisfy(\.isSaved) ? Self.discardChangesTitle : Self.discardPhotoTitle
-    }
-
-    var discardConfirmationTitle: String {
-        discardTitle + "?"
+    var hasUnsavedPhoto: Bool {
+        photos.contains { !$0.isSaved }
     }
 
     var leaveWarning: String {
