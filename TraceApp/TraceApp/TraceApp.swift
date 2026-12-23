@@ -22,9 +22,7 @@ struct TraceApp: App {
                 authorization: AVCaptureDevice.authorizationStatus(for: .video)
             )
         },
-        requestCameraAccess: CameraAccess.requestOnMainActor { answer in
-            AVCaptureDevice.requestAccess(for: .video, completionHandler: answer)
-        },
+        requestCameraAccess: { CameraAccess.request(completion: $0) },
         backgroundWork: DetachedBackgroundWork()
     )
 

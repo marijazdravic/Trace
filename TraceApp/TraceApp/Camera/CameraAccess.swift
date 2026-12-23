@@ -30,13 +30,9 @@ enum CameraAccess {
         }
     }
 
-    static func requestOnMainActor(
-        _ request: @escaping (@escaping @Sendable (Bool) -> Void) -> Void
-    ) -> (@escaping @MainActor (Bool) -> Void) -> Void {
-        { completion in
-            request { granted in
-                Task { @MainActor in completion(granted) }
-            }
+    static func request(completion: @escaping @MainActor (Bool) -> Void) {
+        Task {
+            completion(await AVCaptureDevice.requestAccess(for: .video))
         }
     }
 
