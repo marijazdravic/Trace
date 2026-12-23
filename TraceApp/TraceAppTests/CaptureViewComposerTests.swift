@@ -399,7 +399,7 @@ struct CaptureViewComposerTests {
             weakImage = image
             try sut.usePhoto(image)
         }
-        if case let .trace(trace) = sut.navigation.cover {
+        if case let .trace(trace) = sut.navigation.destination {
             weakViewModel = trace.screen.viewModel
         }
         try #require(weakViewModel != nil)

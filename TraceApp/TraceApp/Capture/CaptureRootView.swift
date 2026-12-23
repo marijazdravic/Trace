@@ -9,36 +9,87 @@ import SwiftUI
 import TraceiOS
 
 struct CaptureRootView: View {
-    @Bindable var navigation: CaptureNavigation
+    let navigation: CaptureNavigation
     let capture: CaptureView
     let retryDraftLoad: () -> Void
 
     var body: some View {
-        capture.sheet(item: $navigation.route) { route in
-            switch route {
-            case .text(let viewModel):
-                TextCaptureView(model: viewModel)
-            case .draftLoadFailure:
-                ContentUnavailableView {
-                    Label("Could not load your draft.", systemImage: "exclamationmark.triangle")
-                        .accessibilityIdentifier(AccessibilityID.draftLoadErrorMessage)
-                } actions: {
-                    Button("Try again", action: retryDraftLoad)
-                        .accessibilityIdentifier(AccessibilityID.retryButton)
-                    Button("Cancel", role: .cancel, action: navigation.dismiss)
-                        .accessibilityIdentifier(AccessibilityID.cancelButton)
-                }
-            }
+        capture
+            .sheet(item: destination(shownAs: .sheet), content: screen)
+            .fullScreenCover(item: destination(shownAs: .fullScreen), content: screen)
+            .cameraErrorAlert(isPresented: isShowingCameraError)
+    }
+
+    @ViewBuilder
+    private func screen(for destination: CaptureDestination) -> some View {
+        switch destination {
+        case .text(let viewModel):
+            TextCaptureView(model: viewModel)
+        case .draftLoadFailure:
+            draftLoadErrorView()
+        case .camera(let camera):
+            camera
+                .ignoresSafeArea()
+        case .trace(let trace):
+            trace
+        case .cameraError:
+            EmptyView()
         }
-        .fullScreenCover(item: $navigation.cover) { cover in
-            switch cover {
-            case .camera(let camera):
-                camera
-                    .ignoresSafeArea()
-            case .trace(let trace):
-                trace
-            }
+    }
+
+    private func draftLoadErrorView() -> some View {
+        ContentUnavailableView {
+            Label("Could not load your draft.", systemImage: "exclamationmark.triangle")
+                .accessibilityIdentifier(AccessibilityID.draftLoadErrorMessage)
+        } actions: {
+            Button("Try again", action: retryDraftLoad)
+                .accessibilityIdentifier(AccessibilityID.retryButton)
+            Button("Cancel", role: .cancel, action: close)
+                .accessibilityIdentifier(AccessibilityID.cancelButton)
         }
-        .cameraErrorAlert(isPresented: $navigation.isShowingCameraError)
+    }
+
+    private func close() {
+        navigation.destination = nil
+    }
+
+    private var isShowingCameraError: Binding<Bool> {
+        let cameraError = destination(shownAs: .alert)
+        return Binding(
+            get: { cameraError.wrappedValue != nil },
+            set: { isShown in
+                guard !isShown else { return }
+                cameraError.wrappedValue = nil
+            }
+        )
+    }
+
+    private func destination(shownAs presentation: Presentation) -> Binding<CaptureDestination?> {
+        Binding(
+            get: {
+                guard navigation.destination?.presentation == presentation else { return nil }
+                return navigation.destination
+            },
+            set: { newDestination in
+                guard newDestination == nil, navigation.destination?.presentation == presentation else { return }
+                close()
+            }
+        )
+    }
+}
+
+private enum Presentation {
+    case sheet
+    case fullScreen
+    case alert
+}
+
+private extension CaptureDestination {
+    var presentation: Presentation {
+        switch self {
+        case .text, .draftLoadFailure: .sheet
+        case .camera, .trace: .fullScreen
+        case .cameraError: .alert
+        }
     }
 }

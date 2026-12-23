@@ -27,25 +27,23 @@ final class CaptureViewComposer {
             do {
                 initialText = try loadDraft() ?? ""
             } catch {
-                navigation.showDraftLoadFailure()
+                navigation.destination = .draftLoadFailure
                 return
             }
 
             let viewModel = TextCaptureUIComposer.composeTextCaptureViewModel(
                 save: save,
-                onClose: {
-                    [weak navigation] in navigation?.dismiss()
-                },
+                onClose: { [weak navigation] in navigation?.destination = nil },
                 onSaveDraft: saveDraft,
                 onDiscardDraft: discardDraft,
                 schedule: scheduleDraftSave,
                 currentTime: { ContinuousClock.now },
                 initialText: initialText)
-            navigation.showTextCapture(viewModel)
+            navigation.destination = .text(viewModel)
         }
 
         func showCamera() {
-            navigation.showCamera(CameraView(
+            navigation.destination = .camera(CameraView(
                 onCapture: { [weak navigation] image in
                     let traceNavigation = TraceCameraNavigation()
                     let screen = TraceViewComposer.composeTraceScreen(
@@ -61,11 +59,11 @@ final class CaptureViewComposer {
                                 showError: { traceNavigation.destination = .cameraError }
                             )
                         },
-                        onClose: { [weak navigation] in navigation?.dismissCover() }
+                        onClose: { [weak navigation] in navigation?.destination = nil }
                     )
-                    navigation?.showTrace(TraceScreenHost(navigation: traceNavigation, screen: screen))
+                    navigation?.destination = .trace(TraceScreenHost(navigation: traceNavigation, screen: screen))
                 },
-                onCancel: { [weak navigation] in navigation?.dismissCover() }
+                onCancel: { [weak navigation] in navigation?.destination = nil }
             ))
         }
 
@@ -73,7 +71,7 @@ final class CaptureViewComposer {
             cameraAccess().openCameraWhenAllowed(
                 requestAccess: requestCameraAccess,
                 show: showCamera,
-                showError: navigation.showCameraError
+                showError: { navigation.destination = .cameraError }
             )
         }
 
