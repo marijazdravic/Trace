@@ -370,6 +370,25 @@ struct CaptureViewComposerTests {
     }
 
     @Test
+    func cameraAccessRefusedOnFirstRequest_keepsTraceScreenOpenWithoutError() throws {
+        var currentAccess = CameraAccess.authorized
+        var accessAnswers = [@MainActor (Bool) -> Void]()
+        let sut = makeSUT(cameraAccess: { currentAccess }, requestCameraAccess: { accessAnswers.append($0) })
+        try sut.tapButton(withId: AccessibilityID.photoOption)
+        try sut.usePhoto(anyImage())
+        try sut.callTraceScreenOnAppear()
+        currentAccess = .notDetermined
+        try sut.tapButton(withId: AccessibilityID.addPhotoButton)
+        try #require(accessAnswers.count == 1)
+
+        accessAnswers[0](false)
+
+        expectTraceScreen(isShown: true, in: sut)
+        expectCamera(isShown: false, in: sut)
+        #expect(sut.cameraErrorMessageOverTraceScreen() == nil)
+    }
+
+    @Test
     func closingTraceScreen_releasesItsModelAndCapturedImage() throws {
         weak var weakImage: UIImage?
         weak var weakViewModel: TraceViewModel<PreparedPhoto>?
