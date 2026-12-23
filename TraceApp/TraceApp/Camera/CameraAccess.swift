@@ -39,4 +39,23 @@ enum CameraAccess {
             }
         }
     }
+
+    func openCameraWhenAllowed(
+        requestAccess: (@escaping @MainActor (Bool) -> Void) -> Void,
+        show: @escaping () -> Void,
+        showError: () -> Void
+    ) {
+        switch self {
+        case .authorized:
+            show()
+        case .notDetermined:
+            requestAccess { granted in
+                if granted {
+                    show()
+                }
+            }
+        case .denied, .unavailable:
+            showError()
+        }
+    }
 }

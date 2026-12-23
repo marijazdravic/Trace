@@ -55,8 +55,7 @@ final class CaptureViewComposer {
                         currentTime: { ContinuousClock.now },
                         onAddPhoto: { [weak navigation] in
                             guard let navigation else { return }
-                            openCameraWhenAllowed(
-                                access: cameraAccess(),
+                            cameraAccess().openCameraWhenAllowed(
                                 requestAccess: requestCameraAccess,
                                 show: { [weak navigation] in
                                     navigation?.showCameraOverTrace(CameraView(
@@ -75,8 +74,7 @@ final class CaptureViewComposer {
         }
 
         func openCamera() {
-            openCameraWhenAllowed(
-                access: cameraAccess(),
+            cameraAccess().openCameraWhenAllowed(
                 requestAccess: requestCameraAccess,
                 show: showCamera,
                 showError: navigation.showCameraError
@@ -89,26 +87,6 @@ final class CaptureViewComposer {
             onCollectionTap: {})
 
         return CaptureRootView(navigation: navigation, capture: capture, retryDraftLoad: openTextEditor)
-    }
-
-    static func openCameraWhenAllowed(
-        access: CameraAccess,
-        requestAccess: (@escaping @MainActor (Bool) -> Void) -> Void,
-        show: @escaping () -> Void,
-        showError: () -> Void
-    ) {
-        switch access {
-        case .authorized:
-            show()
-        case .notDetermined:
-            requestAccess { granted in
-                if granted {
-                    show()
-                }
-            }
-        case .denied, .unavailable:
-            showError()
-        }
     }
 
     static func scheduleDraftSave(
