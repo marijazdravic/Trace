@@ -7,7 +7,6 @@
 
 import Observation
 import TraceiOS
-import UIKit
 
 enum CaptureRoute: Identifiable {
     case text(TextCaptureViewModel)
@@ -23,7 +22,7 @@ enum CaptureRoute: Identifiable {
 
 enum CaptureCover: Identifiable {
     case camera(CameraView)
-    case trace(TraceScreen)
+    case trace(TraceScreenHost)
 
     var id: String {
         switch self {
@@ -33,39 +32,14 @@ enum CaptureCover: Identifiable {
     }
 }
 
-struct CameraCover: Identifiable {
-    let id = "camera"
-    let camera: CameraView
-}
-
 @Observable
 final class CaptureNavigation {
     var route: CaptureRoute?
     var cover: CaptureCover?
-    var cameraOverTrace: CameraCover?
     var isShowingCameraError = false
-    var isShowingCameraErrorOverTrace = false
 
-    func showCameraErrorOverTrace() {
-        isShowingCameraErrorOverTrace = true
-    }
-
-    func showTrace(_ screen: TraceScreen) {
-        cover = .trace(screen)
-    }
-
-    func showCameraOverTrace(_ camera: CameraView) {
-        cameraOverTrace = CameraCover(camera: camera)
-    }
-
-    func dismissCameraOverTrace() {
-        cameraOverTrace = nil
-    }
-
-    func addPhotoToTrace(_ image: UIImage) {
-        cameraOverTrace = nil
-        guard case let .trace(screen) = cover else { return }
-        screen.addPhoto(image)
+    func showTrace(_ trace: TraceScreenHost) {
+        cover = .trace(trace)
     }
 
     func dismissCover() {

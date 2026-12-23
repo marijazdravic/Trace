@@ -47,27 +47,23 @@ final class CaptureViewComposer {
         func showCamera() {
             navigation.showCamera(CameraView(
                 onCapture: { [weak navigation] image in
-                    navigation?.showTrace(TraceViewComposer.composeTraceScreen(
+                    let traceNavigation = TraceCameraNavigation()
+                    let screen = TraceViewComposer.composeTraceScreen(
                         capturedImage: image,
                         store: traceStore,
                         backgroundWork: backgroundWork,
                         schedule: scheduleDraftSave,
                         currentTime: { ContinuousClock.now },
-                        onAddPhoto: { [weak navigation] in
-                            guard let navigation else { return }
+                        onAddPhoto: {
                             cameraAccess().openCameraWhenAllowed(
                                 requestAccess: requestCameraAccess,
-                                show: { [weak navigation] in
-                                    navigation?.showCameraOverTrace(CameraView(
-                                        onCapture: { [weak navigation] image in navigation?.addPhotoToTrace(image) },
-                                        onCancel: { [weak navigation] in navigation?.dismissCameraOverTrace() }
-                                    ))
-                                },
-                                showError: navigation.showCameraErrorOverTrace
+                                show: { traceNavigation.destination = .camera },
+                                showError: { traceNavigation.destination = .cameraError }
                             )
                         },
                         onClose: { [weak navigation] in navigation?.dismissCover() }
-                    ))
+                    )
+                    navigation?.showTrace(TraceScreenHost(navigation: traceNavigation, screen: screen))
                 },
                 onCancel: { [weak navigation] in navigation?.dismissCover() }
             ))
