@@ -430,8 +430,16 @@ struct CaptureViewComposerTests {
             discardDraft: discardDraft,
             cameraAccess: cameraAccess,
             requestCameraAccess: requestCameraAccess,
-            traceStore: traceStore,
-            backgroundWork: backgroundWork
+            makeTraceScreen: { image, onClose in
+                TraceViewComposer.composeTraceScreenHost(
+                    capturedImage: image,
+                    store: traceStore,
+                    backgroundWork: backgroundWork,
+                    cameraAccess: cameraAccess,
+                    requestCameraAccess: requestCameraAccess,
+                    onClose: onClose
+                )
+            }
         )
     }
 

@@ -87,6 +87,33 @@ enum TraceViewComposer {
         })
     }
 
+    static func composeTraceScreenHost(
+        capturedImage: UIImage,
+        store: TraceScreenStore,
+        backgroundWork: BackgroundWork,
+        cameraAccess: @escaping () -> CameraAccess,
+        requestCameraAccess: @escaping (@escaping @MainActor (Bool) -> Void) -> Void,
+        onClose: @escaping () -> Void
+    ) -> TraceScreenHost {
+        let navigation = TraceCameraNavigation()
+        let screen = composeTraceScreen(
+            capturedImage: capturedImage,
+            store: store,
+            backgroundWork: backgroundWork,
+            schedule: CaptureViewComposer.scheduleDraftSave,
+            currentTime: { ContinuousClock.now },
+            onAddPhoto: {
+                cameraAccess().openCameraWhenAllowed(
+                    requestAccess: requestCameraAccess,
+                    show: { navigation.destination = .camera },
+                    showError: { navigation.destination = .cameraError }
+                )
+            },
+            onClose: onClose
+        )
+        return TraceScreenHost(navigation: navigation, screen: screen)
+    }
+
     private static func photoSave(
         capturedImage: UIImage,
         blockID: UUID,

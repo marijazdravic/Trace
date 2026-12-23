@@ -8,6 +8,7 @@
 import SwiftUI
 import TraceCore
 import TraceiOS
+import UIKit
 
 final class CaptureViewComposer {
     static func composeCaptureView(
@@ -17,8 +18,7 @@ final class CaptureViewComposer {
         discardDraft: @escaping () throws -> Void,
         cameraAccess: @escaping () -> CameraAccess,
         requestCameraAccess: @escaping (@escaping @MainActor (Bool) -> Void) -> Void,
-        traceStore: TraceScreenStore,
-        backgroundWork: BackgroundWork
+        makeTraceScreen: @escaping (UIImage, _ onClose: @escaping () -> Void) -> TraceScreenHost
     ) -> CaptureRootView {
         let navigation = CaptureNavigation()
 
@@ -45,23 +45,9 @@ final class CaptureViewComposer {
         func showCamera() {
             navigation.destination = .camera(CameraView(
                 onCapture: { [weak navigation] image in
-                    let traceNavigation = TraceCameraNavigation()
-                    let screen = TraceViewComposer.composeTraceScreen(
-                        capturedImage: image,
-                        store: traceStore,
-                        backgroundWork: backgroundWork,
-                        schedule: scheduleDraftSave,
-                        currentTime: { ContinuousClock.now },
-                        onAddPhoto: {
-                            cameraAccess().openCameraWhenAllowed(
-                                requestAccess: requestCameraAccess,
-                                show: { traceNavigation.destination = .camera },
-                                showError: { traceNavigation.destination = .cameraError }
-                            )
-                        },
-                        onClose: { [weak navigation] in navigation?.destination = nil }
-                    )
-                    navigation?.destination = .trace(TraceScreenHost(navigation: traceNavigation, screen: screen))
+                    navigation?.destination = .trace(makeTraceScreen(image) { [weak navigation] in
+                        navigation?.destination = nil
+                    })
                 },
                 onCancel: { [weak navigation] in navigation?.destination = nil }
             ))

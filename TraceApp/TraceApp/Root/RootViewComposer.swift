@@ -32,8 +32,16 @@ enum RootViewComposer {
                     discardDraft: drafts.discardDraft,
                     cameraAccess: cameraAccess,
                     requestCameraAccess: requestCameraAccess,
-                    traceStore: store,
-                    backgroundWork: backgroundWork
+                    makeTraceScreen: { image, onClose in
+                        TraceViewComposer.composeTraceScreenHost(
+                            capturedImage: image,
+                            store: store,
+                            backgroundWork: backgroundWork,
+                            cameraAccess: cameraAccess,
+                            requestCameraAccess: requestCameraAccess,
+                            onClose: onClose
+                        )
+                    }
                 )
             })
     }
