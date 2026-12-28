@@ -270,7 +270,7 @@ struct CaptureViewComposerTests {
         )
 
         expectCamera(isShown: false, in: sut)
-        #expect((try? sut.inspect().find(TraceView<PreparedPhoto>.self)) != nil)
+        #expect((try? sut.inspect().find(TraceView.self)) != nil)
         #expect(draftRequestCount == 0)
     }
 
@@ -380,7 +380,7 @@ struct CaptureViewComposerTests {
     @Test
     func closingTraceScreen_releasesItsModelAndCapturedImage() throws {
         weak var weakImage: UIImage?
-        weak var weakViewModel: TraceViewModel<PreparedPhoto>?
+        weak var weakViewModel: TraceViewModel?
         let sut = makeSUT()
         try sut.tapButton(withId: AccessibilityID.photoOption)
         do {
@@ -442,7 +442,7 @@ struct CaptureViewComposerTests {
         in sut: some View,
         sourceLocation: SourceLocation = #_sourceLocation
     ) {
-        let isFound = (try? sut.inspect().find(TraceView<PreparedPhoto>.self)) != nil
+        let isFound = (try? sut.inspect().find(TraceView.self)) != nil
         #expect(isFound == isShown, sourceLocation: sourceLocation)
     }
 
@@ -486,11 +486,11 @@ private extension View {
     }
 
     func callTraceScreenOnAppear() throws {
-        try inspect().find(TraceView<PreparedPhoto>.self).vStack().callOnAppear()
+        try inspect().find(TraceView.self).vStack().callOnAppear()
     }
 
     func cameraErrorMessageOverTraceScreen() -> String? {
-        try? inspect().find(TraceView<PreparedPhoto>.self).alert().title().string()
+        try? inspect().find(TraceView.self).alert().title().string()
     }
 
     func cameraErrorMessage() -> String? {

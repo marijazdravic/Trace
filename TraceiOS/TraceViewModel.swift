@@ -9,7 +9,7 @@ import SwiftUI
 import TraceCore
 
 @Observable
-public final class TraceViewModel<PreparedPhoto: Sendable> {
+public final class TraceViewModel {
     private enum ScreenState {
         case open
         case goingHome
@@ -26,8 +26,8 @@ public final class TraceViewModel<PreparedPhoto: Sendable> {
     private static var unsavedNewPhotoWarning: String { "The new photo will be lost." }
     private static var unsavedNewPhotoAndTextWarning: String { "The new photo and your text changes will be lost." }
 
-    private let firstPhoto: PhotoSave<PreparedPhoto>
-    private var additionalPhotos = [PhotoSave<PreparedPhoto>]()
+    private let firstPhoto: PhotoSave
+    private var additionalPhotos = [PhotoSave]()
     private let autosave: TextAutosave
     private let onAddPhoto: () -> Void
     private let onClose: () -> Void
@@ -37,7 +37,7 @@ public final class TraceViewModel<PreparedPhoto: Sendable> {
         didSet { textDidChange() }
     }
 
-    var photos: [PhotoSave<PreparedPhoto>] {
+    var photos: [PhotoSave] {
         [firstPhoto] + additionalPhotos
     }
 
@@ -92,7 +92,7 @@ public final class TraceViewModel<PreparedPhoto: Sendable> {
         screenState == .closed
     }
 
-    private var failedPhoto: PhotoSave<PreparedPhoto>? {
+    private var failedPhoto: PhotoSave? {
         photos.first { $0.hasSaveFailed || $0.hasRemovalFailed }
     }
 
@@ -101,7 +101,7 @@ public final class TraceViewModel<PreparedPhoto: Sendable> {
     }
 
     public init(
-        firstPhoto: PhotoSave<PreparedPhoto>,
+        firstPhoto: PhotoSave,
         autosave: TextAutosave,
         onAddPhoto: @escaping () -> Void,
         onClose: @escaping () -> Void
@@ -119,7 +119,7 @@ public final class TraceViewModel<PreparedPhoto: Sendable> {
         )
     }
 
-    public func addPhoto(_ photo: PhotoSave<PreparedPhoto>) {
+    public func addPhoto(_ photo: PhotoSave) {
         guard canAddPhoto else { return }
         screenState = .open
         additionalPhotos.append(photo)

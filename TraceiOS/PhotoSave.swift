@@ -9,7 +9,7 @@ import SwiftUI
 
 @MainActor
 @Observable
-public final class PhotoSave<PreparedPhoto: Sendable>: Identifiable {
+public final class PhotoSave: Identifiable {
     public typealias Completion<Value> = @MainActor (Result<Value, Error>) -> Void
 
     private enum State {

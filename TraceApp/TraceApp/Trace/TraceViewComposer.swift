@@ -13,13 +13,8 @@ import UIKit
 
 typealias TraceScreenStore = TraceStore & PhotoStore & Sendable
 
-struct PreparedPhoto: Sendable {
-    let mainImage: Photo
-    let thumbnail: Photo
-}
-
 struct TraceScreen {
-    let viewModel: TraceViewModel<PreparedPhoto>
+    let viewModel: TraceViewModel
     let addPhoto: (UIImage) -> Void
 }
 
@@ -120,10 +115,10 @@ enum TraceViewComposer {
         capturedImage: UIImage,
         blockID: UUID,
         traceID: UUID,
-        saveBlock: @escaping (@escaping PhotoSave<PreparedPhoto>.Completion<Void>) -> Void,
+        saveBlock: @escaping (@escaping PhotoSave.Completion<Void>) -> Void,
         store: TraceScreenStore,
         backgroundWork: BackgroundWork
-    ) -> PhotoSave<PreparedPhoto> {
+    ) -> PhotoSave {
         PhotoSave(
             capturedImage: Image(uiImage: capturedImage),
             prepare: { completion in

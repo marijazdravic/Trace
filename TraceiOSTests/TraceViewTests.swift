@@ -47,7 +47,7 @@ struct TraceViewTests {
         let (sut, spy) = makeSUT()
         try sut.callOnAppear()
 
-        spy.completePreparation(with: .success(PreparedPhotoStub()))
+        spy.completePreparation(with: .success(uniquePreparedPhoto()))
 
         #expect(spy.messages == [.prepare, .saveBlock])
     }
@@ -55,7 +55,7 @@ struct TraceViewTests {
     @Test
     func traceSaveSuccess_requestsPhotoSaveWithPreparedPhoto() throws {
         let (sut, spy) = makeSUT()
-        let preparedPhoto = PreparedPhotoStub()
+        let preparedPhoto = uniquePreparedPhoto()
         try sut.callOnAppear()
         spy.completePreparation(with: .success(preparedPhoto))
 
@@ -69,7 +69,7 @@ struct TraceViewTests {
         let capturedImage = Image("captured image")
         let (sut, spy) = makeSUT(capturedImage: capturedImage)
         try sut.callOnAppear()
-        spy.completePreparation(with: .success(PreparedPhotoStub()))
+        spy.completePreparation(with: .success(uniquePreparedPhoto()))
         spy.completeBlockSave(with: .success(()))
         #expect(sut.errorMessage() == nil)
 
@@ -93,7 +93,7 @@ struct TraceViewTests {
     @Test
     func tryAgainAfterPhotoSaveFailure_savesSamePreparedPhotoOnce() throws {
         let (sut, spy) = makeSUT()
-        let preparedPhoto = PreparedPhotoStub()
+        let preparedPhoto = uniquePreparedPhoto()
         try sut.callOnAppear()
         spy.completePreparation(with: .success(preparedPhoto))
         spy.completeBlockSave(with: .success(()))
@@ -112,7 +112,7 @@ struct TraceViewTests {
         let capturedImage = Image("captured image")
         let (sut, spy) = makeSUT(capturedImage: capturedImage)
         try sut.callOnAppear()
-        spy.completePreparation(with: .success(PreparedPhotoStub()))
+        spy.completePreparation(with: .success(uniquePreparedPhoto()))
 
         spy.completeBlockSave(with: .failure(anyNSError()))
 
@@ -124,7 +124,7 @@ struct TraceViewTests {
     @Test
     func tryAgainAfterTraceSaveFailure_savesTraceOnceThenPreparedPhoto() throws {
         let (sut, spy) = makeSUT()
-        let preparedPhoto = PreparedPhotoStub()
+        let preparedPhoto = uniquePreparedPhoto()
         try sut.callOnAppear()
         spy.completePreparation(with: .success(preparedPhoto))
         spy.completeBlockSave(with: .failure(anyNSError()))
@@ -164,7 +164,7 @@ struct TraceViewTests {
         #expect(spy.messages == [.prepare, .prepare])
         #expect(sut.errorMessage() == nil)
 
-        spy.completePreparation(with: .success(PreparedPhotoStub()), at: 1)
+        spy.completePreparation(with: .success(uniquePreparedPhoto()), at: 1)
         #expect(spy.messages == [.prepare, .prepare, .saveBlock])
     }
 
@@ -327,7 +327,7 @@ struct TraceViewTests {
     @Test
     func textWrittenWhilePhotoSaves_isSavedAfterPhotoIsSaved() throws {
         let (sut, spy) = makeSUT()
-        let preparedPhoto = PreparedPhotoStub()
+        let preparedPhoto = uniquePreparedPhoto()
         try sut.callOnAppear()
         try sut.typeText(anyEdit())
         try sut.typeText(anotherEdit())
@@ -576,7 +576,7 @@ struct TraceViewTests {
     @Test
     func homeWhilePhotoSaves_showsProgressThenClosesAfterPhotoIsSaved() throws {
         let (sut, spy) = makeSUT()
-        let preparedPhoto = PreparedPhotoStub()
+        let preparedPhoto = uniquePreparedPhoto()
         try sut.callOnAppear()
         spy.completePreparation(with: .success(preparedPhoto))
         spy.completeBlockSave(with: .success(()))
@@ -608,7 +608,7 @@ struct TraceViewTests {
     func homePhotoSaveFailure_staysOpenUntilTryAgainSavesPhoto() throws {
         let (sut, spy) = makeSUT()
         try sut.callOnAppear()
-        spy.completePreparation(with: .success(PreparedPhotoStub()))
+        spy.completePreparation(with: .success(uniquePreparedPhoto()))
         spy.completeBlockSave(with: .success(()))
         try sut.tapHome()
 
@@ -744,7 +744,7 @@ struct TraceViewTests {
     @Test
     func homeAfterPhotoSaveFailure_savesPhotoAgainThenCloses() throws {
         let (sut, spy) = makeSUT()
-        let preparedPhoto = PreparedPhotoStub()
+        let preparedPhoto = uniquePreparedPhoto()
         try sut.callOnAppear()
         spy.completePreparation(with: .success(preparedPhoto))
         spy.completeBlockSave(with: .success(()))
@@ -790,7 +790,7 @@ struct TraceViewTests {
         let addedImage = Image("added image")
         let (sut, viewModel, spy) = makeScreen(capturedImage: firstImage)
         let addedPhoto = TraceViewSpy()
-        let preparedPhoto = PreparedPhotoStub()
+        let preparedPhoto = uniquePreparedPhoto()
         try sut.callOnAppear()
         completePhotoSaving(on: spy)
         let messagesBeforeAdding = spy.messages
@@ -854,7 +854,7 @@ struct TraceViewTests {
     func tryAgainAfterAddedPhotoSaveFailure_savesOnlySamePreparedPhoto() throws {
         let (sut, viewModel, spy) = makeScreen()
         let addedPhoto = TraceViewSpy()
-        let preparedPhoto = PreparedPhotoStub()
+        let preparedPhoto = uniquePreparedPhoto()
         try sut.callOnAppear()
         completePhotoSaving(on: spy)
         viewModel.addPhoto(makePhotoSave(capturedImage: Image("added image"), spy: addedPhoto))
@@ -959,7 +959,7 @@ struct TraceViewTests {
     func homeAfterAddedPhotoSaveFailure_savesItAgainThenCloses() throws {
         let (sut, viewModel, spy) = makeScreen()
         let addedPhoto = TraceViewSpy()
-        let preparedPhoto = PreparedPhotoStub()
+        let preparedPhoto = uniquePreparedPhoto()
         try sut.callOnAppear()
         completePhotoSaving(on: spy)
         viewModel.addPhoto(makePhotoSave(capturedImage: Image("added image"), spy: addedPhoto))
@@ -1109,8 +1109,8 @@ struct TraceViewTests {
     @Test(arguments: [PendingStep.preparation, .blockSave, .photoSave, .blockRemoval])
     func pendingStep_doesNotKeepViewModelOrPhotoSaveAlive(pendingStep: PendingStep) throws {
         let spy = TraceViewSpy()
-        weak var weakViewModel: TraceViewModel<PreparedPhotoStub>?
-        weak var weakPhotoSave: PhotoSave<PreparedPhotoStub>?
+        weak var weakViewModel: TraceViewModel?
+        weak var weakPhotoSave: PhotoSave?
 
         do {
             let photoSave = makePhotoSave(capturedImage: Image("captured image"), spy: spy)
@@ -1128,8 +1128,8 @@ struct TraceViewTests {
     func pendingAddedPhoto_doesNotKeepViewModelOrItselfAlive() throws {
         let spy = TraceViewSpy()
         let addedPhotoSpy = TraceViewSpy()
-        weak var weakViewModel: TraceViewModel<PreparedPhotoStub>?
-        weak var weakAddedPhoto: PhotoSave<PreparedPhotoStub>?
+        weak var weakViewModel: TraceViewModel?
+        weak var weakAddedPhoto: PhotoSave?
 
         do {
             let viewModel = makeViewModel(firstPhoto: makePhotoSave(capturedImage: Image("first image"), spy: spy), spy: spy)
@@ -1150,7 +1150,7 @@ struct TraceViewTests {
     private func makeSUT(
         capturedImage: Image = Image("captured image"),
         scheduler: TestScheduler = TestScheduler()
-    ) -> (sut: TraceView<PreparedPhotoStub>, spy: TraceViewSpy) {
+    ) -> (sut: TraceView, spy: TraceViewSpy) {
         let (sut, _, spy) = makeScreen(capturedImage: capturedImage, scheduler: scheduler)
         return (sut, spy)
     }
@@ -1158,7 +1158,7 @@ struct TraceViewTests {
     private func makeScreen(
         capturedImage: Image = Image("captured image"),
         scheduler: TestScheduler = TestScheduler()
-    ) -> (sut: TraceView<PreparedPhotoStub>, viewModel: TraceViewModel<PreparedPhotoStub>, spy: TraceViewSpy) {
+    ) -> (sut: TraceView, viewModel: TraceViewModel, spy: TraceViewSpy) {
         let spy = TraceViewSpy()
         let firstPhoto = makePhotoSave(capturedImage: capturedImage, spy: spy)
         let viewModel = makeViewModel(firstPhoto: firstPhoto, spy: spy, scheduler: scheduler)
@@ -1166,10 +1166,10 @@ struct TraceViewTests {
     }
 
     private func makeViewModel(
-        firstPhoto: PhotoSave<PreparedPhotoStub>,
+        firstPhoto: PhotoSave,
         spy: TraceViewSpy,
         scheduler: TestScheduler = TestScheduler()
-    ) -> TraceViewModel<PreparedPhotoStub> {
+    ) -> TraceViewModel {
         TraceViewModel(
             firstPhoto: firstPhoto,
             autosave: makeAutosave(spy: spy, scheduler: scheduler),
@@ -1178,7 +1178,7 @@ struct TraceViewTests {
         )
     }
 
-    private func makePhotoSave(capturedImage: Image, spy: TraceViewSpy) -> PhotoSave<PreparedPhotoStub> {
+    private func makePhotoSave(capturedImage: Image, spy: TraceViewSpy) -> PhotoSave {
         PhotoSave(
             capturedImage: capturedImage,
             prepare: spy.prepare,
@@ -1206,7 +1206,7 @@ struct TraceViewTests {
     }
 
     private func completePhotoSaving(on spy: TraceViewSpy) {
-        spy.completePreparation(with: .success(PreparedPhotoStub()))
+        spy.completePreparation(with: .success(uniquePreparedPhoto()))
         spy.completeBlockSave(with: .success(()))
         spy.completePhotoSave(with: .success(()))
     }
@@ -1216,10 +1216,10 @@ struct TraceViewTests {
         case .preparation:
             spy.completePreparation(with: .failure(anyNSError()))
         case .blockSave:
-            spy.completePreparation(with: .success(PreparedPhotoStub()))
+            spy.completePreparation(with: .success(uniquePreparedPhoto()))
             spy.completeBlockSave(with: .failure(anyNSError()))
         case .photoSave:
-            spy.completePreparation(with: .success(PreparedPhotoStub()))
+            spy.completePreparation(with: .success(uniquePreparedPhoto()))
             spy.completeBlockSave(with: .success(()))
             spy.completePhotoSave(with: .failure(anyNSError()))
         }
@@ -1232,15 +1232,15 @@ struct TraceViewTests {
         case blockRemoval
     }
 
-    private func wait(for step: PendingStep, sut: TraceView<PreparedPhotoStub>, spy: TraceViewSpy) throws {
+    private func wait(for step: PendingStep, sut: TraceView, spy: TraceViewSpy) throws {
         try sut.callOnAppear()
         switch step {
         case .preparation:
             break
         case .blockSave:
-            spy.completePreparation(with: .success(PreparedPhotoStub()))
+            spy.completePreparation(with: .success(uniquePreparedPhoto()))
         case .photoSave:
-            spy.completePreparation(with: .success(PreparedPhotoStub()))
+            spy.completePreparation(with: .success(uniquePreparedPhoto()))
             spy.completeBlockSave(with: .success(()))
         case .blockRemoval:
             fail(.photoSave, on: spy)
@@ -1249,15 +1249,19 @@ struct TraceViewTests {
         }
     }
 
-    private struct PreparedPhotoStub: Equatable {
-        let id = UUID()
+    private func uniquePreparedPhoto() -> PreparedPhoto {
+        PreparedPhoto(mainImage: uniquePhoto(), thumbnail: uniquePhoto())
+    }
+
+    private func uniquePhoto() -> Photo {
+        Photo(data: Data(UUID().uuidString.utf8))!
     }
 
     private final class TraceViewSpy {
         enum Message: Equatable {
             case prepare
             case saveBlock
-            case savePhoto(PreparedPhotoStub)
+            case savePhoto(PreparedPhoto)
             case removeBlock
             case addText(String)
             case replaceText(String)
@@ -1268,12 +1272,12 @@ struct TraceViewTests {
 
         private(set) var messages = [Message]()
         var textAddResults = [Result<Void, Error>]()
-        private var preparationCompletions = [@MainActor (Result<PreparedPhotoStub, Error>) -> Void]()
+        private var preparationCompletions = [@MainActor (Result<PreparedPhoto, Error>) -> Void]()
         private var blockSaveCompletions = [@MainActor (Result<Void, Error>) -> Void]()
         private var photoSaveCompletions = [@MainActor (Result<Void, Error>) -> Void]()
         private var blockRemovalCompletions = [@MainActor (Result<Void, Error>) -> Void]()
 
-        func prepare(completion: @escaping @MainActor (Result<PreparedPhotoStub, Error>) -> Void) {
+        func prepare(completion: @escaping @MainActor (Result<PreparedPhoto, Error>) -> Void) {
             messages.append(.prepare)
             preparationCompletions.append(completion)
         }
@@ -1283,7 +1287,7 @@ struct TraceViewTests {
             blockSaveCompletions.append(completion)
         }
 
-        func savePhoto(_ preparedPhoto: PreparedPhotoStub, completion: @escaping @MainActor (Result<Void, Error>) -> Void) {
+        func savePhoto(_ preparedPhoto: PreparedPhoto, completion: @escaping @MainActor (Result<Void, Error>) -> Void) {
             messages.append(.savePhoto(preparedPhoto))
             photoSaveCompletions.append(completion)
         }
@@ -1315,7 +1319,7 @@ struct TraceViewTests {
             messages.append(.close)
         }
 
-        func completePreparation(with result: Result<PreparedPhotoStub, Error>, at index: Int = 0) {
+        func completePreparation(with result: Result<PreparedPhoto, Error>, at index: Int = 0) {
             preparationCompletions[index](result)
         }
 

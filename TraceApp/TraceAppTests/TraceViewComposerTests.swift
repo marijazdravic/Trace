@@ -141,7 +141,7 @@ struct TraceViewComposerTests {
     private func makeSUT(
         store: TraceScreenStoreSpy,
         backgroundWork: BackgroundWork = ImmediateBackgroundWork()
-    ) -> TraceView<PreparedPhoto> {
+    ) -> TraceView {
         TraceView(model: makeScreen(store: store, backgroundWork: backgroundWork).viewModel)
     }
 

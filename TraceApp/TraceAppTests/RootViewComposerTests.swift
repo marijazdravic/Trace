@@ -122,7 +122,7 @@ struct RootViewComposerTests {
             UIImagePickerController(),
             didFinishPickingMediaWithInfo: [.originalImage: anyImage()]
         )
-        try capture.inspect().find(TraceView<PreparedPhoto>.self).vStack().callOnAppear()
+        try capture.inspect().find(TraceView.self).vStack().callOnAppear()
 
         #expect(store.messages == [.insertTrace, .insertPhoto])
     }
@@ -153,7 +153,7 @@ struct RootViewComposerTests {
             UIImagePickerController(),
             didFinishPickingMediaWithInfo: [.originalImage: anyImage()]
         )
-        try capture.inspect().find(TraceView<PreparedPhoto>.self).vStack().callOnAppear()
+        try capture.inspect().find(TraceView.self).vStack().callOnAppear()
 
         let text = "photo caption"
         try capture.textEditor().setInput(text)
