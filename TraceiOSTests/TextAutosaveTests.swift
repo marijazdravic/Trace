@@ -287,25 +287,25 @@ struct TextAutosaveTests {
     // MARK: - Save Changes
 
     @Test
-    func saveChanges_deliversSaveFailure() {
+    func saveChanges_remembersSaveFailure() {
         let (sut, spy, _) = makeSUT(initialText: anyText())
         spy.draftSaveResults = [.failure(anyNSError())]
         let edit = anyEdit()
 
-        #expect(throws: NSError.self) {
-            try sut.saveChanges(edit)
-        }
+        sut.saveChanges(edit)
+
+        #expect(sut.hasSaveFailed)
         #expect(spy.messages == [.saveDraft(edit)])
     }
 
     @Test
-    func saveChanges_deliversDiscardFailure() {
+    func saveChanges_remembersDiscardFailure() {
         let (sut, spy, _) = makeSUT(initialText: anyText())
         spy.draftDiscardResults = [.failure(anyNSError())]
 
-        #expect(throws: NSError.self) {
-            try sut.saveChanges(emptyText())
-        }
+        sut.saveChanges(emptyText())
+
+        #expect(sut.hasSaveFailed)
         #expect(spy.messages == [.discardDraft])
     }
 

@@ -5,13 +5,17 @@
 //  Created by Marija Zdravic on 16.12.2026..
 //
 
+import Observation
 import TraceCore
 
 public typealias CancelAutosave = () -> Void
 public typealias ScheduleAutosave = (Duration, @escaping () -> Void) -> CancelAutosave
 
+@Observable
 public final class TextAutosave {
     private static let autosaveDelay: Duration = .seconds(1)
+
+    private(set) var hasSaveFailed = false
 
     private let schedule: ScheduleAutosave
     private var cancelScheduledSave: CancelAutosave?
@@ -65,8 +69,13 @@ public final class TextAutosave {
         autosave { try persist(TextContent(text)) }
     }
 
-    func saveChanges(_ text: String) throws {
-        try persist(TextContent(text))
+    func saveChanges(_ text: String) {
+        do {
+            try persist(TextContent(text))
+            hasSaveFailed = false
+        } catch {
+            hasSaveFailed = true
+        }
     }
 
     private func persist(_ content: TextContent?) throws {

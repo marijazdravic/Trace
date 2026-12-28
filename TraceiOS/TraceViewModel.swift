@@ -32,7 +32,6 @@ public final class TraceViewModel {
     private let onAddPhoto: () -> Void
     private let onClose: () -> Void
     private var screenState = ScreenState.open
-    private var hasTextSaveFailed = false
     var text = "" {
         didSet { textDidChange() }
     }
@@ -49,7 +48,7 @@ public final class TraceViewModel {
         if photos.contains(where: \.hasRemovalFailed) {
             return Self.removalErrorMessage
         }
-        return hasTextSaveFailed ? Self.textSaveErrorMessage : nil
+        return autosave.hasSaveFailed ? Self.textSaveErrorMessage : nil
     }
 
     var isWaitingToGoHome: Bool {
@@ -67,7 +66,7 @@ public final class TraceViewModel {
         guard unsavedPhotos.isEmpty else {
             return unsavedPhotos.allSatisfy(\.hasSaveFailed)
         }
-        return hasTextSaveFailed
+        return autosave.hasSaveFailed
     }
 
     var hasUnsavedPhoto: Bool {
@@ -133,7 +132,7 @@ public final class TraceViewModel {
         guard !isClosed else { return }
         if let failedPhoto {
             failedPhoto.tryAgain()
-        } else if canSaveText && hasTextSaveFailed {
+        } else if canSaveText && autosave.hasSaveFailed {
             retryTextSave()
         }
     }
@@ -187,26 +186,17 @@ public final class TraceViewModel {
         if screenState == .goingHome {
             continueGoingHome()
         } else {
-            saveTextReportingFailure()
+            autosave.saveChanges(text)
         }
     }
 
     private func continueGoingHome() {
         guard screenState == .goingHome else { return }
         if firstPhoto.isSaved {
-            saveTextReportingFailure()
+            autosave.saveChanges(text)
         }
-        guard !hasTextSaveFailed, photos.allSatisfy(\.isSaved) else { return }
+        guard !autosave.hasSaveFailed, photos.allSatisfy(\.isSaved) else { return }
         close()
-    }
-
-    private func saveTextReportingFailure() {
-        do {
-            try autosave.saveChanges(text)
-            hasTextSaveFailed = false
-        } catch {
-            hasTextSaveFailed = true
-        }
     }
 
     private func close() {
