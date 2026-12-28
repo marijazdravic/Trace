@@ -18,6 +18,8 @@ final class CaptureViewComposer {
         discardDraft: @escaping () throws -> Void,
         cameraAccess: @escaping () -> CameraAccess,
         requestCameraAccess: @escaping (@escaping @MainActor (Bool) -> Void) -> Void,
+        scheduleDraftSave: @escaping ScheduleDraftSave,
+        currentTime: @escaping () -> ContinuousClock.Instant,
         makeTraceScreen: @escaping (UIImage, _ onClose: @escaping () -> Void) -> TraceScreenHost
     ) -> CaptureRootView {
         let navigation = CaptureNavigation()
@@ -37,7 +39,7 @@ final class CaptureViewComposer {
                 onSaveDraft: saveDraft,
                 onDiscardDraft: discardDraft,
                 schedule: scheduleDraftSave,
-                currentTime: { ContinuousClock.now },
+                currentTime: currentTime,
                 initialText: initialText)
             navigation.destination = .text(viewModel)
         }
@@ -67,24 +69,5 @@ final class CaptureViewComposer {
             onCollectionTap: {})
 
         return CaptureRootView(navigation: navigation, capture: capture, retryDraftLoad: openTextEditor)
-    }
-
-    static func scheduleDraftSave(
-        after delay: Duration,
-        _ action: @escaping () -> Void
-    ) -> CancelDraftSave {
-        let task = draftSaveTask(wait: { try await Task.sleep(for: delay) }, action: action)
-        return { task.cancel() }
-    }
-
-    static func draftSaveTask(
-        wait: @escaping () async throws -> Void,
-        action: @escaping () -> Void
-    ) -> Task<Void, Error> {
-        Task {
-            try await wait()
-            guard !Task.isCancelled else { return }
-            action()
-        }
     }
 }

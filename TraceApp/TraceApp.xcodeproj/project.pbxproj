@@ -7,6 +7,7 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		492F5469D67B4783ACE6218A /* TestScheduler.swift in Sources */ = {isa = PBXBuildFile; fileRef = EF6411FFAAED4E4EB61601D1 /* TestScheduler.swift */; };
 		E3B62C9630C9D51C00BD66D3 /* ViewInspector in Frameworks */ = {isa = PBXBuildFile; productRef = E3B62C9530C9D51C00BD66D3 /* ViewInspector */; };
 		E3B62C9830CA06A100BD66D3 /* TraceiOS.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = E3B62C9730CA06A100BD66D3 /* TraceiOS.framework */; };
 		E3B62C9930CA06A100BD66D3 /* TraceiOS.framework in Embed Frameworks */ = {isa = PBXBuildFile; fileRef = E3B62C9730CA06A100BD66D3 /* TraceiOS.framework */; settings = {ATTRIBUTES = (CodeSignOnCopy, RemoveHeadersOnCopy, ); }; };
@@ -52,6 +53,7 @@
 /* End PBXCopyFilesBuildPhase section */
 
 /* Begin PBXFileReference section */
+		EF6411FFAAED4E4EB61601D1 /* TestScheduler.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = TestScheduler.swift; path = ../TraceiOSTests/Helpers/TestScheduler.swift; sourceTree = SOURCE_ROOT; };
 		E3B62C9730CA06A100BD66D3 /* TraceiOS.framework */ = {isa = PBXFileReference; explicitFileType = wrapper.framework; path = TraceiOS.framework; sourceTree = BUILT_PRODUCTS_DIR; };
 		E3B62C9B30CA06AF00BD66D3 /* TraceiOS.framework */ = {isa = PBXFileReference; explicitFileType = wrapper.framework; path = TraceiOS.framework; sourceTree = BUILT_PRODUCTS_DIR; };
 		E3B62C9F30CA06BF00BD66D3 /* TraceCore.framework */ = {isa = PBXFileReference; explicitFileType = wrapper.framework; path = TraceCore.framework; sourceTree = BUILT_PRODUCTS_DIR; };
@@ -129,6 +131,7 @@
 				E3F22B8530C99DB200240CBB /* TraceApp */,
 				E3F22B9330C99DB700240CBB /* TraceAppTests */,
 				E3F22B9D30C99DB700240CBB /* TraceAppUITests */,
+				EF6411FFAAED4E4EB61601D1 /* TestScheduler.swift */,
 				E3B62C9430C9D51200BD66D3 /* Frameworks */,
 				E3F22B8430C99DB200240CBB /* Products */,
 			);
@@ -300,6 +303,7 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				492F5469D67B4783ACE6218A /* TestScheduler.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};

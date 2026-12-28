@@ -192,28 +192,6 @@ struct CaptureViewComposerTests {
         #expect(weakNavigation == nil)
     }
 
-    @Test
-    func scheduleDraftSave_savesOnceAfterDelayEnds() async throws {
-        var saveCount = 0
-        let task = CaptureViewComposer.draftSaveTask(wait: {}, action: { saveCount += 1 })
-
-        try await task.value
-
-        #expect(saveCount == 1)
-    }
-
-    @Test
-    func scheduleDraftSave_doesNotSaveWhenCancelledAsDelayEnds() async throws {
-        var saveCount = 0
-        let task = CaptureViewComposer.draftSaveTask(wait: {
-            withUnsafeCurrentTask { $0?.cancel() }
-        }, action: { saveCount += 1 })
-
-        try await task.value
-
-        #expect(saveCount == 0)
-    }
-
     // MARK: - Camera
 
     @Test
@@ -432,7 +410,8 @@ struct CaptureViewComposerTests {
         cameraAccess: @escaping () -> CameraAccess = { .authorized },
         requestCameraAccess: @escaping (@escaping @MainActor (Bool) -> Void) -> Void = { _ in },
         traceStore: TraceScreenStore = TraceScreenStoreSpy(),
-        backgroundWork: BackgroundWork = ImmediateBackgroundWork()
+        backgroundWork: BackgroundWork = ImmediateBackgroundWork(),
+        scheduler: TestScheduler = TestScheduler()
     ) -> CaptureRootView {
         CaptureViewComposer.composeCaptureView(
             save: save,
@@ -441,6 +420,8 @@ struct CaptureViewComposerTests {
             discardDraft: discardDraft,
             cameraAccess: cameraAccess,
             requestCameraAccess: requestCameraAccess,
+            scheduleDraftSave: scheduler.schedule,
+            currentTime: { scheduler.currentInstant },
             makeTraceScreen: { image, onClose in
                 TraceViewComposer.composeTraceScreenHost(
                     capturedImage: image,
@@ -448,6 +429,8 @@ struct CaptureViewComposerTests {
                     backgroundWork: backgroundWork,
                     cameraAccess: cameraAccess,
                     requestCameraAccess: requestCameraAccess,
+                    scheduleDraftSave: scheduler.schedule,
+                    currentTime: { scheduler.currentInstant },
                     onClose: onClose
                 )
             }

@@ -127,19 +127,46 @@ struct RootViewComposerTests {
         #expect(store.messages == [.insertTrace, .insertPhoto])
     }
 
+    @Test
+    func scheduleDraftSave_savesOnceAfterDelayEnds() async throws {
+        var saveCount = 0
+        let task = RootViewComposer.draftSaveTask(wait: {}, action: { saveCount += 1 })
+
+        try await task.value
+
+        #expect(saveCount == 1)
+    }
+
+    @Test
+    func scheduleDraftSave_doesNotSaveWhenCancelledAsDelayEnds() async throws {
+        var saveCount = 0
+        let task = RootViewComposer.draftSaveTask(wait: {
+            withUnsafeCurrentTask { $0?.cancel() }
+        }, action: { saveCount += 1 })
+
+        try await task.value
+
+        #expect(saveCount == 0)
+    }
+
     // MARK: - Helpers
 
-    private func makeSUT(openStore: @escaping () throws -> CaptureStore) -> some View {
+    private func makeSUT(
+        openStore: @escaping () throws -> CaptureStore,
+        scheduler: TestScheduler = TestScheduler()
+    ) -> some View {
         RootViewComposer.composeRootView(
             openStore: openStore,
             cameraAccess: { .authorized },
             requestCameraAccess: { _ in },
-            backgroundWork: ImmediateBackgroundWork()
+            backgroundWork: ImmediateBackgroundWork(),
+            scheduleDraftSave: scheduler.schedule,
+            currentTime: { scheduler.currentInstant }
         )
     }
 
-    private func makeCaptureView(store: CaptureStore) throws -> CaptureRootView {
-        try makeSUT(openStore: { store }).inspect().find(CaptureRootView.self).actualView()
+    private func makeCaptureView(store: CaptureStore, scheduler: TestScheduler = TestScheduler()) throws -> CaptureRootView {
+        try makeSUT(openStore: { store }, scheduler: scheduler).inspect().find(CaptureRootView.self).actualView()
     }
 
     private nonisolated final class StoreSpy: CaptureStore {

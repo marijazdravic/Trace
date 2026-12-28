@@ -93,6 +93,8 @@ enum TraceViewComposer {
         backgroundWork: BackgroundWork,
         cameraAccess: @escaping () -> CameraAccess,
         requestCameraAccess: @escaping (@escaping @MainActor (Bool) -> Void) -> Void,
+        scheduleDraftSave: @escaping ScheduleDraftSave,
+        currentTime: @escaping () -> ContinuousClock.Instant,
         onClose: @escaping () -> Void
     ) -> TraceScreenHost {
         let navigation = TraceCameraNavigation()
@@ -100,8 +102,8 @@ enum TraceViewComposer {
             capturedImage: capturedImage,
             store: store,
             backgroundWork: backgroundWork,
-            schedule: CaptureViewComposer.scheduleDraftSave,
-            currentTime: { ContinuousClock.now },
+            schedule: scheduleDraftSave,
+            currentTime: currentTime,
             onAddPhoto: {
                 cameraAccess().openCameraWhenAllowed(
                     requestAccess: requestCameraAccess,
