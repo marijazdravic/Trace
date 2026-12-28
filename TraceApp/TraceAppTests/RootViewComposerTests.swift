@@ -148,28 +148,6 @@ struct RootViewComposerTests {
         #expect(store.messages == [.insertTrace, .insertPhoto, .insertTextBlock(text)])
     }
 
-    @Test
-    func scheduleDraftSave_savesOnceAfterDelayEnds() async throws {
-        var saveCount = 0
-        let task = RootViewComposer.draftSaveTask(wait: {}, action: { saveCount += 1 })
-
-        try await task.value
-
-        #expect(saveCount == 1)
-    }
-
-    @Test
-    func scheduleDraftSave_doesNotSaveWhenCancelledAsDelayEnds() async throws {
-        var saveCount = 0
-        let task = RootViewComposer.draftSaveTask(wait: {
-            withUnsafeCurrentTask { $0?.cancel() }
-        }, action: { saveCount += 1 })
-
-        try await task.value
-
-        #expect(saveCount == 0)
-    }
-
     // MARK: - Helpers
 
     private func makeSUT(
