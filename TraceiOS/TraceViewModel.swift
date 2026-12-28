@@ -169,8 +169,8 @@ public final class TraceViewModel<PreparedPhoto: Sendable> {
     }
 
     func leaveWithoutSaving() {
+        stay()
         guard canLeave else { return }
-        screenState = .open
         if let failedPhoto = photos.first(where: \.hasSaveFailed) {
             failedPhoto.discard()
         } else {

@@ -252,6 +252,22 @@ struct TraceViewTests {
     }
 
     @Test
+    func leaveWithoutSavingButtonAction_closesConfirmationAfterTryAgainStarted() throws {
+        let (sut, spy) = makeSUT()
+        try sut.callOnAppear()
+        fail(.photoSave, on: spy)
+        let tryAgainButton = try sut.tryAgainButton()
+        try sut.tapLeave()
+        let leaveWithoutSavingButton = try sut.leaveWithoutSavingButton()
+        try tryAgainButton.tap()
+
+        try leaveWithoutSavingButton.tap()
+
+        #expect(sut.leaveWarning() == nil)
+        #expect(!spy.messages.contains(.close))
+    }
+
+    @Test
     func leaveWithoutSavingAfterPhotoSaveFailure_removesPhotoBlockOnceThenCloses() throws {
         let (sut, spy) = makeSUT()
         try sut.callOnAppear()
