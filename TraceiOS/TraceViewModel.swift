@@ -58,10 +58,7 @@ public final class TraceViewModel<PreparedPhoto: Sendable> {
 
     var isConfirmingLeave: Bool {
         get { screenState == .confirmingLeave }
-        set {
-            guard !newValue else { return requestLeave() }
-            stay()
-        }
+        set { if !newValue { stay() } }
     }
 
     var canLeave: Bool {
