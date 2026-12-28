@@ -206,7 +206,13 @@ public final class TraceViewModel {
     }
 
     private func textDidChange() {
+        cancelFailedHome()
         guard canSaveText else { return }
         autosave.textDidChange(text)
+    }
+
+    private func cancelFailedHome() {
+        guard screenState == .goingHome, errorMessage != nil else { return }
+        screenState = .open
     }
 }

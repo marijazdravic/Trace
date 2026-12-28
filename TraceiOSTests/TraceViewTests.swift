@@ -625,6 +625,22 @@ struct TraceViewTests {
     }
 
     @Test
+    func textChangedAfterHomeTextSaveFailure_keepsScreenOpenWhenTryAgainSavesText() throws {
+        let (sut, spy) = makeSUT()
+        spy.textAddResults = [.failure(anyNSError()), .success(())]
+        try sut.callOnAppear()
+        completePhotoSaving(on: spy)
+        try sut.typeText(anyEdit())
+        try sut.tapHome()
+
+        try sut.typeText(anotherEdit())
+        try sut.tryAgainButton().tap()
+
+        #expect(spy.messages.last == .addText(anotherEdit()))
+        #expect(sut.errorMessage() == nil)
+    }
+
+    @Test
     func leaveAfterHomeTextSaveFailure_warnsThatOnlyTextChangesWillBeLost() throws {
         let (sut, spy) = makeSUT()
         spy.textAddResults = [.failure(anyNSError())]
