@@ -128,6 +128,22 @@ struct RootViewComposerTests {
     }
 
     @Test
+    func textChangedInTextEditor_savesDraftAfterTypingPause() throws {
+        let scheduler = TestScheduler()
+        let store = StoreSpy()
+        let capture = try makeCaptureView(store: store, scheduler: scheduler)
+        try capture.tapButton(withId: AccessibilityID.textOption)
+
+        let text = "capture draft"
+        try capture.textEditor().setInput(text)
+        #expect(store.messages == [.retrieveDraft])
+
+        scheduler.advance(by: .seconds(1))
+
+        #expect(store.messages == [.retrieveDraft, .insertDraft(text)])
+    }
+
+    @Test
     func textChangedOnTraceScreen_savesTextBlockAfterTypingPause() throws {
         let scheduler = TestScheduler()
         let store = StoreSpy()
