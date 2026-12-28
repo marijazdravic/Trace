@@ -25,8 +25,8 @@ struct TraceApp: App {
         },
         requestCameraAccess: { CameraAccess.request(completion: $0) },
         backgroundWork: DetachedBackgroundWork(),
-        scheduleDraftSave: { delay, action in
-            TraceApp.scheduleDraftSave(after: delay, action)
+        scheduleAutosave: { delay, action in
+            TraceApp.scheduleAutosave(after: delay, action)
         },
         currentTime: { .now }
     )
@@ -37,12 +37,12 @@ struct TraceApp: App {
         }
     }
 
-    private static func scheduleDraftSave(after delay: Duration, _ action: @escaping () -> Void) -> CancelDraftSave {
-        let task = draftSaveTask(wait: { try await Task.sleep(for: delay) }, action: action)
+    private static func scheduleAutosave(after delay: Duration, _ action: @escaping () -> Void) -> CancelAutosave {
+        let task = autosaveTask(wait: { try await Task.sleep(for: delay) }, action: action)
         return { task.cancel() }
     }
 
-    static func draftSaveTask(
+    static func autosaveTask(
         wait: @escaping () async throws -> Void,
         action: @escaping () -> Void
     ) -> Task<Void, Error> {

@@ -25,12 +25,12 @@ public final class TextCaptureViewModel {
     
     private let saveTrace: (String) throws -> Void
     private let onClose: () -> Void
-    private let autosave: DraftAutosave
+    private let autosave: TextAutosave
 
     init(text: String,
          saveTrace: @escaping (String) throws -> Void,
          onClose: @escaping () -> Void,
-         autosave: DraftAutosave) {
+         autosave: TextAutosave) {
         self.text = text
         self.saveTrace = saveTrace
         self.onClose = onClose

@@ -19,7 +19,7 @@ enum RootViewComposer {
         cameraAccess: @escaping () -> CameraAccess,
         requestCameraAccess: @escaping (@escaping @MainActor (Bool) -> Void) -> Void,
         backgroundWork: BackgroundWork,
-        scheduleDraftSave: @escaping ScheduleDraftSave,
+        scheduleAutosave: @escaping ScheduleAutosave,
         currentTime: @escaping () -> ContinuousClock.Instant
     ) -> RootView<CaptureRootView> {
         RootView(
@@ -35,7 +35,7 @@ enum RootViewComposer {
                     discardDraft: drafts.discardDraft,
                     cameraAccess: cameraAccess,
                     requestCameraAccess: requestCameraAccess,
-                    scheduleDraftSave: scheduleDraftSave,
+                    scheduleAutosave: scheduleAutosave,
                     currentTime: currentTime,
                     makeTraceScreen: { image, onClose in
                         TraceViewComposer.composeTraceScreenHost(
@@ -44,7 +44,7 @@ enum RootViewComposer {
                             backgroundWork: backgroundWork,
                             cameraAccess: cameraAccess,
                             requestCameraAccess: requestCameraAccess,
-                            scheduleDraftSave: scheduleDraftSave,
+                            scheduleAutosave: scheduleAutosave,
                             currentTime: currentTime,
                             onClose: onClose
                         )

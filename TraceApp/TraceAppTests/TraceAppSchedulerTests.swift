@@ -11,9 +11,9 @@ import Testing
 struct TraceAppSchedulerTests {
 
     @Test
-    func scheduleDraftSave_savesOnceAfterDelayEnds() async throws {
+    func autosaveTask_runsActionOnceAfterDelayEnds() async throws {
         var saveCount = 0
-        let task = TraceApp.draftSaveTask(wait: {}, action: { saveCount += 1 })
+        let task = TraceApp.autosaveTask(wait: {}, action: { saveCount += 1 })
 
         try await task.value
 
@@ -21,9 +21,9 @@ struct TraceAppSchedulerTests {
     }
 
     @Test
-    func scheduleDraftSave_doesNotSaveWhenCancelledAsDelayEnds() async throws {
+    func autosaveTask_skipsActionWhenCancelledAsDelayEnds() async throws {
         var saveCount = 0
-        let task = TraceApp.draftSaveTask(wait: {
+        let task = TraceApp.autosaveTask(wait: {
             withUnsafeCurrentTask { $0?.cancel() }
         }, action: { saveCount += 1 })
 

@@ -1,5 +1,5 @@
 //
-//  DraftAutosaveTests.swift
+//  TextAutosaveTests.swift
 //  TraceiOSTests
 //
 //  Created by Marija Zdravic on 17.12.2026..
@@ -9,10 +9,10 @@ import Foundation
 import Testing
 @testable import TraceiOS
 
-struct DraftAutosaveTests {
+struct TextAutosaveTests {
 
     @Test
-    func init_withInitialText_doesNotRequestDraftSave() {
+    func init_doesNotSaveInitialText() {
         let (sut, spy, scheduler) = makeSUT(initialText: anyText())
 
         withExtendedLifetime(sut) {
@@ -25,7 +25,7 @@ struct DraftAutosaveTests {
     // MARK: - Text Changes
 
     @Test
-    func textChange_doesNotRequestDraftSaveBeforeDelay() {
+    func textChange_doesNotSaveTextBeforeDelay() {
         let (sut, spy, _) = makeSUT(initialText: anyText())
         let edit = anyEdit()
 
@@ -35,7 +35,7 @@ struct DraftAutosaveTests {
     }
     
     @Test
-    func textChange_requestsDraftSaveOneSecondAfterEdit() {
+    func textChange_savesTextAfterOneSecond() {
         let (sut, spy, scheduler) = makeSUT(initialText: anyText())
         let edit = anyEdit()
 
@@ -50,7 +50,7 @@ struct DraftAutosaveTests {
     }
 
     @Test
-    func textChange_restartsDraftSaveDelayOnNextEdit() {
+    func textChange_restartsAutosaveDelayOnNextEdit() {
         let (sut, spy, scheduler) = makeSUT(initialText: anyText())
         let firstEdit = anyEdit()
         let secondEdit = anotherEdit()
@@ -68,7 +68,7 @@ struct DraftAutosaveTests {
     }
 
     @Test
-    func textChange_savesDraftOnFirstEditAfterMaximumAutosaveDelay() {
+    func textChange_savesTextOnFirstEditAfterMaximumAutosaveDelay() {
         let (sut, spy, scheduler) = makeSUT(initialText: anyText())
 
         for editNumber in 1...60 {
@@ -82,7 +82,7 @@ struct DraftAutosaveTests {
     }
 
     @Test
-    func textChange_savesDraftAfterEachMaximumAutosaveDelayDuringLongContinuousTyping() {
+    func textChange_savesTextAfterEachMaximumAutosaveDelayDuringContinuousTyping() {
         let (sut, spy, scheduler) = makeSUT(initialText: anyText())
 
         for editNumber in 1...121 {
@@ -95,7 +95,7 @@ struct DraftAutosaveTests {
     }
 
     @Test
-    func textChange_restartsMaximumAutosaveDelayAfterFailedDraftSave() {
+    func textChange_restartsMaximumAutosaveDelayAfterFailedAutosave() {
         let (sut, spy, scheduler) = makeSUT(initialText: anyText())
         spy.draftSaveResults = [.failure(anyNSError()), .success(())]
 
@@ -109,7 +109,7 @@ struct DraftAutosaveTests {
     }
 
     @Test
-    func textChange_doesNotSaveAtMaximumAutosaveDelayWhenTextReturnsToSavedDraft() {
+    func textChange_doesNotSaveAtMaximumAutosaveDelayWhenTextMatchesSavedContent() {
         let (sut, spy, scheduler) = makeSUT(initialText: anyText())
         let savedEdit = anyEdit()
         sut.textDidChange(savedEdit)
@@ -127,7 +127,7 @@ struct DraftAutosaveTests {
     }
 
     @Test
-    func textChange_restartsMaximumAutosaveDelayWithFirstEditAfterDraftSave() {
+    func textChange_restartsMaximumAutosaveDelayWithFirstEditAfterAutosave() {
         let (sut, spy, scheduler) = makeSUT(initialText: anyText())
         let savedEdit = anyEdit()
         sut.textDidChange(savedEdit)
@@ -192,7 +192,7 @@ struct DraftAutosaveTests {
     }
 
     @Test(arguments: ["", " ", "  \n"])
-    func textChange_discardsDraftImmediatelyOnBlankText(blankText: String) {
+    func textChange_discardsSavedTextImmediatelyWhenBlank(blankText: String) {
         let (sut, spy, scheduler) = makeSUT(initialText: anyText())
         sut.textDidChange(anyEdit())
 
@@ -206,7 +206,7 @@ struct DraftAutosaveTests {
     }
 
     @Test
-    func textChange_retriesDraftSaveAfterFailure() {
+    func textChange_retriesAutosaveAfterFailure() {
         let (sut, spy, scheduler) = makeSUT(initialText: anyText())
         spy.draftSaveResults = [.failure(anyNSError()), .success(())]
         let firstEdit = anyEdit()
@@ -227,7 +227,7 @@ struct DraftAutosaveTests {
     // MARK: - Persist Changes
 
     @Test
-    func persistChanges_doesNotSaveAlreadySavedDraft() {
+    func persistChanges_doesNotResaveUnchangedText() {
         let (sut, spy, scheduler) = makeSUT(initialText: anyText())
         let edit = anyEdit()
         sut.textDidChange(edit)
@@ -240,7 +240,7 @@ struct DraftAutosaveTests {
     }
 
     @Test
-    func persistChanges_doesNotDiscardDraftWhenInitiallyEmpty() {
+    func persistChanges_doesNotDiscardTextWhenInitiallyEmpty() {
         let (sut, spy, _) = makeSUT()
 
         sut.persistChanges(emptyText())
@@ -249,7 +249,7 @@ struct DraftAutosaveTests {
     }
 
     @Test
-    func persistChanges_doesNotDiscardDraftAfterSuccessfulDiscard() {
+    func persistChanges_doesNotDiscardTextAgainAfterSuccessfulDiscard() {
         let (sut, spy, _) = makeSUT(initialText: anyText())
         sut.textDidChange(emptyText())
         #expect(spy.messages == [.discardDraft])
@@ -260,7 +260,7 @@ struct DraftAutosaveTests {
     }
 
     @Test
-    func persistChanges_retriesDraftSaveAfterFailure() {
+    func persistChanges_retriesSavingTextAfterFailure() {
         let (sut, spy, scheduler) = makeSUT(initialText: anyText())
         spy.draftSaveResults = [.failure(anyNSError()), .failure(anyNSError())]
         let edit = anyEdit()
@@ -273,7 +273,7 @@ struct DraftAutosaveTests {
     }
 
     @Test
-    func persistChanges_retriesDraftDiscardAfterFailure() {
+    func persistChanges_retriesDiscardingTextAfterFailure() {
         let (sut, spy, _) = makeSUT(initialText: anyText())
         spy.draftDiscardResults = [.failure(anyNSError()), .success(())]
         sut.textDidChange(emptyText())
@@ -312,7 +312,7 @@ struct DraftAutosaveTests {
     // MARK: - Trace Save
 
     @Test
-    func textWasSavedAsTrace_cancelsScheduledDraftSave() throws {
+    func textWasSavedAsTrace_cancelsScheduledAutosave() throws {
         let (sut, spy, scheduler) = makeSUT()
         let text = anyText()
         sut.textDidChange(text)
@@ -328,10 +328,10 @@ struct DraftAutosaveTests {
 
     private func makeSUT(
         initialText: String = ""
-    ) -> (sut: DraftAutosave, spy: TextCaptureSpy, scheduler: TestScheduler) {
+    ) -> (sut: TextAutosave, spy: TextCaptureSpy, scheduler: TestScheduler) {
         let spy = TextCaptureSpy()
         let scheduler = TestScheduler()
-        let sut = DraftAutosave(
+        let sut = TextAutosave(
             initialText: initialText,
             save: spy.saveDraft,
             discard: spy.discardDraft,

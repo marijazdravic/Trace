@@ -1,5 +1,5 @@
 //
-//  DraftAutosavePolicy.swift
+//  TextAutosavePolicy.swift
 //  TraceiOS
 //
 //  Created by Marija Zdravic on 17.12.2026..
@@ -7,7 +7,7 @@
 
 import TraceCore
 
-enum DraftAutosavePolicy {
+enum TextAutosavePolicy {
     private static let maximumAutosaveDelay: Duration = .seconds(30)
 
     enum EditAction {

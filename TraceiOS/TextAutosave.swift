@@ -1,5 +1,5 @@
 //
-//  DraftAutosave.swift
+//  TextAutosave.swift
 //  TraceiOS
 //
 //  Created by Marija Zdravic on 16.12.2026..
@@ -7,14 +7,14 @@
 
 import TraceCore
 
-public typealias CancelDraftSave = () -> Void
-public typealias ScheduleDraftSave = (Duration, @escaping () -> Void) -> CancelDraftSave
+public typealias CancelAutosave = () -> Void
+public typealias ScheduleAutosave = (Duration, @escaping () -> Void) -> CancelAutosave
 
-public final class DraftAutosave {
+public final class TextAutosave {
     private static let autosaveDelay: Duration = .seconds(1)
 
-    private let schedule: ScheduleDraftSave
-    private var cancelScheduledSave: CancelDraftSave?
+    private let schedule: ScheduleAutosave
+    private var cancelScheduledSave: CancelAutosave?
     
     private let save: (TextContent) throws -> Void
     private let discard: () throws -> Void
@@ -25,7 +25,7 @@ public final class DraftAutosave {
     public init(initialText: String,
          save: @escaping (TextContent) throws -> Void,
          discard: @escaping () throws -> Void,
-         schedule: @escaping ScheduleDraftSave,
+         schedule: @escaping ScheduleAutosave,
          currentTime: @escaping () -> ContinuousClock.Instant) {
         self.lastSavedText = TextContent(initialText)?.text
         self.save = save
@@ -37,7 +37,7 @@ public final class DraftAutosave {
     func textDidChange(_ text: String) {
         cancelPendingSave()
 
-        switch DraftAutosavePolicy.action(forEditedText: text) {
+        switch TextAutosavePolicy.action(forEditedText: text) {
         case let .scheduleSave(content):
             saveNowOrScheduleSave(content)
         case .discard:
@@ -53,7 +53,7 @@ public final class DraftAutosave {
     }
 
     func hasUnsavedChanges(_ text: String) -> Bool {
-        switch DraftAutosavePolicy.change(for: TextContent(text), lastSavedText: lastSavedText) {
+        switch TextAutosavePolicy.change(for: TextContent(text), lastSavedText: lastSavedText) {
         case .save, .discard:
             true
         case .none:
@@ -70,7 +70,7 @@ public final class DraftAutosave {
     }
 
     private func persist(_ content: TextContent?) throws {
-        switch DraftAutosavePolicy.change(for: content, lastSavedText: lastSavedText) {
+        switch TextAutosavePolicy.change(for: content, lastSavedText: lastSavedText) {
         case let .save(content):
             try saveCurrentText(content)
         case .discard:
@@ -85,7 +85,7 @@ public final class DraftAutosave {
         let unsavedSince = firstUnsavedEdit ?? now
         firstUnsavedEdit = unsavedSince
 
-        if DraftAutosavePolicy.hasReachedMaximumAutosaveDelay(since: unsavedSince, now: now) {
+        if TextAutosavePolicy.hasReachedMaximumAutosaveDelay(since: unsavedSince, now: now) {
             firstUnsavedEdit = nil
             autosave { try persist(content) }
         } else {

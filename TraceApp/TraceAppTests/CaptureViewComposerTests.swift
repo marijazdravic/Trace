@@ -420,7 +420,7 @@ struct CaptureViewComposerTests {
             discardDraft: discardDraft,
             cameraAccess: cameraAccess,
             requestCameraAccess: requestCameraAccess,
-            scheduleDraftSave: scheduler.schedule,
+            scheduleAutosave: scheduler.schedule,
             currentTime: { scheduler.currentInstant },
             makeTraceScreen: { image, onClose in
                 TraceViewComposer.composeTraceScreenHost(
@@ -429,7 +429,7 @@ struct CaptureViewComposerTests {
                     backgroundWork: backgroundWork,
                     cameraAccess: cameraAccess,
                     requestCameraAccess: requestCameraAccess,
-                    scheduleDraftSave: scheduler.schedule,
+                    scheduleAutosave: scheduler.schedule,
                     currentTime: { scheduler.currentInstant },
                     onClose: onClose
                 )

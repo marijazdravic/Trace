@@ -14,7 +14,7 @@ public final class TextCaptureUIComposer {
     onClose: @escaping () -> Void,
     onSaveDraft: @escaping (TextContent) throws -> Void,
     onDiscardDraft: @escaping () throws -> Void,
-    schedule: @escaping ScheduleDraftSave,
+    schedule: @escaping ScheduleAutosave,
     currentTime: @escaping () -> ContinuousClock.Instant,
     initialText: String = "",
     traceID: UUID = UUID(),
@@ -39,13 +39,13 @@ public final class TextCaptureUIComposer {
     onClose: @escaping () -> Void,
     onSaveDraft: @escaping (TextContent) throws -> Void,
     onDiscardDraft: @escaping () throws -> Void,
-    schedule: @escaping ScheduleDraftSave,
+    schedule: @escaping ScheduleAutosave,
     currentTime: @escaping () -> ContinuousClock.Instant,
     initialText: String = "",
     traceID: UUID = UUID(),
     blockID: UUID = UUID(),
     createdAt: Date = Date()) -> TextCaptureViewModel {
-        let autosave = DraftAutosave(
+        let autosave = TextAutosave(
             initialText: initialText,
             save: onSaveDraft,
             discard: onDiscardDraft,

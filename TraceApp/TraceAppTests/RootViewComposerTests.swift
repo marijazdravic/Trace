@@ -175,7 +175,7 @@ struct RootViewComposerTests {
             cameraAccess: { .authorized },
             requestCameraAccess: { _ in },
             backgroundWork: ImmediateBackgroundWork(),
-            scheduleDraftSave: scheduler.schedule,
+            scheduleAutosave: scheduler.schedule,
             currentTime: { scheduler.currentInstant }
         )
     }

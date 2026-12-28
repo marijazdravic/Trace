@@ -18,7 +18,7 @@ final class CaptureViewComposer {
         discardDraft: @escaping () throws -> Void,
         cameraAccess: @escaping () -> CameraAccess,
         requestCameraAccess: @escaping (@escaping @MainActor (Bool) -> Void) -> Void,
-        scheduleDraftSave: @escaping ScheduleDraftSave,
+        scheduleAutosave: @escaping ScheduleAutosave,
         currentTime: @escaping () -> ContinuousClock.Instant,
         makeTraceScreen: @escaping (UIImage, _ onClose: @escaping () -> Void) -> TraceScreenHost
     ) -> CaptureRootView {
@@ -38,7 +38,7 @@ final class CaptureViewComposer {
                 onClose: { [weak navigation] in navigation?.destination = nil },
                 onSaveDraft: saveDraft,
                 onDiscardDraft: discardDraft,
-                schedule: scheduleDraftSave,
+                schedule: scheduleAutosave,
                 currentTime: currentTime,
                 initialText: initialText)
             navigation.destination = .text(viewModel)

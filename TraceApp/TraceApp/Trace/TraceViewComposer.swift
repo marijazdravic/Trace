@@ -30,7 +30,7 @@ enum TraceViewComposer {
         capturedImage: UIImage,
         store: TraceScreenStore,
         backgroundWork: BackgroundWork,
-        schedule: @escaping ScheduleDraftSave,
+        schedule: @escaping ScheduleAutosave,
         currentTime: @escaping () -> ContinuousClock.Instant,
         onAddPhoto: @escaping () -> Void,
         onClose: @escaping () -> Void
@@ -61,7 +61,7 @@ enum TraceViewComposer {
             replaceText: { try traceLoader.replaceText(with: $0, ofBlockWith: textBlockID) },
             removeText: { try traceLoader.removeBlock(with: textBlockID, fromTraceWith: traceID) }
         )
-        let autosave = DraftAutosave(
+        let autosave = TextAutosave(
             initialText: "",
             save: textBlock.save,
             discard: textBlock.remove,
@@ -93,7 +93,7 @@ enum TraceViewComposer {
         backgroundWork: BackgroundWork,
         cameraAccess: @escaping () -> CameraAccess,
         requestCameraAccess: @escaping (@escaping @MainActor (Bool) -> Void) -> Void,
-        scheduleDraftSave: @escaping ScheduleDraftSave,
+        scheduleAutosave: @escaping ScheduleAutosave,
         currentTime: @escaping () -> ContinuousClock.Instant,
         onClose: @escaping () -> Void
     ) -> TraceScreenHost {
@@ -102,7 +102,7 @@ enum TraceViewComposer {
             capturedImage: capturedImage,
             store: store,
             backgroundWork: backgroundWork,
-            schedule: scheduleDraftSave,
+            schedule: scheduleAutosave,
             currentTime: currentTime,
             onAddPhoto: {
                 cameraAccess().openCameraWhenAllowed(

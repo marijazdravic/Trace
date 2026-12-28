@@ -28,7 +28,7 @@ public final class TraceViewModel<PreparedPhoto: Sendable> {
 
     private let firstPhoto: PhotoSave<PreparedPhoto>
     private var additionalPhotos = [PhotoSave<PreparedPhoto>]()
-    private let autosave: DraftAutosave
+    private let autosave: TextAutosave
     private let onAddPhoto: () -> Void
     private let onClose: () -> Void
     private var screenState = ScreenState.open
@@ -105,7 +105,7 @@ public final class TraceViewModel<PreparedPhoto: Sendable> {
 
     public init(
         firstPhoto: PhotoSave<PreparedPhoto>,
-        autosave: DraftAutosave,
+        autosave: TextAutosave,
         onAddPhoto: @escaping () -> Void,
         onClose: @escaping () -> Void
     ) {

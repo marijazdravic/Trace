@@ -1153,9 +1153,9 @@ struct TraceViewTests {
         )
     }
 
-    private func makeAutosave(spy: TraceViewSpy, scheduler: TestScheduler) -> DraftAutosave {
+    private func makeAutosave(spy: TraceViewSpy, scheduler: TestScheduler) -> TextAutosave {
         let textBlock = TextBlockOperations(addText: spy.addText, replaceText: spy.replaceText, removeText: spy.removeText)
-        return DraftAutosave(
+        return TextAutosave(
             initialText: "",
             save: textBlock.save,
             discard: textBlock.remove,
