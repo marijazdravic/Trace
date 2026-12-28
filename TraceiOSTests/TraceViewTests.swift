@@ -606,6 +606,32 @@ struct TraceViewTests {
     }
 
     @Test
+    func homeButtonAction_keepsFailedTextRemovalUntilTryAgainRemovesItAndCloses() throws {
+        let (sut, spy) = makeSUT()
+        let removalError = anyNSError()
+        spy.textRemoveResults = [.failure(removalError), .failure(removalError), .success(())]
+        try sut.callOnAppear()
+        try sut.typeText(anyText())
+        completePhotoSaving(on: spy)
+        let messagesAfterFirstSave = spy.messages
+        try sut.typeText(emptyText())
+        let messagesAfterClearing = messagesAfterFirstSave + [.removeText]
+        #expect(spy.messages == messagesAfterClearing)
+
+        try sut.tapHome()
+
+        let messagesAfterHome = messagesAfterClearing + [.removeText]
+        #expect(spy.messages == messagesAfterHome)
+        try #require(sut.errorMessage() == textSaveErrorMessage)
+        #expect(try sut.typedText() == emptyText())
+
+        try sut.tryAgainButton().tap()
+
+        #expect(spy.messages == messagesAfterHome + [.removeText, .close])
+        #expect(sut.errorMessage() == nil)
+    }
+
+    @Test
     func homeWhilePhotoSaves_showsProgressThenClosesAfterPhotoIsSaved() throws {
         let (sut, spy) = makeSUT()
         let preparedPhoto = uniquePreparedPhoto()
@@ -1305,6 +1331,7 @@ struct TraceViewTests {
         private(set) var messages = [Message]()
         var textAddResults = [Result<Void, Error>]()
         var textReplaceResults = [Result<Void, Error>]()
+        var textRemoveResults = [Result<Void, Error>]()
         private var preparationCompletions = [@MainActor (Result<PreparedPhoto, Error>) -> Void]()
         private var blockSaveCompletions = [@MainActor (Result<Void, Error>) -> Void]()
         private var photoSaveCompletions = [@MainActor (Result<Void, Error>) -> Void]()
@@ -1344,6 +1371,8 @@ struct TraceViewTests {
 
         func removeText() throws {
             messages.append(.removeText)
+            guard !textRemoveResults.isEmpty else { return }
+            try textRemoveResults.removeFirst().get()
         }
 
         func openCamera() {
