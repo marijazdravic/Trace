@@ -8,9 +8,15 @@
 import SwiftUI
 import TraceCore
 
-@MainActor
 @Observable
 public final class TraceViewModel<PreparedPhoto: Sendable> {
+    private enum ScreenState {
+        case open
+        case goingHome
+        case confirmingLeave
+        case closed
+    }
+
     private static var saveErrorMessage: String { "Could not save the photo." }
     private static var removalErrorMessage: String { "Could not remove the photo." }
     private static var textSaveErrorMessage: String { "Could not save the text." }
@@ -22,13 +28,11 @@ public final class TraceViewModel<PreparedPhoto: Sendable> {
 
     private let firstPhoto: PhotoSave<PreparedPhoto>
     private var additionalPhotos = [PhotoSave<PreparedPhoto>]()
-    @ObservationIgnored private let autosave: DraftAutosave
+    private let autosave: DraftAutosave
     private let onAddPhoto: () -> Void
     private let onClose: () -> Void
-    private var isClosed = false
+    private var screenState = ScreenState.open
     private var hasTextSaveFailed = false
-    private var isHomeRequested = false
-    var isConfirmingLeave = false
     var text = "" {
         didSet { textDidChange() }
     }
@@ -49,7 +53,15 @@ public final class TraceViewModel<PreparedPhoto: Sendable> {
     }
 
     var isWaitingToGoHome: Bool {
-        isHomeRequested && errorMessage == nil
+        screenState == .goingHome && errorMessage == nil
+    }
+
+    var isConfirmingLeave: Bool {
+        get { screenState == .confirmingLeave }
+        set {
+            guard !newValue else { return requestLeave() }
+            stay()
+        }
     }
 
     var canLeave: Bool {
@@ -77,6 +89,10 @@ public final class TraceViewModel<PreparedPhoto: Sendable> {
 
     var canAddPhoto: Bool {
         photos.allSatisfy(\.isSaved) && !isClosed
+    }
+
+    private var isClosed: Bool {
+        screenState == .closed
     }
 
     private var failedPhoto: PhotoSave<PreparedPhoto>? {
@@ -108,7 +124,7 @@ public final class TraceViewModel<PreparedPhoto: Sendable> {
 
     public func addPhoto(_ photo: PhotoSave<PreparedPhoto>) {
         guard canAddPhoto else { return }
-        isHomeRequested = false
+        screenState = .open
         additionalPhotos.append(photo)
         photo.start(
             onSaved: { [weak self] in self?.continueGoingHome() },
@@ -127,7 +143,7 @@ public final class TraceViewModel<PreparedPhoto: Sendable> {
 
     func goHome() {
         guard !isClosed else { return }
-        isHomeRequested = true
+        screenState = .goingHome
         failedPhoto?.tryAgain()
         continueGoingHome()
     }
@@ -143,17 +159,18 @@ public final class TraceViewModel<PreparedPhoto: Sendable> {
     }
 
     func requestLeave() {
-        isConfirmingLeave = canLeave
+        guard canLeave else { return }
+        screenState = .confirmingLeave
     }
 
     func stay() {
-        isConfirmingLeave = false
-        isHomeRequested = false
+        guard screenState == .confirmingLeave else { return }
+        screenState = .open
     }
 
     func leaveWithoutSaving() {
-        isConfirmingLeave = false
         guard canLeave else { return }
+        screenState = .open
         if let failedPhoto = photos.first(where: \.hasSaveFailed) {
             failedPhoto.discard()
         } else {
@@ -162,7 +179,7 @@ public final class TraceViewModel<PreparedPhoto: Sendable> {
     }
 
     private func firstPhotoDidSave() {
-        if isHomeRequested {
+        if screenState == .goingHome {
             continueGoingHome()
         } else {
             autosave.persistChanges(text)
@@ -170,7 +187,7 @@ public final class TraceViewModel<PreparedPhoto: Sendable> {
     }
 
     private func retryTextSave() {
-        if isHomeRequested {
+        if screenState == .goingHome {
             continueGoingHome()
         } else {
             saveTextReportingFailure()
@@ -178,7 +195,7 @@ public final class TraceViewModel<PreparedPhoto: Sendable> {
     }
 
     private func continueGoingHome() {
-        guard isHomeRequested, !isClosed else { return }
+        guard screenState == .goingHome else { return }
         if firstPhoto.isSaved {
             saveTextReportingFailure()
         }
@@ -196,7 +213,7 @@ public final class TraceViewModel<PreparedPhoto: Sendable> {
     }
 
     private func close() {
-        isClosed = true
+        screenState = .closed
         autosave.cancelPendingSave()
         onClose()
     }
