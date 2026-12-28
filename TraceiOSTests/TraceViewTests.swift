@@ -689,6 +689,25 @@ struct TraceViewTests {
     }
 
     @Test
+    func confirmationDismissedAfterDiscard_doesNotSaveDiscardedText() throws {
+        let (sut, spy) = makeSUT()
+        spy.textAddResults = [.failure(anyNSError())]
+        try sut.callOnAppear()
+        completePhotoSaving(on: spy)
+        try sut.typeText(anyEdit())
+        try sut.tapHome()
+        try sut.tapLeave()
+        let confirmation = try sut.inspect().vStack().confirmationDialog()
+        try sut.tapLeaveWithoutSaving()
+        let messagesAfterLeaving = spy.messages
+
+        try confirmation.dismiss()
+        try sut.callOnDisappear()
+
+        #expect(spy.messages == messagesAfterLeaving)
+    }
+
+    @Test
     func stayAfterHomeTextSaveFailure_keepsScreenOpenWhenTryAgainSavesText() throws {
         let (sut, spy) = makeSUT()
         spy.textAddResults = [.failure(anyNSError()), .success(())]
