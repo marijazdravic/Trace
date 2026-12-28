@@ -128,6 +128,27 @@ struct RootViewComposerTests {
     }
 
     @Test
+    func textChangedOnTraceScreen_savesTextBlockAfterTypingPause() throws {
+        let scheduler = TestScheduler()
+        let store = StoreSpy()
+        let capture = try makeCaptureView(store: store, scheduler: scheduler)
+        try capture.tapButton(withId: AccessibilityID.photoOption)
+        try capture.inspect().find(CameraView.self).actualView().makeCoordinator().imagePickerController(
+            UIImagePickerController(),
+            didFinishPickingMediaWithInfo: [.originalImage: anyImage()]
+        )
+        try capture.inspect().find(TraceView<PreparedPhoto>.self).vStack().callOnAppear()
+
+        let text = "photo caption"
+        try capture.textEditor().setInput(text)
+        #expect(store.messages == [.insertTrace, .insertPhoto])
+
+        scheduler.advance(by: .seconds(1))
+
+        #expect(store.messages == [.insertTrace, .insertPhoto, .insertTextBlock(text)])
+    }
+
+    @Test
     func scheduleDraftSave_savesOnceAfterDelayEnds() async throws {
         var saveCount = 0
         let task = RootViewComposer.draftSaveTask(wait: {}, action: { saveCount += 1 })
@@ -177,6 +198,7 @@ struct RootViewComposerTests {
             case deleteDraft
             case insertTrace
             case insertPhoto
+            case insertTextBlock(String)
         }
 
         private let recorded = Mutex<[Message]>([])
@@ -223,7 +245,11 @@ struct RootViewComposerTests {
 
         func delete(blockWith id: UUID) throws {}
 
-        func insert(_ block: LocalBlock, intoTraceWith traceID: UUID) throws {}
+        func insert(_ block: LocalBlock, intoTraceWith traceID: UUID) throws {
+            if let text = Self.text(of: block) {
+                recorded.withLock { $0.append(.insertTextBlock(text)) }
+            }
+        }
 
         func updateText(_ text: String, ofBlockWith blockID: UUID) throws {}
 
