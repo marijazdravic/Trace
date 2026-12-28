@@ -15,6 +15,7 @@ import TraceCore
 struct TraceViewTests {
     private let textSaveErrorMessage = "Could not save the text."
     private let unsavedNewPhotoWarning = "The new photo will be lost."
+    private let unsavedTextWarning = "Your text changes will be lost."
     private let additionalPhotoImage = Image(systemName: "photo")
 
     @Test
@@ -695,7 +696,7 @@ struct TraceViewTests {
 
         try sut.tapLeave()
 
-        #expect(sut.leaveWarning() == "Your text changes will be lost.")
+        #expect(sut.leaveWarning() == unsavedTextWarning)
     }
 
     @Test
@@ -958,6 +959,24 @@ struct TraceViewTests {
         try sut.tapLeave()
 
         #expect(sut.leaveWarning() == unsavedNewPhotoWarning)
+    }
+
+    @Test
+    func discardChangesButtonAction_warnsOnlyAboutTextWhenAdditionalPhotoIsSaved() throws {
+        let (sut, viewModel, spy) = makeScreen()
+        let addedPhoto = TraceViewSpy()
+        spy.textAddResults = [.failure(anyNSError())]
+        try sut.callOnAppear()
+        completePhotoSaving(on: spy)
+        viewModel.addPhoto(makePhotoSave(capturedImage: additionalPhotoImage, spy: addedPhoto))
+        completePhotoSaving(on: addedPhoto)
+        try sut.typeText(anyEdit())
+        try sut.tapHome()
+        try #require(sut.errorMessage() == textSaveErrorMessage)
+
+        try sut.tapLeave()
+
+        #expect(sut.leaveWarning() == unsavedTextWarning)
     }
 
     @Test
