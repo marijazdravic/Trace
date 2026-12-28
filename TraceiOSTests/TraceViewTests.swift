@@ -13,6 +13,7 @@ import ViewInspector
 import TraceCore
 
 struct TraceViewTests {
+    private let textSaveErrorMessage = "Could not save the text."
 
     @Test
     func onAppear_showsCapturedImageWhileSaveIsPending() throws {
@@ -525,7 +526,7 @@ struct TraceViewTests {
         try sut.tapHome()
 
         #expect(spy.messages == messagesBeforeTyping + [.addText(anyEdit())])
-        #expect(sut.errorMessage() == "Could not save the text.")
+        #expect(sut.errorMessage() == textSaveErrorMessage)
         #expect(try sut.typedText() == anyEdit())
     }
 
@@ -574,6 +575,37 @@ struct TraceViewTests {
     }
 
     @Test
+    func homeButtonAction_keepsFailedTextEditUntilTryAgainSavesItAndCloses() throws {
+        let scheduler = TestScheduler()
+        let (sut, spy) = makeSUT(scheduler: scheduler)
+        let saveError = anyNSError()
+        spy.textReplaceResults = [.failure(saveError), .failure(saveError), .success(())]
+        try sut.callOnAppear()
+        try sut.typeText(anyText())
+        completePhotoSaving(on: spy)
+        let messagesAfterFirstSave = spy.messages
+        let editedText = anotherEdit()
+        try sut.typeText(editedText)
+        withExtendedLifetime(sut) {
+            scheduler.advance(by: .seconds(1))
+        }
+        let messagesAfterAutosave = messagesAfterFirstSave + [.replaceText(editedText)]
+        #expect(spy.messages == messagesAfterAutosave)
+
+        try sut.tapHome()
+
+        let messagesAfterHome = messagesAfterAutosave + [.replaceText(editedText)]
+        #expect(spy.messages == messagesAfterHome)
+        try #require(sut.errorMessage() == textSaveErrorMessage)
+        #expect(try sut.typedText() == editedText)
+
+        try sut.tryAgainButton().tap()
+
+        #expect(spy.messages == messagesAfterHome + [.replaceText(editedText), .close])
+        #expect(sut.errorMessage() == nil)
+    }
+
+    @Test
     func homeWhilePhotoSaves_showsProgressThenClosesAfterPhotoIsSaved() throws {
         let (sut, spy) = makeSUT()
         let preparedPhoto = uniquePreparedPhoto()
@@ -601,7 +633,7 @@ struct TraceViewTests {
         completePhotoSaving(on: spy)
 
         #expect(spy.messages.last == .addText(anyEdit()))
-        #expect(sut.errorMessage() == "Could not save the text.")
+        #expect(sut.errorMessage() == textSaveErrorMessage)
     }
 
     @Test
@@ -1272,6 +1304,7 @@ struct TraceViewTests {
 
         private(set) var messages = [Message]()
         var textAddResults = [Result<Void, Error>]()
+        var textReplaceResults = [Result<Void, Error>]()
         private var preparationCompletions = [@MainActor (Result<PreparedPhoto, Error>) -> Void]()
         private var blockSaveCompletions = [@MainActor (Result<Void, Error>) -> Void]()
         private var photoSaveCompletions = [@MainActor (Result<Void, Error>) -> Void]()
@@ -1305,6 +1338,8 @@ struct TraceViewTests {
 
         func replaceText(_ text: TextContent) throws {
             messages.append(.replaceText(text.text))
+            guard !textReplaceResults.isEmpty else { return }
+            try textReplaceResults.removeFirst().get()
         }
 
         func removeText() throws {
