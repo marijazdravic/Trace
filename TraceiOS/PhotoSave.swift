@@ -45,18 +45,15 @@ public final class PhotoSave: Identifiable {
         return true
     }
 
-    var hasSaveFailed: Bool {
+    var failure: PhotoFailure? {
         switch state {
         case .preparationFailed, .blockSaveFailed, .photoSaveFailed:
-            true
-        case .notStarted, .preparing, .savingBlock, .savingPhoto, .saved, .removingBlock, .blockRemovalFailed, .discarded:
-            false
+            .save
+        case .blockRemovalFailed:
+            .removal
+        case .notStarted, .preparing, .savingBlock, .savingPhoto, .saved, .removingBlock, .discarded:
+            nil
         }
-    }
-
-    var hasRemovalFailed: Bool {
-        guard case .blockRemovalFailed = state else { return false }
-        return true
     }
 
     public init(

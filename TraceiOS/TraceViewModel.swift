@@ -43,13 +43,12 @@ public final class TraceViewModel {
 
     var errorMessage: String? {
         guard !isClosed else { return nil }
-        if photos.contains(where: \.hasSaveFailed) {
-            return Self.saveErrorMessage
+        return switch (failedPhoto?.failure, autosave.hasSaveFailed) {
+        case (.save, _): Self.saveErrorMessage
+        case (.removal, _): Self.removalErrorMessage
+        case (nil, true): Self.textSaveErrorMessage
+        case (nil, false): nil
         }
-        if photos.contains(where: \.hasRemovalFailed) {
-            return Self.removalErrorMessage
-        }
-        return autosave.hasSaveFailed ? Self.textSaveErrorMessage : nil
     }
 
     var isWaitingToGoHome: Bool {
@@ -72,10 +71,10 @@ public final class TraceViewModel {
 
     private var unsavedContent: UnsavedContent? {
         guard !isClosed else { return nil }
-        if firstPhoto.hasSaveFailed {
+        if firstPhoto.failure == .save {
             return TextContent(text) == nil ? .photo : .photoAndText
         }
-        if additionalPhotos.contains(where: \.hasSaveFailed) {
+        if additionalPhotos.contains(where: { $0.failure == .save }) {
             return autosave.hasUnsavedChanges(text) ? .newPhotoAndText : .newPhoto
         }
         guard !hasUnsavedPhoto else { return nil }
@@ -105,7 +104,7 @@ public final class TraceViewModel {
     }
 
     private var failedPhoto: PhotoSave? {
-        photos.first { $0.hasSaveFailed || $0.hasRemovalFailed }
+        photos.first { $0.failure != nil }
     }
 
     private var photosStatus: LeavingPolicy.PhotosStatus {
@@ -197,7 +196,7 @@ public final class TraceViewModel {
     func leaveWithoutSaving() {
         stay()
         guard !isClosed else { return }
-        if let failedPhoto = photos.first(where: \.hasSaveFailed) {
+        if let failedPhoto {
             failedPhoto.discard()
         } else if !hasUnsavedPhoto {
             close()
