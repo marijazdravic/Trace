@@ -938,6 +938,22 @@ struct TraceViewTests {
     }
 
     @Test
+    func confirmationDismissedWhilePhotoBlockIsRemoved_closesAfterRemoval() throws {
+        let (sut, spy) = makeSUT()
+        try sut.callOnAppear()
+        fail(.photoSave, on: spy)
+        try sut.tapLeave()
+        let confirmation = try sut.inspect().vStack().confirmationDialog()
+        try sut.tapLeaveWithoutSaving()
+        let messagesAfterLeaving = spy.messages
+
+        try confirmation.dismiss()
+        spy.completeBlockRemoval(with: .success(()))
+
+        #expect(spy.messages == messagesAfterLeaving + [.close])
+    }
+
+    @Test
     func stayAfterHomeTextSaveFailure_keepsScreenOpenWhenTryAgainSavesText() throws {
         let (sut, spy) = makeSUT()
         spy.textAddResults = [.failure(anyNSError()), .success(())]
