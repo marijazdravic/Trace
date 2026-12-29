@@ -1,11 +1,11 @@
 //
-//  SaveTraceFromDraftLoader.swift
+//  TraceFromDraftSaver.swift
 //  TraceCore
 //
 //  Created by Marija Zdravic on 14.12.2026..
 //
 
-public final class SaveTraceFromDraftLoader {
+public final class TraceFromDraftSaver {
     public enum Error: Swift.Error {
         case saveFailure
     }

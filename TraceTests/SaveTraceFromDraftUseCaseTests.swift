@@ -32,7 +32,7 @@ struct SaveTraceFromDraftUseCaseTests {
         let (sut, store) = makeSUT()
         store.completeInsertion(with: anyNSError())
 
-        #expect(throws: SaveTraceFromDraftLoader.Error.saveFailure) {
+        #expect(throws: TraceFromDraftSaver.Error.saveFailure) {
             try sut.saveTrace(trace: trace)
         }
 
@@ -43,7 +43,7 @@ struct SaveTraceFromDraftUseCaseTests {
     func save_failsWithoutRequestingInsertionOnUnreadableBlock() {
         let (sut, store) = makeSUT()
 
-        #expect(throws: SaveTraceFromDraftLoader.Error.saveFailure) {
+        #expect(throws: TraceFromDraftSaver.Error.saveFailure) {
             try sut.saveTrace(trace: traceWithUnreadableBlock())
         }
 
@@ -52,9 +52,9 @@ struct SaveTraceFromDraftUseCaseTests {
 
     // MARK: - Helpers
 
-    private func makeSUT() -> (sut: SaveTraceFromDraftLoader, store: SaveTraceFromDraftStoreSpy) {
+    private func makeSUT() -> (sut: TraceFromDraftSaver, store: SaveTraceFromDraftStoreSpy) {
         let store = SaveTraceFromDraftStoreSpy()
-        let sut = SaveTraceFromDraftLoader(store: store)
+        let sut = TraceFromDraftSaver(store: store)
 
         return (sut, store)
     }

@@ -22,7 +22,7 @@ final class SaveTraceFromDraftStorageIntegrationTests {
         do {
             let draftLoader = DraftLoader(store: try temporaryStore.makeStore())
             try draftLoader.saveDraft(anyTextContent())
-            let sut = SaveTraceFromDraftLoader(store: try temporaryStore.makeStore())
+            let sut = TraceFromDraftSaver(store: try temporaryStore.makeStore())
             try sut.saveTrace(trace: trace)
         }
 
@@ -36,9 +36,9 @@ final class SaveTraceFromDraftStorageIntegrationTests {
     func saveTrace_hasNoSideEffectsOnTracesAndStoredDraftOnSaveError() throws {
         let draft = anyTextContent()
         try DraftLoader(store: try temporaryStore.makeStore()).saveDraft(draft)
-        let readOnlySUT = SaveTraceFromDraftLoader(store: try temporaryStore.makeStore(allowsSave: false))
+        let readOnlySUT = TraceFromDraftSaver(store: try temporaryStore.makeStore(allowsSave: false))
 
-        #expect(throws: SaveTraceFromDraftLoader.Error.saveFailure) {
+        #expect(throws: TraceFromDraftSaver.Error.saveFailure) {
             try readOnlySUT.saveTrace(trace: anyTrace())
         }
 
