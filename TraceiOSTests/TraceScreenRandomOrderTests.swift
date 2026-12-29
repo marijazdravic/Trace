@@ -76,7 +76,7 @@ private final class RandomTraceScreen {
     private var random: SeededGenerator
     private var savingWorks = false
     private var savedText: String?
-    private var typedText = ""
+    private var typedText = emptyText()
     private var finishPhotoStep: ((Bool) -> Void)?
     private let scheduler = TestScheduler()
     private var viewModel: TraceViewModel!
@@ -84,7 +84,7 @@ private final class RandomTraceScreen {
     init(seed: UInt64) {
         random = SeededGenerator(state: seed)
         let autosave = TextAutosave(
-            initialText: "",
+            initialText: emptyText(),
             save: { [unowned self] in try save($0.text) },
             discard: { [unowned self] in try save(nil) },
             schedule: scheduler.schedule,
@@ -137,7 +137,7 @@ private final class RandomTraceScreen {
         case .type:
             edit("text \(events.count)")
         case .clear:
-            edit("")
+            edit(emptyText())
         case .background:
             viewModel.persistTextChanges()
         case .typingPause:
@@ -170,7 +170,7 @@ private final class RandomTraceScreen {
 
     private func confirmDiscard(confirmationClosesFirst: Bool) {
         guard let content = viewModel.contentToDiscard else { return }
-        if content != .photo { typedText = savedText ?? "" }
+        if content != .photo { typedText = savedText ?? emptyText() }
         if confirmationClosesFirst { viewModel.isConfirmingDiscard = false }
         viewModel.discardConfirmed(content)
         if !confirmationClosesFirst { viewModel.isConfirmingDiscard = false }

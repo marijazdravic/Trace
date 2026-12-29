@@ -167,7 +167,7 @@ final class BlockStorageIntegrationTests {
 
     @Test
     func saveTextBlock_failureLeavesTheSavedTextUnchanged() throws {
-        let textBlock = anyTextBlock(text: "saved text")
+        let textBlock = anyTextBlock(text: savedText())
         let trace = anyTrace(blocks: [anyPhotoBlock(), textBlock])
         try makeTraceLoader().saveTrace(trace: trace)
         let sutThatCannotSave = TraceLoader(store: try temporaryStore.makeStore(allowsSave: false))

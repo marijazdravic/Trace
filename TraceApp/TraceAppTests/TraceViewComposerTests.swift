@@ -55,10 +55,7 @@ struct TraceViewComposerTests {
         store.photoInsertResults = [.failure(anyNSError())]
         let sut = makeSUT(store: store)
         try sut.callOnAppear()
-        guard case let .insertTrace(traceID, _, _) = store.messages.first else {
-            Issue.record("Expected a Trace insert first, got \(store.messages)")
-            return
-        }
+        let traceID = try store.firstInsertedTrace().id
 
         try sut.tapButton(withId: AccessibilityID.discardButton)
         try sut.tapConfirmDiscard()
@@ -71,22 +68,16 @@ struct TraceViewComposerTests {
         let store = TraceScreenStoreSpy()
         let sut = makeSUT(store: store)
         try sut.callOnAppear()
-        guard case let .insertTrace(traceID, _, _) = store.messages.first else {
-            Issue.record("Expected a Trace insert first, got \(store.messages)")
-            return
-        }
+        let traceID = try store.firstInsertedTrace().id
 
         try sut.textEditor().setInput(firstText)
         try sut.callOnDisappear()
         try sut.textEditor().setInput(secondText)
         try sut.callOnDisappear()
-        try sut.textEditor().setInput("")
+        try sut.textEditor().setInput(emptyText())
 
         let textMessages = Array(store.messages.dropFirst(2))
-        guard case let .insertBlock(textBlock, _) = textMessages.first else {
-            Issue.record("Expected a text block insert, got \(textMessages)")
-            return
-        }
+        let textBlock = try store.insertedBlock(at: 2).block
         #expect(textMessages == [
             .insertBlock(.init(id: textBlock.id, createdAt: textBlock.createdAt, text: firstText), traceID: traceID),
             .updateText(secondText, blockID: textBlock.id),
@@ -102,7 +93,7 @@ struct TraceViewComposerTests {
         try sut.callOnAppear()
         try sut.textEditor().setInput(firstText)
         try sut.callOnDisappear()
-        try sut.textEditor().setInput("")
+        try sut.textEditor().setInput(emptyText())
 
         try sut.textEditor().setInput(secondText)
         try sut.callOnDisappear()
@@ -116,13 +107,10 @@ struct TraceViewComposerTests {
         store.photoInsertResults = [.failure(anyNSError())]
         let sut = makeSUT(store: store)
         try sut.callOnAppear()
-        guard case let .insertTrace(traceID, _, _) = store.messages.first else {
-            Issue.record("Expected a Trace insert first, got \(store.messages)")
-            return
-        }
+        let traceID = try store.firstInsertedTrace().id
         try sut.textEditor().setInput(firstText)
         try sut.callOnDisappear()
-        try sut.textEditor().setInput("")
+        try sut.textEditor().setInput(emptyText())
 
         try sut.tapButton(withId: AccessibilityID.discardButton)
         try sut.tapConfirmDiscard()
@@ -153,23 +141,17 @@ struct TraceViewComposerTests {
         let store = TraceScreenStoreSpy()
         let screen = makeScreen(store: store)
         try TraceView(model: screen.viewModel).callOnAppear()
-        guard case let .insertTrace(traceID, _, firstBlocks) = store.messages.first else {
-            Issue.record("Expected a Trace insert first, got \(store.messages)")
-            return
-        }
+        let trace = try store.firstInsertedTrace()
 
         screen.addPhoto(anyImage())
 
         let addedMessages = Array(store.messages.dropFirst(2))
-        guard case let .insertBlock(addedBlock, _) = addedMessages.first else {
-            Issue.record("Expected a photo block insert, got \(addedMessages)")
-            return
-        }
+        let addedBlock = try store.insertedBlock(at: 2).block
         #expect(addedMessages == [
-            .insertBlock(.init(id: addedBlock.id, createdAt: addedBlock.createdAt, text: nil), traceID: traceID),
+            .insertBlock(.init(id: addedBlock.id, createdAt: addedBlock.createdAt, text: nil), traceID: trace.id),
             .insertPhoto(blockID: addedBlock.id, hasMainImage: true, hasThumbnail: true)
         ])
-        #expect(addedBlock.id != firstBlocks[0].id)
+        #expect(addedBlock.id != trace.blocks[0].id)
     }
 
     // MARK: - Helpers

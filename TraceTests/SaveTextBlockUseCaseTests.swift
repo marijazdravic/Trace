@@ -45,7 +45,7 @@ struct SaveTextBlockUseCaseTests {
         let traceID = UUID()
         let blockID = UUID()
         let (sut, store) = makeSUT()
-        let savedBlock = anyLocalTextBlock(id: blockID, text: "saved text", createdAt: anyDate())
+        let savedBlock = anyLocalTextBlock(id: blockID, text: savedText(), createdAt: anyDate())
         store.completeRetrieval(with: anyLocalTrace(id: traceID, blocks: [savedBlock]))
 
         try sut.saveTextBlock(id: blockID, createdAt: anyDate(), text: anyTextContent(), toTraceWith: traceID)

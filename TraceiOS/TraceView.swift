@@ -39,7 +39,7 @@ public struct TraceView: View {
             TextEditor(text: $model.text)
                 .accessibilityIdentifier(AccessibilityID.textEditor)
 
-            Button(.addPhoto, systemImage: "camera", action: model.requestPhoto)
+            Button(.addPhoto, systemImage: SFSymbol.camera, action: model.requestPhoto)
                 .disabled(!model.canAddPhoto)
                 .accessibilityIdentifier(AccessibilityID.addPhotoButton)
 

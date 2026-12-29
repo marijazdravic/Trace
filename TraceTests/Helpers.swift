@@ -6,6 +6,7 @@
 //
 
 import Foundation
+import Testing
 import TraceCore
 
 func anyDate() -> Date {
@@ -17,7 +18,23 @@ func anyText() -> String {
 }
 
 func anyTextWithWhitespace() -> String {
-    " first idea\nsecond idea "
+    "  first idea\nsecond idea  "
+}
+
+func firstText() -> String {
+    "first idea"
+}
+
+func secondText() -> String {
+    "second idea"
+}
+
+func savedText() -> String {
+    "saved text"
+}
+
+func emptyText() -> String {
+    ""
 }
 
 func anyTextContent(_ text: String = anyText()) -> TextContent {
@@ -56,9 +73,9 @@ func unreadableBlock(_ category: TraceCore.Category, from localBlock: LocalBlock
 
 func traceWithMixedBlocks() -> Trace {
     anyTrace(blocks: [
-        anyTextBlock(text: "first idea", createdAt: Date(timeIntervalSince1970: 1_700_000_003)),
+        anyTextBlock(text: firstText(), createdAt: Date(timeIntervalSince1970: 1_700_000_003)),
         anyPhotoBlock(createdAt: Date(timeIntervalSince1970: 1_700_000_001)),
-        anyTextBlock(text: "second idea", createdAt: Date(timeIntervalSince1970: 1_700_000_004)),
+        anyTextBlock(text: secondText(), createdAt: Date(timeIntervalSince1970: 1_700_000_004)),
         anyPhotoBlock(createdAt: Date(timeIntervalSince1970: 1_700_000_002))
     ])
 }
@@ -89,4 +106,29 @@ func traceWithUnreadableBlock() -> Trace {
 
 func anyNSError() -> NSError {
     NSError(domain: "Test", code: 0)
+}
+
+func assertEqual<Value: Equatable>(
+    _ received: Value,
+    _ expected: Value,
+    sourceLocation: SourceLocation = #_sourceLocation
+) {
+    guard received != expected else { return }
+    Issue.record("\(difference(between: received, and: expected))", sourceLocation: sourceLocation)
+}
+
+private func difference<Value>(between received: Value, and expected: Value) -> String {
+    let changes = dumpedLines(of: received).difference(from: dumpedLines(of: expected))
+    return (changes.removals + changes.insertions).map { change in
+        switch change {
+        case let .remove(_, line, _): "expected: \(line)"
+        case let .insert(_, line, _): "received: \(line)"
+        }
+    }.joined(separator: "\n")
+}
+
+private func dumpedLines<Value>(of value: Value) -> [String] {
+    var output = ""
+    dump(value, to: &output)
+    return output.split(separator: "\n").map { $0.trimmingCharacters(in: .whitespaces) }
 }

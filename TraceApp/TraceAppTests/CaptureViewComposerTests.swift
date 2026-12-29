@@ -16,6 +16,7 @@ import UIKit
 
 struct CaptureViewComposerTests {
     private let cameraErrorMessage = "The camera isn't available."
+    private let cancelButtonTitle = "Cancel"
     
     @Test
     func textButtonAction_showsTextCaptureScreen() throws {
@@ -98,8 +99,8 @@ struct CaptureViewComposerTests {
         try sut.tapButton(withId: AccessibilityID.textOption)
 
         _ = try sut.inspect().find(text: "Something went wrong.")
-        #expect(try sut.buttonTitle(withId: AccessibilityID.retryButton) == "Try Again")
-        #expect(try sut.buttonTitle(withId: AccessibilityID.cancelButton) == "Cancel")
+        #expect(try sut.buttonTitle(withId: AccessibilityID.retryButton) == tryAgainButtonTitle)
+        #expect(try sut.buttonTitle(withId: AccessibilityID.cancelButton) == cancelButtonTitle)
     }
 
     @Test
@@ -140,7 +141,7 @@ struct CaptureViewComposerTests {
         try sut.tapButton(withId: AccessibilityID.textOption)
         try #require(discardCount == 0)
 
-        try sut.typeText("")
+        try sut.typeText(emptyText())
 
         #expect(discardCount == 1)
     }
@@ -346,10 +347,7 @@ struct CaptureViewComposerTests {
         try sut.usePhoto(anyImage())
         try sut.callTraceScreenOnAppear()
         try sut.tapButton(withId: AccessibilityID.addPhotoButton)
-        guard case let .insertTrace(traceID, _, _) = store.messages.first else {
-            Issue.record("Expected a Trace insert first, got \(store.messages)")
-            return
-        }
+        let traceID = try store.firstInsertedTrace().id
 
         try sut.usePhoto(anyImage())
 
@@ -357,11 +355,7 @@ struct CaptureViewComposerTests {
         #expect(try sut.inspect().findAll(ViewType.Image.self, where: {
             try $0.accessibilityIdentifier() == AccessibilityID.capturedImage
         }).count == 2)
-        guard case let .insertBlock(_, appendedTraceID) = store.messages.dropFirst(2).first else {
-            Issue.record("Expected a photo block insert, got \(store.messages)")
-            return
-        }
-        #expect(appendedTraceID == traceID)
+        #expect(try store.insertedBlock(at: 2).traceID == traceID)
     }
 
     @Test(arguments: [CameraAccess.denied, .unavailable])
@@ -474,10 +468,6 @@ struct CaptureViewComposerTests {
     ) {
         let isFound = (try? sut.inspect().find(CameraView.self)) != nil
         #expect(isFound == isShown, sourceLocation: sourceLocation)
-    }
-
-    private func anyText() -> String {
-        "any text"
     }
 
     private func expectTextCaptureScreen(

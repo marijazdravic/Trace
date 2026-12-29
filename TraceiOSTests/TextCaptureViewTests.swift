@@ -103,7 +103,7 @@ struct TextCaptureViewTests {
     // MARK: - Helpers
 
     func makeSUT(
-        initialText: String = ""
+        initialText: String = emptyText()
     ) -> (sut: TextCaptureView, spy: TextCaptureSpy, scheduler: TestScheduler) {
         let spy = TextCaptureSpy()
         let scheduler = TestScheduler()
