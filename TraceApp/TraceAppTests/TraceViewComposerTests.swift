@@ -164,10 +164,4 @@ private extension TraceView {
     func callOnDisappear() throws {
         try inspect().vStack().callOnDisappear()
     }
-
-    func tapLeaveWithoutSaving() throws {
-        try inspect().vStack().confirmationDialog().actions().find(ViewType.Button.self, where: {
-            try $0.accessibilityIdentifier() == AccessibilityID.leaveWithoutSavingButton
-        }).tap()
-    }
 }

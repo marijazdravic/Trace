@@ -53,6 +53,11 @@ public final class PhotoSave: Identifiable {
         }
     }
 
+    var isDiscarded: Bool {
+        guard case .discarded = state else { return false }
+        return true
+    }
+
     public init(
         capturedImage: Image,
         saveBlock: @escaping (@escaping Completion<Void>) -> Void,

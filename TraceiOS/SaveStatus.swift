@@ -42,8 +42,8 @@ struct SaveStatus: Equatable {
 
     var contentToDiscard: UnsavedContent? {
         switch (photo, text) {
-        case (.saveFailed, .saved): .photo
-        case (.saveFailed, _): .photoAndText
+        case (.saveFailed, .saveFailed): .photoAndText
+        case (.saveFailed, _): .photo
         case (.saved, .saveFailed): .text
         case (.saved, _), (.saving, _), (.removalFailed, _): nil
         }

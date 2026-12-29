@@ -98,7 +98,7 @@ public final class TraceViewModel {
         photo.start(
             onSaved: { [weak self] in self?.continueGoingHome() },
             onFailed: { [weak self] in self?.continueGoingHome() },
-            onDiscarded: { [weak self] in self?.close() }
+            onDiscarded: { [weak self] in self?.photoWasDiscarded() }
         )
     }
 
@@ -140,14 +140,19 @@ public final class TraceViewModel {
         screenState = .open
     }
 
-    func leaveWithoutSaving() {
-        stay()
+    func leaveWithoutSaving(_ content: UnsavedContent) {
         guard !isClosed else { return }
-        if let failedPhoto {
-            failedPhoto.discard()
-        } else if status.photo == .saved {
-            close()
+        screenState = .goingHome
+        if content != .photo {
+            autosave.discardChanges()
         }
+        failedPhoto?.discard()
+        continueGoingHome()
+    }
+
+    private func photoWasDiscarded() {
+        photos.removeAll(where: \.isDiscarded)
+        continueGoingHome()
     }
 
     private func continueGoingHome() {

@@ -72,6 +72,10 @@ public final class TextAutosave {
         }
     }
 
+    func discardChanges() {
+        text = lastSavedText ?? ""
+    }
+
     private var unsavedChange: TextAutosavePolicy.Change {
         TextAutosavePolicy.change(for: TextContent(text), lastSavedText: lastSavedText)
     }

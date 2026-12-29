@@ -41,12 +41,34 @@ struct TraceScreenIntegrationTests {
         #expect(closeCount == 1)
     }
 
+    @Test
+    func leaveWithoutSavingButtonAction_keepsTextAsTraceWhenOnlyPhotoFails() throws {
+        let store = try SwiftDataStore(configuration: ModelConfiguration(isStoredInMemoryOnly: true))
+        let text = try #require(TextContent("any text"))
+        var closeCount = 0
+        let screen = makeScreen(capturedImage: UIImage(), store: store, onClose: { closeCount += 1 })
+        let sut = TraceView(model: screen.viewModel)
+        try sut.callOnAppear()
+        try sut.textEditor().setInput(text.text)
+
+        try sut.tapButton(withId: AccessibilityID.leaveButton)
+        try sut.tapLeaveWithoutSaving()
+
+        let traces = try TraceLoader(store: store).loadTraces()
+        #expect(traces.map { $0.blocks.map(\.content) } == [[.text(text)]])
+        #expect(closeCount == 1)
+    }
+
     // MARK: - Helpers
 
-    private func makeScreen(store: TraceScreenStore, onClose: @escaping () -> Void) -> TraceScreen {
+    private func makeScreen(
+        capturedImage: UIImage = anyImage(),
+        store: TraceScreenStore,
+        onClose: @escaping () -> Void
+    ) -> TraceScreen {
         let fixedInstant = ContinuousClock.now
         return TraceViewComposer.composeTraceScreen(
-            capturedImage: anyImage(),
+            capturedImage: capturedImage,
             store: store,
             backgroundWork: ImmediateBackgroundWork(),
             schedule: { _, _ in {} },

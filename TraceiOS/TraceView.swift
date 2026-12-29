@@ -69,7 +69,7 @@ public struct TraceView: View {
             titleVisibility: .visible,
             presenting: model.contentToDiscard
         ) { content in
-            Button(content.discardButtonTitle, role: .destructive, action: model.leaveWithoutSaving)
+            Button(content.discardButtonTitle, role: .destructive) { model.leaveWithoutSaving(content) }
                 .accessibilityIdentifier(AccessibilityID.leaveWithoutSavingButton)
 
             Button("Cancel", role: .cancel, action: model.stay)

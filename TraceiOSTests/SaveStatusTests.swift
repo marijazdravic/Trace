@@ -40,9 +40,9 @@ struct SaveStatusTests {
     // MARK: - Content to discard
 
     @Test
-    func contentToDiscard_namesTextOnlyWhenItIsNotSaved() {
+    func contentToDiscard_namesTextNextToPhotoOnlyAfterItsSaveFailed() {
         #expect(SaveStatus(photos: [.saveFailed], text: .saved).contentToDiscard == .photo)
-        #expect(SaveStatus(photos: [.saveFailed], text: .unsaved).contentToDiscard == .photoAndText)
+        #expect(SaveStatus(photos: [.saveFailed], text: .unsaved).contentToDiscard == .photo)
         #expect(SaveStatus(photos: [.saveFailed], text: .saveFailed).contentToDiscard == .photoAndText)
     }
 

@@ -34,4 +34,10 @@ extension TraceView {
     func callOnAppear() throws {
         try inspect().vStack().callOnAppear()
     }
+
+    func tapLeaveWithoutSaving() throws {
+        try inspect().vStack().confirmationDialog().actions().find(ViewType.Button.self, where: {
+            try $0.accessibilityIdentifier() == AccessibilityID.leaveWithoutSavingButton
+        }).tap()
+    }
 }

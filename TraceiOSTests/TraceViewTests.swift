@@ -725,7 +725,7 @@ struct TraceViewTests {
     }
 
     @Test
-    func leaveAfterPhotoSaveFailureWithText_warnsThatPhotoAndTextWillBeLost() throws {
+    func leaveAfterPhotoSaveFailureWithText_warnsThatOnlyPhotoWillBeLost() throws {
         let (sut, spy) = makeSUT()
         try sut.callOnAppear()
         try sut.typeText(anyEdit())
@@ -733,7 +733,62 @@ struct TraceViewTests {
 
         try sut.tapLeave()
 
-        #expect(sut.leaveWarning() == unsavedPhotoAndTextWarning)
+        #expect(sut.leaveWarning() == unsavedPhotoWarning)
+    }
+
+    @Test
+    func leaveWithoutSavingAfterPhotoSaveFailure_savesTextThenCloses() throws {
+        let (sut, spy) = makeSUT()
+        try sut.callOnAppear()
+        try sut.typeText(anyEdit())
+        fail(.photoSave, on: spy)
+        let messagesBeforeLeaving = spy.messages
+        try sut.tapLeave()
+
+        try sut.tapLeaveWithoutSaving()
+        spy.completeBlockRemoval(with: .success(()))
+
+        #expect(spy.messages == messagesBeforeLeaving + [.removeBlock, .addText(anyEdit()), .close])
+    }
+
+    @Test
+    func leaveWithoutSavingAfterPhotoSaveFailure_staysOpenWithoutPhotoWhenTextSaveFails() throws {
+        let (sut, spy) = makeSUT()
+        spy.textAddResults = [.failure(anyNSError())]
+        try sut.callOnAppear()
+        try sut.typeText(anyEdit())
+        fail(.photoSave, on: spy)
+        try sut.tapLeave()
+
+        try sut.tapLeaveWithoutSaving()
+        spy.completeBlockRemoval(with: .success(()))
+
+        #expect(sut.errorMessage() == textSaveErrorMessage)
+        #expect(try sut.typedText() == anyEdit())
+        #expect(throws: (any Error).self) { try sut.shownImage() }
+        #expect(!spy.messages.contains(.close))
+    }
+
+    @Test
+    func tryAgainAfterPhotoBlockRemovalFailure_staysOpenAndSavesTextTypedAfterFailure() throws {
+        let scheduler = TestScheduler()
+        let (sut, spy) = makeSUT(scheduler: scheduler)
+        try sut.callOnAppear()
+        fail(.photoSave, on: spy)
+        try sut.tapLeave()
+        try sut.tapLeaveWithoutSaving()
+        spy.completeBlockRemoval(with: .failure(anyNSError()))
+        try sut.typeText(anyEdit())
+
+        try sut.tryAgainButton().tap()
+        spy.completeBlockRemoval(with: .success(()), at: 1)
+        withExtendedLifetime(sut) {
+            scheduler.advance(by: .seconds(1))
+        }
+
+        #expect(spy.messages.contains(.addText(anyEdit())))
+        #expect(!spy.messages.contains(.close))
+        #expect(sut.errorMessage() == nil)
     }
 
     @Test
@@ -1063,11 +1118,15 @@ struct TraceViewTests {
     func discardPhotoButtonAction_keepsWarningWhenAutosaveSavesTextWhileConfirmationIsOpen() throws {
         let scheduler = TestScheduler()
         let (sut, viewModel, spy) = makeScreen(scheduler: scheduler)
+        spy.textAddResults = [.failure(anyNSError()), .success(())]
         let addedPhoto = TraceViewSpy()
         try sut.callOnAppear()
         completePhotoSaving(on: spy)
         viewModel.addPhoto(makePhotoSave(capturedImage: additionalPhotoImage, spy: addedPhoto))
         fail(.photoSave, on: addedPhoto)
+        try sut.typeText(anyText())
+        try sut.tapHome()
+        addedPhoto.completePhotoSave(with: .failure(anyNSError()), at: 1)
         try sut.typeText(anyEdit())
         try sut.tapLeave()
         try #require(sut.leaveWarning() == unsavedPhotoAndTextWarning)
@@ -1229,7 +1288,7 @@ struct TraceViewTests {
     }
 
     @Test
-    func leaveAfterAddedPhotoSaveFailureWithUnsavedText_warnsThatNewPhotoAndTextChangesWillBeLost() throws {
+    func leaveAfterAddedPhotoSaveFailureWithUnsavedText_warnsThatOnlyPhotoWillBeLost() throws {
         let (sut, viewModel, spy) = makeScreen()
         let addedPhoto = TraceViewSpy()
         try sut.callOnAppear()
@@ -1240,7 +1299,7 @@ struct TraceViewTests {
 
         try sut.tapLeave()
 
-        #expect(sut.leaveWarning() == unsavedPhotoAndTextWarning)
+        #expect(sut.leaveWarning() == unsavedPhotoWarning)
     }
 
     @Test
