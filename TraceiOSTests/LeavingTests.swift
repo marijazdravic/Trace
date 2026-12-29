@@ -90,7 +90,7 @@ struct LeavingTests {
 
     @Test
     func discardPressed_doesNothingWithoutContentToDiscard() {
-        expect(.open, .discardPressed, everythingSaved, changesTo: .open, effects: [])
+        expect(.goingHome, .discardPressed, everythingSaved, changesTo: .goingHome, effects: [])
     }
 
     @Test
