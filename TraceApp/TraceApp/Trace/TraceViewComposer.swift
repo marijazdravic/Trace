@@ -36,15 +36,10 @@ enum TraceViewComposer {
             photoSave(capturedImage: image, traceID: traceID, store: store, backgroundWork: backgroundWork)
         }
 
-        let textBlock = TextBlockOperations(
-            addText: { try traceLoader.saveTextBlock(id: textBlockID, createdAt: createdAt, text: $0, toTraceWith: traceID) },
-            replaceText: { try traceLoader.replaceText(with: $0, ofBlockWith: textBlockID) },
-            removeText: { try traceLoader.removeBlock(with: textBlockID, fromTraceWith: traceID) }
-        )
         let autosave = TextAutosave(
             initialText: "",
-            save: textBlock.save,
-            discard: textBlock.remove,
+            save: { try traceLoader.saveTextBlock(id: textBlockID, createdAt: createdAt, text: $0, toTraceWith: traceID) },
+            discard: { try traceLoader.removeBlock(with: textBlockID, fromTraceWith: traceID) },
             schedule: schedule,
             currentTime: currentTime
         )

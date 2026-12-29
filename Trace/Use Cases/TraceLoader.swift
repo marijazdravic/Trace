@@ -76,14 +76,6 @@ public final class TraceLoader {
         }
     }
 
-    public func replaceText(with text: TextContent, ofBlockWith id: UUID) throws {
-        do {
-            try store.updateText(text.text, ofBlockWith: id)
-        } catch {
-            throw SaveError.failed
-        }
-    }
-
     private func add(_ block: LocalBlock, to trace: LocalTrace?, orToNewTraceWith traceID: UUID) throws {
         guard trace != nil else {
             return try store.insert(LocalTrace(id: traceID, createdAt: block.createdAt, blocks: [block]))

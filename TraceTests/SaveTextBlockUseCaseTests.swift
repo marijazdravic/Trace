@@ -77,22 +77,14 @@ struct SaveTextBlockUseCaseTests {
     }
 
     @Test
-    func replaceText_requestsTheTextUpdateOfTheBlock() throws {
+    func saveTextBlock_failsOnUpdateError() {
         let blockID = UUID()
         let (sut, store) = makeSUT()
-
-        try sut.replaceText(with: anyTextContent("new text"), ofBlockWith: blockID)
-
-        #expect(store.receivedMessages == [.updateText("new text", ofBlockWith: blockID)])
-    }
-
-    @Test
-    func replaceText_failsOnUpdateError() {
-        let (sut, store) = makeSUT()
+        store.completeRetrieval(with: anyLocalTrace(blocks: [anyLocalTextBlock(id: blockID, text: anyText(), createdAt: anyDate())]))
         store.completeTextUpdate(with: anyNSError())
 
         #expect(throws: TraceLoader.SaveError.failed) {
-            try sut.replaceText(with: anyTextContent(), ofBlockWith: UUID())
+            try sut.saveTextBlock(id: blockID, createdAt: anyDate(), text: anyTextContent(), toTraceWith: UUID())
         }
     }
 

@@ -83,15 +83,10 @@ private final class RandomTraceScreen {
 
     init(seed: UInt64) {
         random = SeededGenerator(state: seed)
-        let textBlock = TextBlockOperations(
-            addText: { [unowned self] in try save($0.text) },
-            replaceText: { [unowned self] in try save($0.text) },
-            removeText: { [unowned self] in try save(nil) }
-        )
         let autosave = TextAutosave(
             initialText: "",
-            save: textBlock.save,
-            discard: textBlock.remove,
+            save: { [unowned self] in try save($0.text) },
+            discard: { [unowned self] in try save(nil) },
             schedule: scheduler.schedule,
             currentTime: { [scheduler] in scheduler.currentInstant }
         )

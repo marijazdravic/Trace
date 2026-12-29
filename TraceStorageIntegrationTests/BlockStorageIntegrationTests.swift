@@ -151,27 +151,27 @@ final class BlockStorageIntegrationTests {
     }
 
     @Test
-    func replaceText_keepsTheBlockIDDateAndOrderAndLeavesThePhotoUnchanged() throws {
+    func saveTextBlock_replacesTheTextKeepingTheBlockIDDateAndOrderAndThePhoto() throws {
         let photoBlock = anyPhotoBlock()
         let textBlock = anyTextBlock(text: "first draft")
         let trace = anyTrace(blocks: [photoBlock, textBlock])
         try makeTraceLoader().saveTrace(trace: trace)
 
-        try makeSUT().replaceText(with: anyTextContent("final words"), ofBlockWith: textBlock.id)
+        try makeSUT().saveTextBlock(id: textBlock.id, createdAt: .distantFuture, text: anyTextContent("final words"), toTraceWith: trace.id)
 
         let replacedTextBlock = anyTextBlock(id: textBlock.id, text: "final words", createdAt: textBlock.createdAt)
         #expect(try makeTraceLoader().loadTraces() == [anyTrace(id: trace.id, createdAt: trace.createdAt, blocks: [photoBlock, replacedTextBlock])])
     }
 
     @Test
-    func replaceText_failureLeavesTheSavedTextUnchanged() throws {
+    func saveTextBlock_failureLeavesTheSavedTextUnchanged() throws {
         let textBlock = anyTextBlock(text: "saved text")
         let trace = anyTrace(blocks: [anyPhotoBlock(), textBlock])
         try makeTraceLoader().saveTrace(trace: trace)
         let sutThatCannotSave = TraceLoader(store: try temporaryStore.makeStore(allowsSave: false))
 
         #expect(throws: TraceLoader.SaveError.failed) {
-            try sutThatCannotSave.replaceText(with: anyTextContent("unsaved text"), ofBlockWith: textBlock.id)
+            try sutThatCannotSave.saveTextBlock(id: textBlock.id, createdAt: textBlock.createdAt, text: anyTextContent("unsaved text"), toTraceWith: trace.id)
         }
 
         #expect(try makeTraceLoader().loadTraces() == [trace])
