@@ -54,11 +54,11 @@ public final class TraceLoader {
     }
 
     public func appendPhotoBlock(id: UUID, createdAt: Date, toTraceWith traceID: UUID) throws {
-        try insert(LocalBlock(id: id, createdAt: createdAt, content: .photo), intoTraceWith: traceID)
+        try add(LocalBlock(id: id, createdAt: createdAt, content: .photo), toTraceWith: traceID)
     }
 
     public func addTextBlock(id: UUID, createdAt: Date, text: TextContent, toTraceWith traceID: UUID) throws {
-        try insert(LocalBlock(id: id, createdAt: createdAt, content: .text(text.text)), intoTraceWith: traceID)
+        try add(LocalBlock(id: id, createdAt: createdAt, content: .text(text.text)), toTraceWith: traceID)
     }
 
     public func replaceText(with text: TextContent, ofBlockWith id: UUID) throws {
@@ -69,8 +69,11 @@ public final class TraceLoader {
         }
     }
 
-    private func insert(_ block: LocalBlock, intoTraceWith traceID: UUID) throws {
+    private func add(_ block: LocalBlock, toTraceWith traceID: UUID) throws {
         do {
+            guard try store.retrieve(traceWith: traceID) != nil else {
+                return try store.insert(LocalTrace(id: traceID, createdAt: block.createdAt, blocks: [block]))
+            }
             try store.insert(block, intoTraceWith: traceID)
         } catch {
             throw SaveError.failed

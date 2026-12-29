@@ -336,7 +336,7 @@ struct CaptureViewComposerTests {
         #expect(try sut.inspect().findAll(ViewType.Image.self, where: {
             try $0.accessibilityIdentifier() == AccessibilityID.capturedImage
         }).count == 2)
-        guard case let .insertBlock(_, appendedTraceID) = store.messages.dropFirst(2).first else {
+        guard case let .insertBlock(_, appendedTraceID) = store.messages.dropFirst(3).first else {
             Issue.record("Expected a photo block insert, got \(store.messages)")
             return
         }

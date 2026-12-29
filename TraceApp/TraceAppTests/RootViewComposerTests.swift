@@ -229,7 +229,9 @@ struct RootViewComposerTests {
             recorded.withLock { $0.append(.insertTrace) }
         }
 
-        func retrieve(traceWith id: UUID) throws -> LocalTrace? { nil }
+        func retrieve(traceWith id: UUID) throws -> LocalTrace? {
+            messages.contains(.insertTrace) ? LocalTrace(id: id, createdAt: Date(), blocks: []) : nil
+        }
 
         func retrieve() throws -> [LocalTrace] {
             []

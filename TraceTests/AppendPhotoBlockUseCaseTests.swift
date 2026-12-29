@@ -15,11 +15,28 @@ struct AppendPhotoBlockUseCaseTests {
         let traceID = UUID()
         let blockID = UUID()
         let (sut, store) = makeSUT()
+        store.completeRetrieval(with: anyLocalTrace(id: traceID))
 
         try sut.appendPhotoBlock(id: blockID, createdAt: anyDate(), toTraceWith: traceID)
 
         #expect(store.receivedMessages == [
+            .retrieveTrace(with: traceID),
             .insert(anyLocalPhotoBlock(id: blockID, createdAt: anyDate()), intoTraceWith: traceID)
+        ])
+    }
+
+    @Test
+    func appendPhotoBlock_createsTheTraceWhenItDoesNotExist() throws {
+        let traceID = UUID()
+        let blockID = UUID()
+        let (sut, store) = makeSUT()
+
+        try sut.appendPhotoBlock(id: blockID, createdAt: anyDate(), toTraceWith: traceID)
+
+        let photoBlock = anyLocalPhotoBlock(id: blockID, createdAt: anyDate())
+        #expect(store.receivedMessages == [
+            .retrieveTrace(with: traceID),
+            .insert(anyLocalTrace(id: traceID, createdAt: anyDate(), blocks: [photoBlock]))
         ])
     }
 

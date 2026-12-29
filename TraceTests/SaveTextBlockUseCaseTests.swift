@@ -15,12 +15,39 @@ struct SaveTextBlockUseCaseTests {
         let traceID = UUID()
         let blockID = UUID()
         let (sut, store) = makeSUT()
+        store.completeRetrieval(with: anyLocalTrace(id: traceID))
 
         try sut.addTextBlock(id: blockID, createdAt: anyDate(), text: anyTextContent(), toTraceWith: traceID)
 
         #expect(store.receivedMessages == [
+            .retrieveTrace(with: traceID),
             .insert(anyLocalTextBlock(id: blockID, text: anyText(), createdAt: anyDate()), intoTraceWith: traceID)
         ])
+    }
+
+    @Test
+    func addTextBlock_createsTheTraceWhenItDoesNotExist() throws {
+        let traceID = UUID()
+        let blockID = UUID()
+        let (sut, store) = makeSUT()
+
+        try sut.addTextBlock(id: blockID, createdAt: anyDate(), text: anyTextContent(), toTraceWith: traceID)
+
+        let textBlock = anyLocalTextBlock(id: blockID, text: anyText(), createdAt: anyDate())
+        #expect(store.receivedMessages == [
+            .retrieveTrace(with: traceID),
+            .insert(anyLocalTrace(id: traceID, createdAt: anyDate(), blocks: [textBlock]))
+        ])
+    }
+
+    @Test
+    func addTextBlock_failsOnRetrievalError() {
+        let (sut, store) = makeSUT()
+        store.completeRetrieval(with: anyNSError())
+
+        #expect(throws: TraceLoader.SaveError.failed) {
+            try sut.addTextBlock(id: UUID(), createdAt: anyDate(), text: anyTextContent(), toTraceWith: UUID())
+        }
     }
 
     @Test

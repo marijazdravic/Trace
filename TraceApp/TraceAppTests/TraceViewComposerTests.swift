@@ -81,11 +81,12 @@ struct TraceViewComposerTests {
         try sut.textEditor().setInput("")
 
         let textMessages = Array(store.messages.dropFirst(2))
-        guard case let .insertBlock(textBlock, _) = textMessages.first else {
+        guard case let .insertBlock(textBlock, _) = textMessages.dropFirst().first else {
             Issue.record("Expected a text block insert, got \(textMessages)")
             return
         }
         #expect(textMessages == [
+            .retrieveTrace(with: traceID),
             .insertBlock(.init(id: textBlock.id, createdAt: textBlock.createdAt, text: "first"), traceID: traceID),
             .updateText("second", blockID: textBlock.id),
             .retrieveTrace(with: traceID),
@@ -125,11 +126,12 @@ struct TraceViewComposerTests {
         screen.addPhoto(anyImage())
 
         let addedMessages = Array(store.messages.dropFirst(2))
-        guard case let .insertBlock(addedBlock, _) = addedMessages.first else {
+        guard case let .insertBlock(addedBlock, _) = addedMessages.dropFirst().first else {
             Issue.record("Expected a photo block insert, got \(addedMessages)")
             return
         }
         #expect(addedMessages == [
+            .retrieveTrace(with: traceID),
             .insertBlock(.init(id: addedBlock.id, createdAt: addedBlock.createdAt, text: nil), traceID: traceID),
             .insertPhoto(blockID: addedBlock.id, hasMainImage: true, hasThumbnail: true)
         ])

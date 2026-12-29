@@ -139,6 +139,18 @@ final class BlockStorageIntegrationTests {
     }
 
     @Test
+    func addTextBlock_createsTheTraceThatTheNextPhotoIsAddedTo() throws {
+        let traceID = UUID()
+        let textBlock = anyTextBlock(text: anyText())
+        let photoBlock = anyPhotoBlock()
+
+        try makeSUT().addTextBlock(id: textBlock.id, createdAt: textBlock.createdAt, text: anyTextContent(), toTraceWith: traceID)
+        try makeSUT().appendPhotoBlock(id: photoBlock.id, createdAt: photoBlock.createdAt, toTraceWith: traceID)
+
+        #expect(try makeTraceLoader().loadTraces() == [anyTrace(id: traceID, createdAt: textBlock.createdAt, blocks: [textBlock, photoBlock])])
+    }
+
+    @Test
     func replaceText_keepsTheBlockIDDateAndOrderAndLeavesThePhotoUnchanged() throws {
         let photoBlock = anyPhotoBlock()
         let textBlock = anyTextBlock(text: "first draft")
