@@ -5,7 +5,7 @@
 //  Created by Marija Zdravic on 21.12.2026..
 //
 
-import SwiftUI
+import Observation
 import TraceCore
 
 @Observable
