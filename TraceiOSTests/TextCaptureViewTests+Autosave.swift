@@ -125,7 +125,7 @@ extension TextCaptureViewTests {
     // MARK: - Done
 
     @Test
-    func done_doesNotSavePendingDraftAfterSuccessfulTraceSave() throws {
+    func doneButtonAction_leavesNoPendingDraftSaveWhenTheTraceIsSaved() throws {
         let (sut, spy, scheduler) = makeSUT()
         let expected = try makeTrace(with: anyText())
         try sut.textEditorAddText(anyText())
@@ -141,7 +141,7 @@ extension TextCaptureViewTests {
     }
 
     @Test
-    func done_savesPendingDraftAfterFailedTraceSave() throws {
+    func doneButtonAction_preservesDraftAutosaveWhenSavingTheTraceFails() throws {
         let (sut, spy, scheduler) = makeSUT()
         let expected = try makeTrace(with: anyText())
         spy.traceSaveResults = [.failure(anyNSError())]

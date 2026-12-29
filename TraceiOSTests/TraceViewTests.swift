@@ -99,7 +99,7 @@ struct TraceViewTests {
     }
 
     @Test
-    func tryAgainAfterPhotoSaveFailure_savesSamePreparedPhotoOnce() throws {
+    func tryAgainButtonAction_retriesTheSamePhotoOnceAfterSaveFails() throws {
         let (sut, spy) = makeSUT()
         let preparedPhoto = uniquePreparedPhoto()
         try sut.callOnAppear()
@@ -129,7 +129,7 @@ struct TraceViewTests {
     }
 
     @Test
-    func tryAgainAfterTraceSaveFailure_savesTraceOnceThenPrepares() throws {
+    func tryAgainButtonAction_retriesTheTraceOnceThenPreparesThePhoto() throws {
         let (sut, spy) = makeSUT()
         try sut.callOnAppear()
         spy.completeBlockSave(with: .failure(anyNSError()))
@@ -158,7 +158,7 @@ struct TraceViewTests {
     }
 
     @Test
-    func tryAgainAfterPreparationFailure_preparesOnceThenSavesPhoto() throws {
+    func tryAgainButtonAction_retriesPreparationOnceThenSavesThePhoto() throws {
         let (sut, spy) = makeSUT()
         let preparedPhoto = uniquePreparedPhoto()
         try sut.callOnAppear()
@@ -175,7 +175,7 @@ struct TraceViewTests {
     }
 
     @Test
-    func leaveAfterPhotoSaveFailure_warnsThatPhotoWillBeLost() throws {
+    func discardPhotoButtonAction_warnsThatThePhotoWillBeLostWhenSavingFails() throws {
         let (sut, spy) = makeSUT()
         try sut.callOnAppear()
         fail(.photoSave, on: spy)
@@ -200,7 +200,7 @@ struct TraceViewTests {
     }
 
     @Test
-    func leaveButtonAction_doesNotWarnAfterTryAgainStarted() throws {
+    func discardPhotoButtonAction_doesNotOpenConfirmationAfterRetryStarts() throws {
         let (sut, spy) = makeSUT()
         try sut.callOnAppear()
         fail(.photoSave, on: spy)
@@ -213,7 +213,7 @@ struct TraceViewTests {
     }
 
     @Test
-    func stay_keepsCapturedImageAndErrorMessage() throws {
+    func cancelButtonAction_keepsCapturedImageAndError() throws {
         let capturedImage = Self.capturedImage
         let (sut, spy) = makeSUT(capturedImage: capturedImage)
         try sut.callOnAppear()
@@ -230,7 +230,7 @@ struct TraceViewTests {
     }
 
     @Test
-    func leaveWithoutSavingBeforeBlockIsSaved_closesWithoutRemovingAnything() throws {
+    func discardPhotoButtonAction_closesWithoutDeletingAnythingWhenTheBlockWasNeverSaved() throws {
         let (sut, spy) = makeSUT()
         try sut.callOnAppear()
         fail(.blockSave, on: spy)
@@ -244,7 +244,7 @@ struct TraceViewTests {
     }
 
     @Test
-    func leaveWithoutSavingButtonAction_closesOnceWhenActivatedTwiceBeforeBlockIsSaved() throws {
+    func discardPhotoButtonAction_closesOnceWhenConfirmedTwiceBeforeTheBlockIsSaved() throws {
         let (sut, spy) = makeSUT()
         try sut.callOnAppear()
         fail(.blockSave, on: spy)
@@ -271,7 +271,7 @@ struct TraceViewTests {
     }
 
     @Test
-    func leaveWithoutSavingButtonAction_closesConfirmationAfterTryAgainStarted() throws {
+    func discardPhotoButtonAction_dismissesConfirmationAndKeepsTraceOpenAfterRetryStarts() throws {
         let (sut, spy) = makeSUT()
         try sut.callOnAppear()
         fail(.photoSave, on: spy)
@@ -287,7 +287,7 @@ struct TraceViewTests {
     }
 
     @Test
-    func leaveWithoutSavingAfterPhotoSaveFailure_removesPhotoBlockOnceThenCloses() throws {
+    func discardPhotoButtonAction_removesThePhotoOnceThenClosesWhenConfirmedTwice() throws {
         let (sut, spy) = makeSUT()
         try sut.callOnAppear()
         fail(.photoSave, on: spy)
@@ -322,7 +322,7 @@ struct TraceViewTests {
     }
 
     @Test
-    func tryAgainAfterPhotoBlockRemovalFailure_removesPhotoBlockOnceThenCloses() throws {
+    func tryAgainButtonAction_removesThePhotoOnceThenClosesAfterRemovalFails() throws {
         let (sut, spy) = makeSUT()
         try sut.callOnAppear()
         fail(.photoSave, on: spy)
@@ -483,7 +483,7 @@ struct TraceViewTests {
     // MARK: - Home
 
     @Test
-    func homeWithNothingToSave_closes() throws {
+    func homeButtonAction_closesWhenEverythingIsSaved() throws {
         let (sut, spy) = makeSUT()
         try sut.callOnAppear()
         completePhotoSaving(on: spy)
@@ -495,7 +495,7 @@ struct TraceViewTests {
     }
 
     @Test
-    func homeWithUnsavedText_savesTextThenCloses() throws {
+    func homeButtonAction_savesPendingTextThenCloses() throws {
         let (sut, spy) = makeSUT()
         try sut.callOnAppear()
         completePhotoSaving(on: spy)
@@ -508,7 +508,7 @@ struct TraceViewTests {
     }
 
     @Test
-    func homeTextSaveFailure_staysOpenWithTextAndError() throws {
+    func homeButtonAction_keepsTheTextAndShowsAnErrorWhenSavingFails() throws {
         let (sut, spy) = makeSUT()
         spy.textSaveResults = [.failure(anyNSError())]
         try sut.callOnAppear()
@@ -553,7 +553,7 @@ struct TraceViewTests {
     }
 
     @Test
-    func tryAgainAfterHomeTextSaveFailure_savesTextThenCloses() throws {
+    func tryAgainButtonAction_savesTheTextThenClosesAfterHomeFails() throws {
         let (sut, spy) = makeSUT()
         spy.textSaveResults = [.failure(anyNSError()), .success(())]
         try sut.callOnAppear()
@@ -625,7 +625,7 @@ struct TraceViewTests {
     }
 
     @Test
-    func homeWhilePhotoSaves_showsProgressThenClosesAfterPhotoIsSaved() throws {
+    func homeButtonAction_showsProgressThenClosesWhenThePhotoIsSaved() throws {
         let (sut, spy) = makeSUT()
         let preparedPhoto = uniquePreparedPhoto()
         try sut.callOnAppear()
@@ -642,7 +642,7 @@ struct TraceViewTests {
     }
 
     @Test
-    func homeWhilePhotoSaves_staysOpenWhenTextSaveFails() throws {
+    func homeButtonAction_staysOpenWhenTextSavingFailsWhileThePhotoSaves() throws {
         let (sut, spy) = makeSUT()
         spy.textSaveResults = [.failure(anyNSError())]
         try sut.callOnAppear()
@@ -656,7 +656,7 @@ struct TraceViewTests {
     }
 
     @Test
-    func homePhotoSaveFailure_staysOpenUntilTryAgainSavesPhoto() throws {
+    func homeButtonAction_staysOpenUntilTheFailedPhotoSaveSucceedsOnRetry() throws {
         let (sut, spy) = makeSUT()
         try sut.callOnAppear()
         spy.completeBlockSave(with: .success(()))
@@ -711,7 +711,7 @@ struct TraceViewTests {
     }
 
     @Test
-    func leaveAfterHomeTextSaveFailure_warnsThatOnlyTextChangesWillBeLost() throws {
+    func discardChangesButtonAction_warnsOnlyAboutTextWhenItsSaveFails() throws {
         let (sut, spy) = makeSUT()
         spy.textSaveResults = [.failure(anyNSError())]
         try sut.callOnAppear()
@@ -725,7 +725,7 @@ struct TraceViewTests {
     }
 
     @Test
-    func leaveAfterPhotoSaveFailureWithText_warnsThatOnlyPhotoWillBeLost() throws {
+    func discardPhotoButtonAction_warnsOnlyAboutThePhotoWhenTextHasUnsavedEdits() throws {
         let (sut, spy) = makeSUT()
         try sut.callOnAppear()
         try sut.typeText(anyEdit())
@@ -737,7 +737,7 @@ struct TraceViewTests {
     }
 
     @Test
-    func leaveWithoutSavingAfterPhotoSaveFailure_savesTextThenCloses() throws {
+    func discardPhotoButtonAction_preservesTheTextThenClosesWhenOnlyThePhotoFails() throws {
         let (sut, spy) = makeSUT()
         try sut.callOnAppear()
         try sut.typeText(anyEdit())
@@ -752,7 +752,7 @@ struct TraceViewTests {
     }
 
     @Test
-    func leaveWithoutSavingAfterPhotoSaveFailure_staysOpenWithoutPhotoWhenTextSaveFails() throws {
+    func discardPhotoButtonAction_keepsTheTraceOpenWithoutThePhotoWhenTextSavingFails() throws {
         let (sut, spy) = makeSUT()
         spy.textSaveResults = [.failure(anyNSError())]
         try sut.callOnAppear()
@@ -770,7 +770,7 @@ struct TraceViewTests {
     }
 
     @Test
-    func tryAgainAfterPhotoBlockRemovalFailure_staysOpenAndSavesTextTypedAfterFailure() throws {
+    func tryAgainButtonAction_savesNewTextAndKeepsTheTraceOpenAfterPhotoRemovalFails() throws {
         let scheduler = TestScheduler()
         let (sut, spy) = makeSUT(scheduler: scheduler)
         try sut.callOnAppear()
@@ -869,7 +869,7 @@ struct TraceViewTests {
     }
 
     @Test
-    func leaveWithoutSavingAfterHomeTextSaveFailure_closesWithoutSavingOrRemoving() throws {
+    func discardChangesButtonAction_closesWithoutChangingStoredContentWhenTextSavingFails() throws {
         let (sut, spy) = makeSUT()
         spy.textSaveResults = [.failure(anyNSError())]
         try sut.callOnAppear()
@@ -885,7 +885,7 @@ struct TraceViewTests {
     }
 
     @Test
-    func leaveWithoutSaving_doesNotSaveDiscardedTextAfterAutosavePause() throws {
+    func discardChangesButtonAction_keepsDiscardedTextOutOfStorageAfterAnAutosavePause() throws {
         let scheduler = TestScheduler()
         let (sut, spy) = makeSUT(scheduler: scheduler)
         spy.textSaveResults = [.failure(anyNSError())]
@@ -906,7 +906,7 @@ struct TraceViewTests {
     }
 
     @Test
-    func leaveWithoutSavingAfterAutosaveSavesText_closesScreen() throws {
+    func discardChangesButtonAction_closesWhenAutosaveHasAlreadySavedTheText() throws {
         let scheduler = TestScheduler()
         let (sut, spy) = makeSUT(scheduler: scheduler)
         spy.textSaveResults = [.failure(anyNSError()), .success(())]
@@ -979,7 +979,7 @@ struct TraceViewTests {
     }
 
     @Test
-    func onDisappearAfterLeavingWithoutSaving_savesNothing() throws {
+    func onDisappearAfterDiscard_savesNothing() throws {
         let (sut, spy) = makeSUT()
         spy.textSaveResults = [.failure(anyNSError())]
         try sut.callOnAppear()
@@ -1031,7 +1031,7 @@ struct TraceViewTests {
     }
 
     @Test
-    func stayAfterHomeTextSaveFailure_keepsScreenOpenWhenTryAgainSavesText() throws {
+    func cancelButtonAction_keepsTheTraceOpenWhenRetrySavesTheTextAfterHomeFails() throws {
         let (sut, spy) = makeSUT()
         spy.textSaveResults = [.failure(anyNSError()), .success(())]
         try sut.callOnAppear()
@@ -1049,7 +1049,7 @@ struct TraceViewTests {
     }
 
     @Test
-    func homeAfterPhotoSaveFailure_savesPhotoAgainThenCloses() throws {
+    func homeButtonAction_savesThePhotoAgainThenClosesAfterAnInitialFailure() throws {
         let (sut, spy) = makeSUT()
         let preparedPhoto = uniquePreparedPhoto()
         try sut.callOnAppear()
@@ -1079,7 +1079,7 @@ struct TraceViewTests {
     }
 
     @Test
-    func addPhoto_requestsCameraAndChangesNothingElse() throws {
+    func addPhotoButtonAction_requestsTheCameraWithoutChangingTheTrace() throws {
         let (sut, spy) = makeSUT()
         try sut.callOnAppear()
         completePhotoSaving(on: spy)
@@ -1158,7 +1158,7 @@ struct TraceViewTests {
     }
 
     @Test
-    func tryAgainAfterAddedPhotoSaveFailure_savesOnlySamePreparedPhoto() throws {
+    func tryAgainButtonAction_retriesOnlyTheSameAdditionalPhotoAfterSavingFails() throws {
         let (sut, viewModel, spy) = makeScreen()
         let addedPhoto = TraceViewSpy()
         let preparedPhoto = uniquePreparedPhoto()
@@ -1177,7 +1177,7 @@ struct TraceViewTests {
     }
 
     @Test
-    func leaveAfterAddedPhotoSaveFailure_warnsThatOnlyNewPhotoWillBeLost() throws {
+    func discardPhotoButtonAction_warnsOnlyAboutTheNewPhotoWhenSavingItFails() throws {
         let (sut, viewModel, spy) = makeScreen()
         let addedPhoto = TraceViewSpy()
         try sut.callOnAppear()
@@ -1272,7 +1272,7 @@ struct TraceViewTests {
     }
 
     @Test
-    func leaveWithoutSavingAfterAddedPhotoSaveFailure_removesOnlyItsBlockThenCloses() throws {
+    func discardPhotoButtonAction_removesOnlyTheNewPhotoThenClosesWhenSavingItFails() throws {
         let (sut, viewModel, spy) = makeScreen()
         let addedPhoto = TraceViewSpy()
         try sut.callOnAppear()
@@ -1291,7 +1291,7 @@ struct TraceViewTests {
     }
 
     @Test
-    func leaveWithoutSavingAfterAddedPhotoBlockSaveFailure_closesWithoutRemoval() throws {
+    func discardPhotoButtonAction_closesWithoutDeletingAnythingWhenAddingTheBlockFails() throws {
         let (sut, viewModel, spy) = makeScreen()
         let addedPhoto = TraceViewSpy()
         try sut.callOnAppear()
@@ -1308,7 +1308,7 @@ struct TraceViewTests {
     }
 
     @Test
-    func addedPhotoBlockRemovalFailure_staysOpenUntilTryAgainRemovesIt() throws {
+    func tryAgainButtonAction_removesTheAdditionalPhotoThenClosesAfterRemovalFails() throws {
         let (sut, viewModel, spy) = makeScreen()
         let addedPhoto = TraceViewSpy()
         try sut.callOnAppear()
@@ -1328,7 +1328,7 @@ struct TraceViewTests {
     }
 
     @Test
-    func homeWhileAddedPhotoSaves_waitsThenClosesAfterItIsSaved() throws {
+    func homeButtonAction_waitsForTheAdditionalPhotoToSaveBeforeClosing() throws {
         let (sut, viewModel, spy) = makeScreen()
         let addedPhoto = TraceViewSpy()
         try sut.callOnAppear()
@@ -1377,7 +1377,7 @@ struct TraceViewTests {
     }
 
     @Test
-    func homeAfterAddedPhotoSaveFailure_savesItAgainThenCloses() throws {
+    func homeButtonAction_savesTheAdditionalPhotoAgainThenClosesAfterSavingFails() throws {
         let (sut, viewModel, spy) = makeScreen()
         let addedPhoto = TraceViewSpy()
         let preparedPhoto = uniquePreparedPhoto()
@@ -1397,7 +1397,7 @@ struct TraceViewTests {
     }
 
     @Test
-    func leaveAfterAddedPhotoSaveFailureWithUnsavedText_warnsThatOnlyPhotoWillBeLost() throws {
+    func discardPhotoButtonAction_warnsOnlyAboutTheAdditionalPhotoWhenTextHasUnsavedEdits() throws {
         let (sut, viewModel, spy) = makeScreen()
         let addedPhoto = TraceViewSpy()
         try sut.callOnAppear()
@@ -1412,7 +1412,7 @@ struct TraceViewTests {
     }
 
     @Test
-    func leaveAfterHomeTextSaveFailure_isNotPossibleWhileAddedPhotoSaves() throws {
+    func discardChangesButtonAction_doesNotCloseWhileAnAdditionalPhotoSaves() throws {
         let (sut, viewModel, spy) = makeScreen()
         spy.textSaveResults = [.failure(anyNSError())]
         try sut.callOnAppear()
@@ -1430,7 +1430,7 @@ struct TraceViewTests {
     }
 
     @Test
-    func leaveAfterHomeTextSaveFailure_isNotPossibleWhileAddedPhotoBlockIsRemoved() throws {
+    func discardPhotoButtonAction_closesOnceWhenConfirmedAgainWhileRemovingThePhoto() throws {
         let (sut, viewModel, spy) = makeScreen()
         let addedPhoto = TraceViewSpy()
         spy.textSaveResults = [.failure(anyNSError())]
@@ -1515,7 +1515,7 @@ struct TraceViewTests {
     }
 
     @Test
-    func leaveAfterHomeTextSaveFailureAndAddedPhotoFailure_warnsAboutBoth() throws {
+    func discardPhotoButtonAction_warnsAboutThePhotoAndTextWhenBothSavesFail() throws {
         let (sut, viewModel, spy) = makeScreen()
         let addedPhoto = TraceViewSpy()
         spy.textSaveResults = [.failure(anyNSError())]

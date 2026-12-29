@@ -36,7 +36,7 @@ struct TraceViewComposerTests {
     }
 
     @Test
-    func tryAgainAfterFailedTraceSave_savesTheSameTrace() throws {
+    func tryAgainButtonAction_savesTheSameTraceAfterItsFirstSaveFails() throws {
         let store = TraceScreenStoreSpy()
         store.traceInsertResults = [.failure(anyNSError())]
         let sut = makeSUT(store: store)
@@ -50,7 +50,7 @@ struct TraceViewComposerTests {
     }
 
     @Test
-    func leaveWithoutSavingAfterFailedPhotoSave_removesThePhotoBlockWithItsTrace() throws {
+    func discardPhotoButtonAction_removesThePhotoAndItsTraceWhenSavingThePhotoFails() throws {
         let store = TraceScreenStoreSpy()
         store.photoInsertResults = [.failure(anyNSError())]
         let sut = makeSUT(store: store)

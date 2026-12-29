@@ -36,7 +36,7 @@ struct RootViewComposerTests {
     }
 
     @Test
-    func retry_showsCaptureScreenWhenOpeningStoreSucceeds() throws {
+    func tryAgainButtonAction_showsCaptureWhenTheStoreReopens() throws {
         var attempts = 0
         let sut = makeSUT(openStore: {
             attempts += 1
@@ -67,7 +67,7 @@ struct RootViewComposerTests {
     }
 
     @Test
-    func done_requestsTraceInsertionAndDraftDiscardWithEditedText() throws {
+    func doneButtonAction_savesTheEditedTextAsATraceAndClearsTheDraft() throws {
         let store = StoreSpy()
         let draft = "stored draft"
         let edit = "edited draft"
@@ -113,7 +113,7 @@ struct RootViewComposerTests {
     }
 
     @Test
-    func usePhoto_savesTheNewTraceAndItsPhotoInTheAppStore() throws {
+    func usePhotoButtonAction_savesTheNewTraceAndItsPhoto() throws {
         let store = StoreSpy()
         let capture = try makeCaptureView(store: store)
         try capture.tapButton(withId: AccessibilityID.photoOption)

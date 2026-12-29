@@ -73,7 +73,7 @@ struct CaptureViewComposerTests {
     }
 
     @Test
-    func retry_displaysStoredDraftAfterLoadFailure() throws {
+    func tryAgainButtonAction_displaysTheStoredDraftAfterLoadingFails() throws {
         var attempts = 0
         let draft = anyText()
         let sut = makeSUT(loadDraft: {
@@ -102,7 +102,7 @@ struct CaptureViewComposerTests {
     }
 
     @Test
-    func cancel_dismissesDraftLoadErrorWithoutRetrying() throws {
+    func cancelButtonAction_dismissesTheDraftLoadErrorWithoutRetrying() throws {
         var attempts = 0
         let sut = makeSUT(loadDraft: {
             attempts += 1
@@ -145,7 +145,7 @@ struct CaptureViewComposerTests {
     }
 
     @Test
-    func done_dismissesTextCaptureScreen() throws {
+    func doneButtonAction_closesTheTextEditor() throws {
         let sut = makeSUT()
         try sut.tapButton(withId: AccessibilityID.textOption)
         try sut.typeText(anyText())
@@ -156,7 +156,7 @@ struct CaptureViewComposerTests {
     }
     
     @Test
-    func done_savesTraceWithTypedText() throws {
+    func doneButtonAction_savesTheTraceWithTypedText() throws {
         var savedTraces = [Trace]()
         let sut = makeSUT(save: { savedTraces.append($0) })
         try sut.tapButton(withId: AccessibilityID.textOption)
@@ -169,7 +169,7 @@ struct CaptureViewComposerTests {
     }
     
     @Test
-    func done_keepsTextCaptureScreenWhenSaveFails() throws {
+    func doneButtonAction_keepsTheTextEditorOpenWhenSavingFails() throws {
         let sut = makeSUT(save: { _ in throw anyNSError() })
         try sut.tapButton(withId: AccessibilityID.textOption)
         try sut.typeText(anyText())
@@ -241,7 +241,7 @@ struct CaptureViewComposerTests {
     }
 
     @Test
-    func cancelInCamera_returnsToCaptureScreenAndSavesNothing() throws {
+    func cancelButtonAction_returnsToCaptureWithoutSavingFromTheCamera() throws {
         var savedTraces = [Trace]()
         let traceStore = TraceScreenStoreSpy()
         let sut = makeSUT(save: { savedTraces.append($0) }, traceStore: traceStore)
@@ -255,7 +255,7 @@ struct CaptureViewComposerTests {
     }
 
     @Test
-    func usePhoto_showsTraceScreenWithTheImageAndTouchesNoDraft() throws {
+    func usePhotoButtonAction_showsTheTraceWithThePhotoAndPreservesTheDraft() throws {
         var draftRequestCount = 0
         let sut = makeSUT(
             loadDraft: { draftRequestCount += 1; return nil },
@@ -275,7 +275,7 @@ struct CaptureViewComposerTests {
     }
 
     @Test
-    func home_closesTraceScreenAfterThePhotoIsSaved() throws {
+    func homeButtonAction_closesTheTraceScreenAfterThePhotoIsSaved() throws {
         let sut = makeSUT()
         try sut.tapButton(withId: AccessibilityID.photoOption)
         try sut.usePhoto(anyImage())
@@ -287,7 +287,7 @@ struct CaptureViewComposerTests {
     }
 
     @Test
-    func addPhotoOnTraceScreen_opensCameraOverIt() throws {
+    func addPhotoButtonAction_opensTheCameraOverTheTraceScreen() throws {
         let sut = makeSUT()
         try sut.tapButton(withId: AccessibilityID.photoOption)
         try sut.usePhoto(anyImage())
@@ -301,7 +301,7 @@ struct CaptureViewComposerTests {
     }
 
     @Test
-    func cancelInCameraOverTraceScreen_returnsToTheSameUnchangedTrace() throws {
+    func cancelButtonAction_returnsToTheSameTraceWithoutAddingAPhoto() throws {
         let store = TraceScreenStoreSpy()
         let sut = makeSUT(traceStore: store)
         try sut.tapButton(withId: AccessibilityID.photoOption)
@@ -318,7 +318,7 @@ struct CaptureViewComposerTests {
     }
 
     @Test
-    func usePhotoInCameraOverTraceScreen_addsThePhotoToTheSameTrace() throws {
+    func usePhotoButtonAction_addsThePhotoToTheSameTrace() throws {
         let store = TraceScreenStoreSpy()
         let sut = makeSUT(traceStore: store)
         try sut.tapButton(withId: AccessibilityID.photoOption)
@@ -344,7 +344,7 @@ struct CaptureViewComposerTests {
     }
 
     @Test(arguments: [CameraAccess.denied, .unavailable])
-    func addPhotoOnTraceScreenWithoutCameraAccess_showsCameraError(access: CameraAccess) throws {
+    func addPhotoButtonAction_showsTheCameraErrorWhenAccessIsUnavailable(access: CameraAccess) throws {
         var currentAccess = CameraAccess.authorized
         let sut = makeSUT(cameraAccess: { currentAccess })
         try sut.tapButton(withId: AccessibilityID.photoOption)
@@ -378,7 +378,7 @@ struct CaptureViewComposerTests {
     }
 
     @Test
-    func closingTraceScreen_releasesItsModelAndCapturedImage() throws {
+    func homeButtonAction_releasesTheTraceScreenModelAndCapturedImage() throws {
         weak var weakImage: UIImage?
         weak var weakViewModel: TraceViewModel?
         let sut = makeSUT()

@@ -35,7 +35,7 @@ struct TextCaptureViewTests {
     }
 
     @Test
-    func done_savesTraceThenRequestsClose() throws {
+    func doneButtonAction_savesTheTraceThenClosesTheEditor() throws {
         let (sut, spy, _) = makeSUT()
         try sut.textEditorAddText(anyText())
 
@@ -46,7 +46,7 @@ struct TextCaptureViewTests {
     }
 
     @Test
-    func done_doesNotRequestCloseOnSaveFailure() throws {
+    func doneButtonAction_keepsTheEditorOpenWhenSavingFails() throws {
         let (sut, spy, _) = makeSUT()
         spy.traceSaveResults = [.failure(anyNSError())]
         try sut.textEditorAddText(anyText())
@@ -58,7 +58,7 @@ struct TextCaptureViewTests {
     }
 
     @Test
-    func done_showsErrorMessageOnSaveFailure() throws {
+    func doneButtonAction_showsAnErrorWhenSavingFails() throws {
         let (sut, spy, _) = makeSUT()
         spy.traceSaveResults = [.failure(anyNSError())]
         try sut.textEditorAddText(anyText())
@@ -70,7 +70,7 @@ struct TextCaptureViewTests {
     }
 
     @Test
-    func done_keepsTypedTextOnSaveFailure() throws {
+    func doneButtonAction_keepsTypedTextWhenSavingFails() throws {
         let (sut, spy, _) = makeSUT()
         spy.traceSaveResults = [.failure(anyNSError())]
         try sut.textEditorAddText(anyText())
@@ -82,7 +82,7 @@ struct TextCaptureViewTests {
     }
 
     @Test
-    func done_savesSameTraceOnRetry() throws {
+    func doneButtonAction_savesTheSameTraceWhenRetried() throws {
         let (sut, spy, _) = makeSUT()
         spy.traceSaveResults = [.failure(anyNSError()), .success(())]
         try sut.textEditorAddText(anyText())
@@ -95,7 +95,7 @@ struct TextCaptureViewTests {
     }
 
     @Test
-    func done_savesEditedTextWithSameIdentityOnRetry() throws {
+    func doneButtonAction_savesEditedTextInTheSameTraceWhenRetried() throws {
         let (sut, spy, _) = makeSUT()
         spy.traceSaveResults = [.failure(anyNSError()), .success(())]
         try sut.textEditorAddText("a first version")

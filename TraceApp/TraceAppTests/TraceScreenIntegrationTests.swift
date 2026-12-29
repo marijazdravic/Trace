@@ -42,7 +42,7 @@ struct TraceScreenIntegrationTests {
     }
 
     @Test
-    func leaveWithoutSavingButtonAction_keepsTextAsTraceWhenOnlyPhotoFails() throws {
+    func discardPhotoButtonAction_keepsTextAsTraceWhenOnlyPhotoFails() throws {
         let store = try SwiftDataStore(configuration: ModelConfiguration(isStoredInMemoryOnly: true))
         let text = try #require(TextContent("any text"))
         var closeCount = 0
