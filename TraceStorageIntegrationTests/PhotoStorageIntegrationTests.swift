@@ -42,7 +42,7 @@ final class PhotoStorageIntegrationTests {
         let sut = try temporaryStore.makeStore()
         let blockID = UUID()
         if hasTextBlock {
-            let block = LocalBlock(id: blockID, createdAt: anyDate(), content: .text("text"))
+            let block = anyLocalTextBlock(id: blockID)
             try sut.insert(LocalTrace(id: UUID(), createdAt: anyDate(), blocks: [block]))
         }
 

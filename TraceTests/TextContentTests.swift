@@ -12,7 +12,7 @@ struct TextContentTests {
 
     @Test
     func init_preservesOriginalTextIncludingWhitespace() {
-        let text = "  first idea\nsecond idea  "
+        let text = anyTextWithWhitespace()
 
         let textContent = TextContent(text)
 
@@ -21,7 +21,7 @@ struct TextContentTests {
 
     @Test
     func init_failsOnEmptyString() throws {
-        let textContent = TextContent("")
+        let textContent = TextContent(emptyText())
         
         #expect(textContent == nil)
     }

@@ -31,7 +31,7 @@ struct SaveTraceUseCaseTests {
     func saveTrace_failsOnStoreInsertionError() throws {
         let trace = anyTrace()
         let (sut, store) = makeSUT()
-        let error = NSError(domain: "Test", code: 0)
+        let error = anyNSError()
         store.completeInsertion(with: error)
         
         #expect(throws: TraceLoader.SaveError.failed) {

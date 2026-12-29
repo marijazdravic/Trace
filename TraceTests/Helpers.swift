@@ -17,7 +17,23 @@ func anyText() -> String {
 }
 
 func anyTextWithWhitespace() -> String {
-    " first idea\nsecond idea "
+    "  first idea\nsecond idea  "
+}
+
+func firstText() -> String {
+    "first idea"
+}
+
+func secondText() -> String {
+    "second idea"
+}
+
+func savedText() -> String {
+    "saved text"
+}
+
+func emptyText() -> String {
+    ""
 }
 
 func anyTextContent(_ text: String = anyText()) -> TextContent {
@@ -56,9 +72,9 @@ func unreadableBlock(_ category: TraceCore.Category, from localBlock: LocalBlock
 
 func traceWithMixedBlocks() -> Trace {
     anyTrace(blocks: [
-        anyTextBlock(text: "first idea", createdAt: Date(timeIntervalSince1970: 1_700_000_003)),
+        anyTextBlock(text: firstText(), createdAt: Date(timeIntervalSince1970: 1_700_000_003)),
         anyPhotoBlock(createdAt: Date(timeIntervalSince1970: 1_700_000_001)),
-        anyTextBlock(text: "second idea", createdAt: Date(timeIntervalSince1970: 1_700_000_004)),
+        anyTextBlock(text: secondText(), createdAt: Date(timeIntervalSince1970: 1_700_000_004)),
         anyPhotoBlock(createdAt: Date(timeIntervalSince1970: 1_700_000_002))
     ])
 }

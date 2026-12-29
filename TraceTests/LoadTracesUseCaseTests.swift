@@ -77,7 +77,7 @@ struct LoadTracesUseCaseTests {
     @Test
     func load_deliversTraceWithUnreadableBlocksWhenAllStoredBlocksAreInvalid() {
         let (sut, store) = makeSUT()
-        let invalidText = anyLocalTextBlock(text: "")
+        let invalidText = anyLocalTextBlock(text: emptyText())
         let storedTrace = anyLocalTrace(blocks: [invalidText])
         store.completeRetrieval(with: [storedTrace])
 
@@ -92,7 +92,7 @@ struct LoadTracesUseCaseTests {
     func load_deliversValidTracesWhenSomeStoredBlocksAreInvalid() {
         let (sut, store) = makeSUT()
         let validText = anyLocalTextBlock()
-        let invalidText = anyLocalTextBlock(text: "", createdAt: Date())
+        let invalidText = anyLocalTextBlock(text: emptyText(), createdAt: Date())
         let partiallyValidTrace = anyLocalTrace(blocks: [validText, invalidText])
         store.completeRetrieval(with: [partiallyValidTrace])
 

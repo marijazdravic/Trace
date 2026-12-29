@@ -61,9 +61,9 @@ struct SwiftDataTraceStoreTests {
     func retrieve_deliversMixedBlocksInStoredOrderAfterInsertion() throws {
         let sut = try makeSUT()
         let trace = anyLocalTrace(blocks: [
-            anyLocalTextBlock(text: "first idea", createdAt: Date(timeIntervalSince1970: 1_700_000_003)),
+            anyLocalTextBlock(text: firstText(), createdAt: Date(timeIntervalSince1970: 1_700_000_003)),
             anyLocalPhotoBlock(createdAt: Date(timeIntervalSince1970: 1_700_000_001)),
-            anyLocalTextBlock(text: "second idea", createdAt: Date(timeIntervalSince1970: 1_700_000_004)),
+            anyLocalTextBlock(text: secondText(), createdAt: Date(timeIntervalSince1970: 1_700_000_004)),
             anyLocalPhotoBlock(createdAt: Date(timeIntervalSince1970: 1_700_000_002))
         ])
 
@@ -75,7 +75,7 @@ struct SwiftDataTraceStoreTests {
     @Test
     func retrieve_deliversCorruptedBlocksUnchanged() throws {
         let sut = try makeSUT()
-        let corruptedTextBlock = anyLocalTextBlock(text: "")
+        let corruptedTextBlock = anyLocalTextBlock(text: emptyText())
         let traceWithCorruptedBlocks = anyLocalTrace(blocks: [corruptedTextBlock])
         try sut.insert(traceWithCorruptedBlocks)
 
