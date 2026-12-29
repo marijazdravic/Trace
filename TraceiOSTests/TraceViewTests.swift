@@ -1047,6 +1047,23 @@ struct TraceViewTests {
     }
 
     @Test
+    func addedPhotoSavedAfterHomeTextSaveFailure_keepsScreenOpenWithError() throws {
+        let (sut, viewModel, spy) = makeScreen()
+        let addedPhoto = TraceViewSpy()
+        spy.textAddResults = [.failure(anyNSError()), .success(())]
+        try sut.callOnAppear()
+        completePhotoSaving(on: spy)
+        viewModel.addPhoto(makePhotoSave(capturedImage: Image("added image"), spy: addedPhoto))
+        try sut.typeText(anyEdit())
+        try sut.tapHome()
+
+        completePhotoSaving(on: addedPhoto)
+
+        #expect(spy.messages.last == .addText(anyEdit()))
+        #expect(sut.errorMessage() == "Could not save the text.")
+    }
+
+    @Test
     func addedPhotoAfterHomeTextSaveFailure_withdrawsHomeRequest() throws {
         let (sut, viewModel, spy) = makeScreen()
         let addedPhoto = TraceViewSpy()

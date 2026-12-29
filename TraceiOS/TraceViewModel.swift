@@ -13,6 +13,7 @@ public final class TraceViewModel {
     private enum ScreenState {
         case open
         case goingHome
+        case homeFailed
         case confirmingLeave
         case closed
     }
@@ -130,6 +131,7 @@ public final class TraceViewModel {
 
     func tryAgain() {
         guard !isClosed else { return }
+        resumeFailedHome()
         if let failedPhoto {
             failedPhoto.tryAgain()
         } else if canSaveText && autosave.hasSaveFailed {
@@ -195,7 +197,11 @@ public final class TraceViewModel {
         if firstPhoto.isSaved {
             autosave.saveChanges(text)
         }
-        guard !autosave.hasSaveFailed, photos.allSatisfy(\.isSaved) else { return }
+        guard !autosave.hasSaveFailed else {
+            screenState = .homeFailed
+            return
+        }
+        guard photos.allSatisfy(\.isSaved) else { return }
         close()
     }
 
@@ -211,8 +217,14 @@ public final class TraceViewModel {
         autosave.textDidChange(text)
     }
 
+    private func resumeFailedHome() {
+        guard screenState == .homeFailed else { return }
+        screenState = .goingHome
+    }
+
     private func cancelFailedHome() {
-        guard screenState == .goingHome, errorMessage != nil else { return }
+        let hasPhotoFailedOnTheWayHome = screenState == .goingHome && errorMessage != nil
+        guard screenState == .homeFailed || hasPhotoFailedOnTheWayHome else { return }
         screenState = .open
     }
 }
