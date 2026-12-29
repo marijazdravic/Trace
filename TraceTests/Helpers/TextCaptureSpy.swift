@@ -1,6 +1,6 @@
 //
 //  TextCaptureSpy.swift
-//  TraceiOSTests
+//  TraceCoreTests
 //
 //  Created by Marija Zdravic on 16.12.2026..
 //

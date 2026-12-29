@@ -1,6 +1,6 @@
 //
 //  TestScheduler.swift
-//  TraceiOSTests
+//  TraceCoreTests
 //
 //  Created by Marija Zdravic on 18.12.2026..
 //

@@ -15,14 +15,6 @@ func anyText() -> String {
     "any text"
 }
 
-func anyEdit() -> String {
-    "edit"
-}
-
-func anotherEdit() -> String {
-    "another edit"
-}
-
 func emptyText() -> String {
     ""
 }
