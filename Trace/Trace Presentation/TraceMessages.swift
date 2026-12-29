@@ -1,13 +1,13 @@
 //
 //  TraceMessages.swift
-//  TraceiOS
+//  TraceCore
 //
 //  Created by Marija Zdravic on 29.12.2026..
 //
 
 import Foundation
 
-public enum TracePersistenceFailureMessage {
+public enum TracePersistenceFailureMessage: Sendable {
     case photoSave
     case photoRemoval
     case textSave

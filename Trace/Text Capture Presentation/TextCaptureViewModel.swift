@@ -1,12 +1,11 @@
 //
 //  TextCaptureViewModel.swift
-//  TraceiOS
+//  TraceCore
 //
 //  Created by Marija Zdravic on 08.12.2026..
 //
 
 import Foundation
-import TraceCore
 
 @MainActor
 @Observable

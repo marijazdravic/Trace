@@ -8,8 +8,7 @@
 import Foundation
 import SwiftUI
 import Testing
-import TraceCore
-@testable import TraceiOS
+@testable import TraceCore
 
 struct TraceScreenRandomOrderTests {
     private let seeds = UInt64(0)..<2_000

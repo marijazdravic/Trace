@@ -7,11 +7,13 @@
 
 import Foundation
 import Testing
+import TraceCore
 import TraceiOS
 @testable import TraceApp
 
 struct LocalizationTests {
     private nonisolated static let bundles = [
+        Bundle(for: TextCaptureViewModel.self),
         Bundle(for: CameraView.Coordinator.self),
         Bundle(for: RootViewModel.self)
     ]

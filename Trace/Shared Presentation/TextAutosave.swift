@@ -1,12 +1,11 @@
 //
 //  TextAutosave.swift
-//  TraceiOS
+//  TraceCore
 //
 //  Created by Marija Zdravic on 16.12.2026..
 //
 
 import Observation
-import TraceCore
 
 public typealias CancelAutosave = () -> Void
 public typealias ScheduleAutosave = (Duration, @escaping () -> Void) -> CancelAutosave

@@ -6,6 +6,7 @@
 //
 
 import SwiftUI
+import TraceCore
 
 public struct TraceView: View {
     @Bindable private var model: TraceViewModel<Image>

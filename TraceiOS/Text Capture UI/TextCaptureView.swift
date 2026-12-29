@@ -6,6 +6,7 @@
 //
 
 import SwiftUI
+import TraceCore
 
 public struct TextCaptureView: View {
     @Bindable private var model: TextCaptureViewModel

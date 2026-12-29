@@ -7,7 +7,7 @@
 
 import Foundation
 import Testing
-@testable import TraceiOS
+@testable import TraceCore
 
 struct TextAutosaveTests {
 

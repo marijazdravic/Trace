@@ -1,12 +1,11 @@
 //
 //  TraceViewModel.swift
-//  TraceiOS
+//  TraceCore
 //
 //  Created by Marija Zdravic on 21.12.2026..
 //
 
 import Observation
-import TraceCore
 
 @MainActor
 @Observable
