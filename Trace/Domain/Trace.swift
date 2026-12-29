@@ -20,7 +20,7 @@ public struct Trace: Equatable {
         self.blocks = blocks
     }
 
-    public func removal(ofBlockWith blockID: UUID) -> BlockRemoval? {
+    public func removalDecision(forBlockWith blockID: UUID) -> BlockRemoval? {
         guard blocks.contains(where: { $0.id == blockID }) else { return nil }
         return blocks.count == 1 ? .deleteTrace(id) : .removeBlock(blockID)
     }

@@ -45,7 +45,7 @@ public final class TraceLoader {
     public func removeBlock(with id: UUID, fromTraceWith traceID: UUID) throws {
         do {
             let trace = try retrieveTrace(with: traceID)
-            if let removal = trace?.removal(ofBlockWith: id) {
+            if let removal = trace?.removalDecision(forBlockWith: id) {
                 try execute(removal)
             }
         } catch {

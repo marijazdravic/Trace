@@ -29,25 +29,25 @@ struct TraceModelTests {
     }
 
     @Test
-    func removal_deletesTheTraceOfItsOnlyBlock() {
+    func removalDecision_deletesTheTraceOfItsOnlyBlock() {
         let onlyBlock = anyPhotoBlock()
         let trace = anyTrace(blocks: [onlyBlock])
 
-        #expect(trace.removal(ofBlockWith: onlyBlock.id) == .deleteTrace(trace.id))
+        #expect(trace.removalDecision(forBlockWith: onlyBlock.id) == .deleteTrace(trace.id))
     }
 
     @Test
-    func removal_removesOnlyTheBlockWhenTheTraceHasOtherBlocks() {
+    func removalDecision_removesOnlyTheBlockWhenTheTraceHasOtherBlocks() {
         let blockToRemove = anyPhotoBlock()
         let trace = anyTrace(blocks: [anyTextBlock(), blockToRemove])
 
-        #expect(trace.removal(ofBlockWith: blockToRemove.id) == .removeBlock(blockToRemove.id))
+        #expect(trace.removalDecision(forBlockWith: blockToRemove.id) == .removeBlock(blockToRemove.id))
     }
 
     @Test
-    func removal_removesNothingForABlockOfAnotherTrace() {
+    func removalDecision_removesNothingForABlockOfAnotherTrace() {
         let trace = anyTrace(blocks: [anyPhotoBlock()])
 
-        #expect(trace.removal(ofBlockWith: UUID()) == nil)
+        #expect(trace.removalDecision(forBlockWith: UUID()) == nil)
     }
 }
