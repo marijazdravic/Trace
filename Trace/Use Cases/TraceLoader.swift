@@ -53,7 +53,7 @@ public final class TraceLoader {
         }
     }
 
-    public func appendPhotoBlock(id: UUID, createdAt: Date, toTraceWith traceID: UUID) throws {
+    public func addPhotoBlock(id: UUID, createdAt: Date, toTraceWith traceID: UUID) throws {
         let block = LocalBlock(id: id, createdAt: createdAt, content: .photo)
         do {
             guard let trace = try store.retrieve(traceWith: traceID) else {

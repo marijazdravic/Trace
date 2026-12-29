@@ -97,7 +97,7 @@ enum TraceViewComposer {
         return PhotoSave(
             capturedImage: Image(uiImage: capturedImage),
             saveBlock: { completion in
-                completion(Result { try TraceLoader(store: store).appendPhotoBlock(id: blockID, createdAt: createdAt, toTraceWith: traceID) })
+                completion(Result { try TraceLoader(store: store).addPhotoBlock(id: blockID, createdAt: createdAt, toTraceWith: traceID) })
             },
             prepare: { completion in
                 backgroundWork.run({ try prepare(capturedImage) }, completion: completion)

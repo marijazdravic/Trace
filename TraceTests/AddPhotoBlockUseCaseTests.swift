@@ -1,5 +1,5 @@
 //
-//  AppendPhotoBlockUseCaseTests.swift
+//  AddPhotoBlockUseCaseTests.swift
 //  TraceTests
 //
 //  Created by Marija Zdravic on 22.12.2026..
@@ -9,15 +9,15 @@ import Foundation
 import Testing
 import TraceCore
 
-struct AppendPhotoBlockUseCaseTests {
+struct AddPhotoBlockUseCaseTests {
     @Test
-    func appendPhotoBlock_requestsInsertionOfAPhotoBlockIntoTheTrace() throws {
+    func addPhotoBlock_requestsInsertionOfAPhotoBlockIntoTheTrace() throws {
         let traceID = UUID()
         let blockID = UUID()
         let (sut, store) = makeSUT()
         store.completeRetrieval(with: anyLocalTrace(id: traceID))
 
-        try sut.appendPhotoBlock(id: blockID, createdAt: anyDate(), toTraceWith: traceID)
+        try sut.addPhotoBlock(id: blockID, createdAt: anyDate(), toTraceWith: traceID)
 
         #expect(store.receivedMessages == [
             .retrieveTrace(with: traceID),
@@ -26,12 +26,12 @@ struct AppendPhotoBlockUseCaseTests {
     }
 
     @Test
-    func appendPhotoBlock_createsTheTraceWhenItDoesNotExist() throws {
+    func addPhotoBlock_createsTheTraceWhenItDoesNotExist() throws {
         let traceID = UUID()
         let blockID = UUID()
         let (sut, store) = makeSUT()
 
-        try sut.appendPhotoBlock(id: blockID, createdAt: anyDate(), toTraceWith: traceID)
+        try sut.addPhotoBlock(id: blockID, createdAt: anyDate(), toTraceWith: traceID)
 
         let photoBlock = anyLocalPhotoBlock(id: blockID, createdAt: anyDate())
         #expect(store.receivedMessages == [
@@ -41,12 +41,12 @@ struct AppendPhotoBlockUseCaseTests {
     }
 
     @Test
-    func appendPhotoBlock_failsOnInsertionError() {
+    func addPhotoBlock_failsOnInsertionError() {
         let (sut, store) = makeSUT()
         store.completeInsertion(with: anyNSError())
 
         #expect(throws: TraceLoader.SaveError.failed) {
-            try sut.appendPhotoBlock(id: UUID(), createdAt: anyDate(), toTraceWith: UUID())
+            try sut.addPhotoBlock(id: UUID(), createdAt: anyDate(), toTraceWith: UUID())
         }
     }
 

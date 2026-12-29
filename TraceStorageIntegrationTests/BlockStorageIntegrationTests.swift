@@ -97,19 +97,19 @@ final class BlockStorageIntegrationTests {
     }
 
     @Test
-    func appendPhotoBlock_addsTheBlockAtTheEndWithoutRewritingSavedBlocks() throws {
+    func addPhotoBlock_addsTheBlockAtTheEndWithoutRewritingSavedBlocks() throws {
         let savedBlocks = [anyPhotoBlock(), anyTextBlock()]
         let trace = anyTrace(blocks: savedBlocks)
         let newPhotoBlock = anyPhotoBlock()
         try makeTraceLoader().saveTrace(trace: trace)
 
-        try makeSUT().appendPhotoBlock(id: newPhotoBlock.id, createdAt: newPhotoBlock.createdAt, toTraceWith: trace.id)
+        try makeSUT().addPhotoBlock(id: newPhotoBlock.id, createdAt: newPhotoBlock.createdAt, toTraceWith: trace.id)
 
         #expect(try makeTraceLoader().loadTraces() == [anyTrace(id: trace.id, createdAt: trace.createdAt, blocks: savedBlocks + [newPhotoBlock])])
     }
 
     @Test
-    func appendPhotoBlock_failureChangesNothingAndRetryWithTheSameIDAppendsOnce() throws {
+    func addPhotoBlock_failureChangesNothingAndRetryWithTheSameIDAddsOnce() throws {
         let savedBlock = anyPhotoBlock()
         let trace = anyTrace(blocks: [savedBlock])
         let newPhotoBlock = anyPhotoBlock()
@@ -117,11 +117,11 @@ final class BlockStorageIntegrationTests {
         let sutThatCannotSave = TraceLoader(store: try temporaryStore.makeStore(allowsSave: false))
 
         #expect(throws: TraceLoader.SaveError.failed) {
-            try sutThatCannotSave.appendPhotoBlock(id: newPhotoBlock.id, createdAt: newPhotoBlock.createdAt, toTraceWith: trace.id)
+            try sutThatCannotSave.addPhotoBlock(id: newPhotoBlock.id, createdAt: newPhotoBlock.createdAt, toTraceWith: trace.id)
         }
         #expect(try makeTraceLoader().loadTraces() == [trace])
 
-        try makeSUT().appendPhotoBlock(id: newPhotoBlock.id, createdAt: newPhotoBlock.createdAt, toTraceWith: trace.id)
+        try makeSUT().addPhotoBlock(id: newPhotoBlock.id, createdAt: newPhotoBlock.createdAt, toTraceWith: trace.id)
 
         #expect(try makeTraceLoader().loadTraces() == [anyTrace(id: trace.id, createdAt: trace.createdAt, blocks: [savedBlock, newPhotoBlock])])
     }
@@ -146,7 +146,7 @@ final class BlockStorageIntegrationTests {
         let photoBlock = anyPhotoBlock()
 
         try makeSUT().saveTextBlock(id: textBlock.id, createdAt: textBlock.createdAt, text: anyTextContent(), toTraceWith: traceID)
-        try makeSUT().appendPhotoBlock(id: photoBlock.id, createdAt: photoBlock.createdAt, toTraceWith: traceID)
+        try makeSUT().addPhotoBlock(id: photoBlock.id, createdAt: photoBlock.createdAt, toTraceWith: traceID)
 
         #expect(try makeTraceLoader().loadTraces() == [anyTrace(id: traceID, createdAt: textBlock.createdAt, blocks: [textBlock, photoBlock])])
     }
