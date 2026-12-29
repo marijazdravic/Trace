@@ -19,7 +19,7 @@ public final class TextAutosave {
         didSet { textDidChange() }
     }
 
-    private(set) var hasSaveFailed = false
+    private var hasSaveFailed = false
 
     private let schedule: ScheduleAutosave
     private var cancelScheduledSave: CancelAutosave?
@@ -49,12 +49,12 @@ public final class TextAutosave {
         lastSavedText = text
     }
 
-    var hasUnsavedChanges: Bool {
+    var status: SaveStatus.Text {
         switch unsavedChange {
         case .save, .discard:
-            true
+            hasSaveFailed ? .saveFailed : .unsaved
         case .none:
-            false
+            .saved
         }
     }
 

@@ -313,7 +313,7 @@ struct TextAutosaveTests {
         sut.text = edit
         sut.saveChanges()
 
-        #expect(sut.hasSaveFailed)
+        #expect(sut.status == .saveFailed)
         #expect(spy.messages == [.saveDraft(edit)])
     }
 
@@ -325,7 +325,7 @@ struct TextAutosaveTests {
 
         sut.saveChanges()
 
-        #expect(sut.hasSaveFailed)
+        #expect(sut.status == .saveFailed)
         #expect(spy.messages == [.discardDraft, .discardDraft])
     }
 

@@ -18,8 +18,7 @@ public final class TraceViewModel {
         case closed
     }
 
-    private let firstPhoto: PhotoSave
-    private var additionalPhotos = [PhotoSave]()
+    private(set) var photos: [PhotoSave]
     private let autosave: TextAutosave
     private let onAddPhoto: () -> Void
     private let onClose: () -> Void
@@ -34,18 +33,8 @@ public final class TraceViewModel {
         }
     }
 
-    var photos: [PhotoSave] {
-        [firstPhoto] + additionalPhotos
-    }
-
     var error: TraceError? {
-        guard !isClosed else { return nil }
-        return switch (failedPhoto?.failure, autosave.hasSaveFailed) {
-        case (.save, _): .photoSave
-        case (.removal, _): .photoRemoval
-        case (nil, true): .textSave
-        case (nil, false): nil
-        }
+        isClosed ? nil : status.error
     }
 
     var isWaitingToGoHome: Bool {
@@ -58,7 +47,7 @@ public final class TraceViewModel {
     }
 
     var contentToDiscard: UnsavedContent? {
-        confirmedContent ?? unsavedContent
+        confirmedContent ?? (isClosed ? nil : status.contentToDiscard)
     }
 
     private var confirmedContent: UnsavedContent? {
@@ -66,39 +55,20 @@ public final class TraceViewModel {
         return content
     }
 
-    private var unsavedContent: UnsavedContent? {
-        guard !isClosed else { return nil }
-        if failedPhoto?.failure == .save {
-            return autosave.hasUnsavedChanges ? .photoAndText : .photo
-        }
-        guard !hasUnsavedPhoto else { return nil }
-        return autosave.hasSaveFailed ? .text : nil
-    }
-
     var canAddPhoto: Bool {
-        photos.allSatisfy(\.isSaved) && !isClosed
+        status.photo == .saved && !isClosed
     }
 
     private var isClosed: Bool {
         screenState == .closed
     }
 
-    private var hasUnsavedPhoto: Bool {
-        photos.contains { !$0.isSaved }
-    }
-
     private var failedPhoto: PhotoSave? {
-        photos.first { $0.failure != nil }
+        photos.first { $0.status == .saveFailed || $0.status == .removalFailed }
     }
 
-    private var photosStatus: LeavingPolicy.PhotosStatus {
-        guard failedPhoto == nil else { return .failed }
-        return hasUnsavedPhoto ? .inProgress : .saved
-    }
-
-    private var textStatus: LeavingPolicy.TextStatus {
-        guard !autosave.hasSaveFailed else { return .saveFailed }
-        return autosave.hasUnsavedChanges ? .unsaved : .saved
+    private var status: SaveStatus {
+        SaveStatus(photos: photos.map(\.status), text: autosave.status)
     }
 
     public init(
@@ -107,24 +77,24 @@ public final class TraceViewModel {
         onAddPhoto: @escaping () -> Void,
         onClose: @escaping () -> Void
     ) {
-        self.firstPhoto = firstPhoto
+        self.photos = [firstPhoto]
         self.autosave = autosave
         self.onAddPhoto = onAddPhoto
         self.onClose = onClose
     }
 
     func startSaving() {
-        firstPhoto.start(
-            onSaved: { [weak self] in self?.continueGoingHome() },
-            onFailed: { [weak self] in self?.continueGoingHome() },
-            onDiscarded: { [weak self] in self?.close() }
-        )
+        photos.forEach(start)
     }
 
     public func addPhoto(_ photo: PhotoSave) {
         guard canAddPhoto else { return }
         screenState = .open
-        additionalPhotos.append(photo)
+        photos.append(photo)
+        start(photo)
+    }
+
+    private func start(_ photo: PhotoSave) {
         photo.start(
             onSaved: { [weak self] in self?.continueGoingHome() },
             onFailed: { [weak self] in self?.continueGoingHome() },
@@ -137,7 +107,7 @@ public final class TraceViewModel {
         guard screenState != .homeFailed else { return goHome() }
         if let failedPhoto {
             failedPhoto.tryAgain()
-        } else if autosave.hasSaveFailed {
+        } else {
             autosave.saveChanges()
         }
     }
@@ -161,8 +131,8 @@ public final class TraceViewModel {
     }
 
     func requestLeave() {
-        guard let unsavedContent else { return }
-        screenState = .confirmingLeave(unsavedContent)
+        guard !isClosed, let content = status.contentToDiscard else { return }
+        screenState = .confirmingLeave(content)
     }
 
     func stay() {
@@ -175,14 +145,14 @@ public final class TraceViewModel {
         guard !isClosed else { return }
         if let failedPhoto {
             failedPhoto.discard()
-        } else if !hasUnsavedPhoto {
+        } else if status.photo == .saved {
             close()
         }
     }
 
     private func continueGoingHome() {
         guard screenState == .goingHome else { return }
-        switch LeavingPolicy.nextStep(photos: photosStatus, text: textStatus) {
+        switch LeavingPolicy.nextStep(for: status) {
         case .saveText:
             autosave.saveChanges()
             continueGoingHome()

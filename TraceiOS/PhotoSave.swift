@@ -40,19 +40,16 @@ public final class PhotoSave: Identifiable {
         ObjectIdentifier(self)
     }
 
-    var isSaved: Bool {
-        guard case .saved = state else { return false }
-        return true
-    }
-
-    var failure: PhotoFailure? {
+    var status: SaveStatus.Photo {
         switch state {
+        case .saved, .discarded:
+            .saved
+        case .notStarted, .savingBlock, .preparing, .savingPhoto, .removingBlock:
+            .saving
         case .blockSaveFailed, .preparationFailed, .photoSaveFailed:
-            .save
+            .saveFailed
         case .blockRemovalFailed:
-            .removal
-        case .notStarted, .savingBlock, .preparing, .savingPhoto, .saved, .removingBlock, .discarded:
-            nil
+            .removalFailed
         }
     }
 

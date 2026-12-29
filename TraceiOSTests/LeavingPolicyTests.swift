@@ -10,28 +10,28 @@ import Testing
 
 struct LeavingPolicyTests {
 
-    @Test(arguments: [LeavingPolicy.PhotosStatus.saved, .inProgress, .failed])
-    func nextStep_savesUnsavedText(photos: LeavingPolicy.PhotosStatus) {
-        #expect(LeavingPolicy.nextStep(photos: photos, text: .unsaved) == .saveText)
+    @Test(arguments: [SaveStatus.Photo.saved, .saving, .removalFailed, .saveFailed])
+    func nextStep_savesUnsavedText(photo: SaveStatus.Photo) {
+        #expect(LeavingPolicy.nextStep(for: SaveStatus(photos: [photo], text: .unsaved)) == .saveText)
     }
 
-    @Test(arguments: [LeavingPolicy.PhotosStatus.saved, .inProgress, .failed])
-    func nextStep_staysOpenAfterTextSaveFailure(photos: LeavingPolicy.PhotosStatus) {
-        #expect(LeavingPolicy.nextStep(photos: photos, text: .saveFailed) == .stayOpen)
+    @Test(arguments: [SaveStatus.Photo.saved, .saving, .removalFailed, .saveFailed])
+    func nextStep_staysOpenAfterTextSaveFailure(photo: SaveStatus.Photo) {
+        #expect(LeavingPolicy.nextStep(for: SaveStatus(photos: [photo], text: .saveFailed)) == .stayOpen)
     }
 
-    @Test
-    func nextStep_staysOpenAfterPhotoFailure() {
-        #expect(LeavingPolicy.nextStep(photos: .failed, text: .saved) == .stayOpen)
+    @Test(arguments: [SaveStatus.Photo.saveFailed, .removalFailed])
+    func nextStep_staysOpenAfterPhotoFailure(photo: SaveStatus.Photo) {
+        #expect(LeavingPolicy.nextStep(for: SaveStatus(photos: [photo], text: .saved)) == .stayOpen)
     }
 
     @Test
     func nextStep_waitsWhilePhotoIsInProgress() {
-        #expect(LeavingPolicy.nextStep(photos: .inProgress, text: .saved) == .wait)
+        #expect(LeavingPolicy.nextStep(for: SaveStatus(photos: [.saving], text: .saved)) == .wait)
     }
 
     @Test
     func nextStep_closesWhenPhotosAndTextAreSaved() {
-        #expect(LeavingPolicy.nextStep(photos: .saved, text: .saved) == .close)
+        #expect(LeavingPolicy.nextStep(for: SaveStatus(photos: [.saved], text: .saved)) == .close)
     }
 }

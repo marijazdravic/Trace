@@ -6,18 +6,6 @@
 //
 
 enum LeavingPolicy {
-    enum PhotosStatus {
-        case saved
-        case inProgress
-        case failed
-    }
-
-    enum TextStatus {
-        case saved
-        case unsaved
-        case saveFailed
-    }
-
     enum Step {
         case saveText
         case stayOpen
@@ -25,11 +13,11 @@ enum LeavingPolicy {
         case close
     }
 
-    static func nextStep(photos: PhotosStatus, text: TextStatus) -> Step {
-        switch (photos, text) {
+    static func nextStep(for status: SaveStatus) -> Step {
+        switch (status.photo, status.text) {
         case (_, .unsaved): .saveText
-        case (_, .saveFailed), (.failed, _): .stayOpen
-        case (.inProgress, .saved): .wait
+        case (_, .saveFailed), (.saveFailed, _), (.removalFailed, _): .stayOpen
+        case (.saving, .saved): .wait
         case (.saved, .saved): .close
         }
     }
