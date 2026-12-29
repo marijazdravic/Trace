@@ -96,6 +96,17 @@ public final class TraceViewModel {
         photos.first { $0.hasSaveFailed || $0.hasRemovalFailed }
     }
 
+    private var photosStatus: LeavingPolicy.PhotosStatus {
+        guard failedPhoto == nil else { return .failed }
+        return hasUnsavedPhoto ? .inProgress : .saved
+    }
+
+    private var textStatus: LeavingPolicy.TextStatus {
+        guard firstPhoto.isSaved else { return .waitingForPhoto }
+        guard !autosave.hasSaveFailed else { return .saveFailed }
+        return autosave.hasUnsavedChanges(text) ? .unsaved : .saved
+    }
+
     private var canSaveText: Bool {
         firstPhoto.isSaved && !isClosed
     }
@@ -144,6 +155,9 @@ public final class TraceViewModel {
     func goHome() {
         guard !isClosed else { return }
         screenState = .goingHome
+        if canSaveText {
+            autosave.saveChanges(text)
+        }
         failedPhoto?.tryAgain()
         continueGoingHome()
     }
@@ -188,15 +202,17 @@ public final class TraceViewModel {
 
     private func continueGoingHome() {
         guard screenState == .goingHome else { return }
-        if firstPhoto.isSaved {
+        switch LeavingPolicy.nextStep(photos: photosStatus, text: textStatus) {
+        case .saveText:
             autosave.saveChanges(text)
-        }
-        guard failedPhoto == nil, !autosave.hasSaveFailed else {
+            continueGoingHome()
+        case .stayOpen:
             screenState = .homeFailed
-            return
+        case .wait:
+            break
+        case .close:
+            close()
         }
-        guard photos.allSatisfy(\.isSaved) else { return }
-        close()
     }
 
     private func close() {
