@@ -86,8 +86,7 @@ extension TextCaptureViewTests {
 
         try sut.callOnDisappear()
 
-        let expected = try makeTrace(with: anyText())
-        #expect(spy.messages == [.save(expected), .saveDraft(anyText())])
+        #expect(spy.messages == [.save(anyText()), .saveDraft(anyText())])
     }
 
     @Test
@@ -127,32 +126,30 @@ extension TextCaptureViewTests {
     @Test
     func doneButtonAction_leavesNoPendingDraftSaveWhenTheTraceIsSaved() throws {
         let (sut, spy, scheduler) = makeSUT()
-        let expected = try makeTrace(with: anyText())
         try sut.textEditorAddText(anyText())
 
         try sut.tapDone()
         try sut.callOnDisappear()
-        #expect(spy.messages == [.save(expected), .close])
+        #expect(spy.messages == [.save(anyText()), .close])
 
         withExtendedLifetime(sut) {
             scheduler.advance(by: .seconds(1))
         }
-        #expect(spy.messages == [.save(expected), .close])
+        #expect(spy.messages == [.save(anyText()), .close])
     }
 
     @Test
     func doneButtonAction_preservesDraftAutosaveWhenSavingTheTraceFails() throws {
         let (sut, spy, scheduler) = makeSUT()
-        let expected = try makeTrace(with: anyText())
         spy.traceSaveResults = [.failure(anyNSError())]
         try sut.textEditorAddText(anyText())
 
         try sut.tapDone()
-        #expect(spy.messages == [.save(expected)])
+        #expect(spy.messages == [.save(anyText())])
 
         withExtendedLifetime(sut) {
             scheduler.advance(by: .seconds(1))
         }
-        #expect(spy.messages == [.save(expected), .saveDraft(anyText())])
+        #expect(spy.messages == [.save(anyText()), .saveDraft(anyText())])
     }
 }

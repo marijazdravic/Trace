@@ -39,12 +39,15 @@ public struct TextCaptureView: View {
 }
 
 #Preview {
-    TextCaptureUIComposer.composeTextCaptureView(
-        save: { _ in },
+    TextCaptureView(model: TextCaptureViewModel(
+        saveTrace: { _ in },
         onClose: {},
-        onSaveDraft: { _ in },
-        onDiscardDraft: {},
-        schedule: { _, _ in {} },
-        currentTime: { .now }
-    )
+        autosave: TextAutosave(
+            initialText: "",
+            save: { _ in },
+            discard: {},
+            schedule: { _, _ in {} },
+            currentTime: { .now }
+        )
+    ))
 }

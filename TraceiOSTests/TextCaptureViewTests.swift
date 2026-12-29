@@ -5,17 +5,11 @@
 //  Created by Marija Zdravic on 07.12.2026..
 //
 
-import Foundation
 import Testing
 import TraceiOS
 import ViewInspector
-import TraceCore
 
 struct TextCaptureViewTests {
-
-    private let traceID = UUID()
-    private let blockID = UUID()
-    private let createdAt = Date()
 
     @Test
     func init_doesNotRequestSave() throws {
@@ -35,14 +29,13 @@ struct TextCaptureViewTests {
     }
 
     @Test
-    func doneButtonAction_savesTheTraceThenClosesTheEditor() throws {
+    func doneButtonAction_savesTheTextThenClosesTheEditor() throws {
         let (sut, spy, _) = makeSUT()
         try sut.textEditorAddText(anyText())
 
         try sut.tapDone()
 
-        let expected = try makeTrace(with: anyText())
-        #expect(spy.messages == [.save(expected), .close])
+        #expect(spy.messages == [.save(anyText()), .close])
     }
 
     @Test
@@ -53,8 +46,7 @@ struct TextCaptureViewTests {
 
         try sut.tapDone()
 
-        let expected = try makeTrace(with: anyText())
-        #expect(spy.messages == [.save(expected)])
+        #expect(spy.messages == [.save(anyText())])
     }
 
     @Test
@@ -82,20 +74,7 @@ struct TextCaptureViewTests {
     }
 
     @Test
-    func doneButtonAction_savesTheSameTraceWhenRetried() throws {
-        let (sut, spy, _) = makeSUT()
-        spy.traceSaveResults = [.failure(anyNSError()), .success(())]
-        try sut.textEditorAddText(anyText())
-        try sut.tapDone()
-
-        try sut.tapDone()
-
-        let expected = try makeTrace(with: anyText())
-        #expect(spy.messages == [.save(expected), .save(expected), .close])
-    }
-
-    @Test
-    func doneButtonAction_savesEditedTextInTheSameTraceWhenRetried() throws {
+    func doneButtonAction_savesTheEditedTextWhenRetried() throws {
         let (sut, spy, _) = makeSUT()
         spy.traceSaveResults = [.failure(anyNSError()), .success(())]
         let firstVersion = "a first version"
@@ -106,9 +85,7 @@ struct TextCaptureViewTests {
         try sut.textEditorAddText(editedVersion)
         try sut.tapDone()
 
-        let first = try makeTrace(with: firstVersion)
-        let edited = try makeTrace(with: editedVersion)
-        #expect(spy.messages == [.save(first), .save(edited), .close])
+        #expect(spy.messages == [.save(firstVersion), .save(editedVersion), .close])
     }
 
     // MARK: - Helpers
@@ -118,24 +95,18 @@ struct TextCaptureViewTests {
     ) -> (sut: TextCaptureView, spy: TextCaptureSpy, scheduler: TestScheduler) {
         let spy = TextCaptureSpy()
         let scheduler = TestScheduler()
-        let sut = TextCaptureUIComposer.composeTextCaptureView(
-            save: spy.save,
-            onClose: spy.close,
-            onSaveDraft: spy.saveDraft,
-            onDiscardDraft: spy.discardDraft,
-            schedule: scheduler.schedule,
-            currentTime: { scheduler.currentInstant },
+        let autosave = TextAutosave(
             initialText: initialText,
-            traceID: traceID,
-            blockID: blockID,
-            createdAt: createdAt
+            save: spy.saveDraft,
+            discard: spy.discardDraft,
+            schedule: scheduler.schedule,
+            currentTime: { scheduler.currentInstant }
         )
+        let sut = TextCaptureView(model: TextCaptureViewModel(
+            saveTrace: spy.save,
+            onClose: spy.close,
+            autosave: autosave
+        ))
         return (sut, spy, scheduler)
-    }
-
-    func makeTrace(with text: String) throws -> Trace {
-        let content = try #require(TextContent(text))
-        let block = Block(id: blockID, createdAt: createdAt, content: .text(content))
-        return try #require(Trace(id: traceID, createdAt: createdAt, blocks: [block]))
     }
 }
