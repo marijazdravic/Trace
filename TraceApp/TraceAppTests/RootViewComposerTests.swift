@@ -24,7 +24,7 @@ struct RootViewComposerTests {
 
         let message = try sut.text(withId: AccessibilityID.storageErrorMessage)
 
-        #expect(message == RootViewComposer.storageErrorMessage)
+        #expect(message == "Your saved data isn't available right now.")
     }
 
     @Test

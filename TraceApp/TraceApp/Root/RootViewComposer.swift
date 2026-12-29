@@ -12,8 +12,6 @@ import TraceiOS
 typealias CaptureStore = DraftStore & SaveTraceFromDraftStore & TraceScreenStore
 
 enum RootViewComposer {
-    static let storageErrorMessage = "Your saved data isn't available right now."
-
     static func composeRootView(
         openStore: @escaping () throws -> CaptureStore,
         cameraAccess: @escaping () -> CameraAccess,
