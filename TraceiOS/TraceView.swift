@@ -15,16 +15,8 @@ public struct TraceView: View {
         self.model = model
     }
 
-    private var discardButtonTitle: LocalizedStringKey {
-        discardsPhoto ? "Discard Photo" : "Discard Changes"
-    }
-
-    private var discardConfirmationTitle: LocalizedStringKey {
-        discardsPhoto ? "Discard Photo?" : "Discard Changes?"
-    }
-
-    private var discardsPhoto: Bool {
-        model.contentToDiscard?.includesPhoto ?? false
+    private var confirmationTitle: LocalizedStringKey {
+        (model.contentToDiscard ?? .text).confirmationTitle
     }
 
     public var body: some View {
@@ -51,15 +43,15 @@ public struct TraceView: View {
                 .disabled(!model.canAddPhoto)
                 .accessibilityIdentifier(AccessibilityID.addPhotoButton)
 
-            if let errorMessage = model.errorMessage {
-                Text(errorMessage)
+            if let error = model.error {
+                Text(error.message)
                     .accessibilityIdentifier(AccessibilityID.errorMessage)
 
                 Button("Try Again", action: model.tryAgain)
                     .accessibilityIdentifier(AccessibilityID.retryButton)
 
-                if model.contentToDiscard != nil {
-                    Button(discardButtonTitle, action: model.requestLeave)
+                if let content = model.contentToDiscard {
+                    Button(content.discardButtonTitle, action: model.requestLeave)
                         .accessibilityIdentifier(AccessibilityID.leaveButton)
                 }
             }
@@ -71,14 +63,19 @@ public struct TraceView: View {
                 model.persistTextChanges()
             }
         }
-        .confirmationDialog(discardConfirmationTitle, isPresented: $model.isConfirmingLeave, titleVisibility: .visible) {
-            Button(discardButtonTitle, role: .destructive, action: model.leaveWithoutSaving)
+        .confirmationDialog(
+            confirmationTitle,
+            isPresented: $model.isConfirmingLeave,
+            titleVisibility: .visible,
+            presenting: model.contentToDiscard
+        ) { content in
+            Button(content.discardButtonTitle, role: .destructive, action: model.leaveWithoutSaving)
                 .accessibilityIdentifier(AccessibilityID.leaveWithoutSavingButton)
 
             Button("Cancel", role: .cancel, action: model.stay)
                 .accessibilityIdentifier(AccessibilityID.stayButton)
-        } message: {
-            Text(model.leaveWarning)
+        } message: { content in
+            Text(content.warning)
         }
     }
 }

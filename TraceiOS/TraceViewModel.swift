@@ -18,15 +18,6 @@ public final class TraceViewModel {
         case closed
     }
 
-    private static var saveErrorMessage: String { "Could not save the photo." }
-    private static var removalErrorMessage: String { "Could not remove the photo." }
-    private static var textSaveErrorMessage: String { "Could not save the text." }
-    private static var unsavedPhotoWarning: String { "The photo will be lost." }
-    private static var unsavedPhotoAndTextWarning: String { "The photo and your text will be lost." }
-    private static var unsavedTextWarning: String { "Your text changes will be lost." }
-    private static var unsavedNewPhotoWarning: String { "The new photo will be lost." }
-    private static var unsavedNewPhotoAndTextWarning: String { "The new photo and your text changes will be lost." }
-
     private let firstPhoto: PhotoSave
     private var additionalPhotos = [PhotoSave]()
     private let autosave: TextAutosave
@@ -41,12 +32,12 @@ public final class TraceViewModel {
         [firstPhoto] + additionalPhotos
     }
 
-    var errorMessage: String? {
+    var error: TraceError? {
         guard !isClosed else { return nil }
         return switch (failedPhoto?.failure, autosave.hasSaveFailed) {
-        case (.save, _): Self.saveErrorMessage
-        case (.removal, _): Self.removalErrorMessage
-        case (nil, true): Self.textSaveErrorMessage
+        case (.save, _): .photoSave
+        case (.removal, _): .photoRemoval
+        case (nil, true): .textSave
         case (nil, false): nil
         }
     }
@@ -79,16 +70,6 @@ public final class TraceViewModel {
         }
         guard !hasUnsavedPhoto else { return nil }
         return autosave.hasSaveFailed ? .text : nil
-    }
-
-    var leaveWarning: String {
-        switch contentToDiscard {
-        case .photo: Self.unsavedPhotoWarning
-        case .photoAndText: Self.unsavedPhotoAndTextWarning
-        case .newPhoto: Self.unsavedNewPhotoWarning
-        case .newPhotoAndText: Self.unsavedNewPhotoAndTextWarning
-        case .text, nil: Self.unsavedTextWarning
-        }
     }
 
     var canAddPhoto: Bool {

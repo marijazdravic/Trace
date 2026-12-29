@@ -11,8 +11,4 @@ enum UnsavedContent {
     case newPhoto
     case newPhotoAndText
     case text
-
-    var includesPhoto: Bool {
-        self != .text
-    }
 }
