@@ -11,93 +11,97 @@ import TraceCore
 import TraceiOS
 import UIKit
 
-typealias TraceScreenStore = TraceStore & BlockStore & PhotoStore & Sendable
-
-struct PreparedPhoto: Sendable {
-    let mainImage: Photo
-    let thumbnail: Photo
-}
+typealias TraceScreenStore = TraceStore & PhotoStore & Sendable
 
 struct TraceScreen {
-    let viewModel: TraceViewModel<PreparedPhoto>
+    let viewModel: TraceViewModel
     let addPhoto: (UIImage) -> Void
 }
 
 enum TraceViewComposer {
-    private struct InvalidTrace: Error {}
-
     static func composeTraceScreen(
         capturedImage: UIImage,
         store: TraceScreenStore,
         backgroundWork: BackgroundWork,
-        schedule: @escaping ScheduleDraftSave,
+        schedule: @escaping ScheduleAutosave,
         currentTime: @escaping () -> ContinuousClock.Instant,
         onAddPhoto: @escaping () -> Void,
         onClose: @escaping () -> Void
     ) -> TraceScreen {
         let traceID = UUID()
-        let photoBlockID = UUID()
         let createdAt = Date()
         let textBlockID = UUID()
-        let blocks = BlockLoader(store: store)
+        let traceLoader = TraceLoader(store: store)
+        let makePhotoSave = { image in
+            photoSave(capturedImage: image, traceID: traceID, store: store, backgroundWork: backgroundWork)
+        }
 
-        let firstPhoto = photoSave(
-            capturedImage: capturedImage,
-            blockID: photoBlockID,
-            saveBlock: { completion in
-                backgroundWork.run({
-                    let block = Block(id: photoBlockID, createdAt: createdAt, content: .photo)
-                    guard let trace = Trace(id: traceID, createdAt: createdAt, blocks: [block]) else { throw InvalidTrace() }
-                    try TraceLoader(store: store).saveTrace(trace: trace)
-                }, completion: completion)
-            },
-            store: store,
-            backgroundWork: backgroundWork
-        )
-
-        let textBlock = TextBlockOperations(
-            addText: { try blocks.addTextBlock(id: textBlockID, createdAt: createdAt, text: $0, toTraceWith: traceID) },
-            replaceText: { try blocks.replaceText(with: $0, ofBlockWith: textBlockID) },
-            removeText: { try blocks.removeBlock(with: textBlockID) }
-        )
-        let autosave = DraftAutosave(
+        let autosave = TextAutosave(
             initialText: "",
-            save: textBlock.save,
-            discard: textBlock.remove,
+            save: { try traceLoader.saveTextBlock(id: textBlockID, createdAt: createdAt, text: $0, toTraceWith: traceID) },
+            discard: { try traceLoader.removeBlock(with: textBlockID, fromTraceWith: traceID) },
             schedule: schedule,
             currentTime: currentTime
         )
 
-        let viewModel = TraceViewModel(firstPhoto: firstPhoto, autosave: autosave, onAddPhoto: onAddPhoto, onClose: onClose)
+        let viewModel = TraceViewModel(
+            firstPhoto: makePhotoSave(capturedImage),
+            autosave: autosave,
+            onAddPhoto: onAddPhoto,
+            onClose: onClose
+        )
 
         return TraceScreen(viewModel: viewModel, addPhoto: { [weak viewModel] image in
-            let addedBlockID = UUID()
-            let addedAt = Date()
-            viewModel?.addPhoto(photoSave(
-                capturedImage: image,
-                blockID: addedBlockID,
-                saveBlock: { completion in
-                    completion(Result { try blocks.appendPhotoBlock(id: addedBlockID, createdAt: addedAt, toTraceWith: traceID) })
-                },
-                store: store,
-                backgroundWork: backgroundWork
-            ))
+            viewModel?.addPhoto(makePhotoSave(image))
         })
+    }
+
+    static func composeTraceScreenHost(
+        capturedImage: UIImage,
+        store: TraceScreenStore,
+        backgroundWork: BackgroundWork,
+        cameraAccess: @escaping () -> CameraAccess,
+        requestCameraAccess: @escaping (@escaping @MainActor (Bool) -> Void) -> Void,
+        scheduleAutosave: @escaping ScheduleAutosave,
+        currentTime: @escaping () -> ContinuousClock.Instant,
+        onClose: @escaping () -> Void
+    ) -> TraceScreenHost {
+        let navigation = TraceCameraNavigation()
+        let screen = composeTraceScreen(
+            capturedImage: capturedImage,
+            store: store,
+            backgroundWork: backgroundWork,
+            schedule: scheduleAutosave,
+            currentTime: currentTime,
+            onAddPhoto: {
+                cameraAccess().openCameraWhenAllowed(
+                    requestAccess: requestCameraAccess,
+                    show: { navigation.destination = .camera },
+                    showError: { navigation.destination = .cameraError }
+                )
+            },
+            onClose: onClose
+        )
+        return TraceScreenHost(navigation: navigation, screen: screen)
     }
 
     private static func photoSave(
         capturedImage: UIImage,
-        blockID: UUID,
-        saveBlock: @escaping (@escaping PhotoSave<PreparedPhoto>.Completion<Void>) -> Void,
+        traceID: UUID,
         store: TraceScreenStore,
         backgroundWork: BackgroundWork
-    ) -> PhotoSave<PreparedPhoto> {
-        PhotoSave(
+    ) -> PhotoSave {
+        let blockID = UUID()
+        let createdAt = Date()
+
+        return PhotoSave(
             capturedImage: Image(uiImage: capturedImage),
+            saveBlock: { completion in
+                completion(Result { try TraceLoader(store: store).addPhotoBlock(id: blockID, createdAt: createdAt, toTraceWith: traceID) })
+            },
             prepare: { completion in
                 backgroundWork.run({ try prepare(capturedImage) }, completion: completion)
             },
-            saveBlock: saveBlock,
             savePhoto: { preparedPhoto, completion in
                 backgroundWork.run({
                     try PhotoLoader(store: store).save(
@@ -108,7 +112,7 @@ enum TraceViewComposer {
                 }, completion: completion)
             },
             removeBlock: { completion in
-                completion(Result { try BlockLoader(store: store).removeBlock(with: blockID) })
+                completion(Result { try TraceLoader(store: store).removeBlock(with: blockID, fromTraceWith: traceID) })
             }
         )
     }

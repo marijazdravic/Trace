@@ -7,88 +7,34 @@
 
 import Observation
 import TraceiOS
-import UIKit
 
-enum CaptureRoute: Identifiable {
+enum CaptureDestination: Identifiable {
     case text(TextCaptureViewModel)
     case draftLoadFailure
-
-    var id: String {
-        switch self {
-        case .text: "text"
-        case .draftLoadFailure: "draftLoadFailure"
-        }
-    }
-}
-
-enum CaptureCover: Identifiable {
     case camera(CameraView)
-    case trace(TraceScreen)
+    case cameraError
+    case trace(TraceScreenHost)
 
-    var id: String {
+    enum ID {
+        case text
+        case draftLoadFailure
+        case camera
+        case cameraError
+        case trace
+    }
+
+    var id: ID {
         switch self {
-        case .camera: "camera"
-        case .trace: "trace"
+        case .text: .text
+        case .draftLoadFailure: .draftLoadFailure
+        case .camera: .camera
+        case .cameraError: .cameraError
+        case .trace: .trace
         }
     }
-}
-
-struct CameraCover: Identifiable {
-    let id = "camera"
-    let camera: CameraView
 }
 
 @Observable
 final class CaptureNavigation {
-    var route: CaptureRoute?
-    var cover: CaptureCover?
-    var cameraOverTrace: CameraCover?
-    var isShowingCameraError = false
-    var isShowingCameraErrorOverTrace = false
-
-    func showCameraErrorOverTrace() {
-        isShowingCameraErrorOverTrace = true
-    }
-
-    func showTrace(_ screen: TraceScreen) {
-        cover = .trace(screen)
-    }
-
-    func showCameraOverTrace(_ camera: CameraView) {
-        cameraOverTrace = CameraCover(camera: camera)
-    }
-
-    func dismissCameraOverTrace() {
-        cameraOverTrace = nil
-    }
-
-    func addPhotoToTrace(_ image: UIImage) {
-        cameraOverTrace = nil
-        guard case let .trace(screen) = cover else { return }
-        screen.addPhoto(image)
-    }
-
-    func dismissCover() {
-        cover = nil
-    }
-
-    func showCameraError() {
-        isShowingCameraError = true
-    }
-
-    func showCamera(_ camera: CameraView) {
-        cover = .camera(camera)
-    }
-
-    func showTextCapture(_ viewModel: TextCaptureViewModel) {
-        route = .text(viewModel)
-    }
-
-    func showDraftLoadFailure() {
-        route = .draftLoadFailure
-    }
-
-    func dismiss() {
-        route = nil
-    }
+    var destination: CaptureDestination?
 }

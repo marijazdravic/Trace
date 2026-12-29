@@ -21,7 +21,7 @@ struct CaptureViewTests {
     }
     
     @Test
-    func tapText_requestsTextCapture() throws {
+    func textButtonAction_requestsTextCapture() throws {
         var tapCaptureRequest = 0
         let sut = makeSUT(onTextAction: { tapCaptureRequest += 1 })
         
@@ -31,7 +31,7 @@ struct CaptureViewTests {
     }
     
     @Test
-    func tapPhoto_requestsPhotoCapture() throws {
+    func photoButtonAction_requestsPhotoCapture() throws {
         var photoCaptureRequests = 0
         let sut = makeSUT(onPhotoAction: { photoCaptureRequests += 1 })
 
@@ -42,7 +42,7 @@ struct CaptureViewTests {
     
     
     @Test
-    func tapCollection_requestsTraceCollection() throws {
+    func collectionButtonAction_requestsTraceCollection() throws {
         var collectionCaptureRequests = 0
         let sut = makeSUT(onCollectionAction: { collectionCaptureRequests += 1 })
 

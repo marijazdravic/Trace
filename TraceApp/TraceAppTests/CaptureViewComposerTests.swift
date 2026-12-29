@@ -15,9 +15,10 @@ import UIKit
 
 
 struct CaptureViewComposerTests {
+    private let cameraErrorMessage = "The camera isn't available."
     
     @Test
-    func tapText_showsTextCaptureScreen() throws {
+    func textButtonAction_showsTextCaptureScreen() throws {
         let sut = makeSUT()
         
         expectTextCaptureScreen(isShown: false, in: sut)
@@ -28,7 +29,7 @@ struct CaptureViewComposerTests {
     }
     
     @Test
-    func tapText_displaysStoredDraft() throws {
+    func textButtonAction_displaysStoredDraft() throws {
         let draft = anyText()
         let sut = makeSUT(loadDraft: { draft })
 
@@ -38,7 +39,7 @@ struct CaptureViewComposerTests {
     }
 
     @Test
-    func tapText_displaysEmptyEditorWhenNoDraftExists() throws {
+    func textButtonAction_displaysEmptyEditorWhenNoDraftExists() throws {
         let sut = makeSUT(loadDraft: { nil })
 
         try sut.tapButton(withId: AccessibilityID.textOption)
@@ -59,7 +60,7 @@ struct CaptureViewComposerTests {
     }
 
     @Test
-    func tapText_reloadsDraftWhenReopeningEditor() throws {
+    func textButtonAction_reloadsDraftWhenReopeningEditor() throws {
         var draft = anyText()
         let sut = makeSUT(loadDraft: { draft })
         try sut.tapButton(withId: AccessibilityID.textOption)
@@ -73,7 +74,7 @@ struct CaptureViewComposerTests {
     }
 
     @Test
-    func retry_displaysStoredDraftAfterLoadFailure() throws {
+    func tryAgainButtonAction_displaysTheStoredDraftAfterLoadingFails() throws {
         var attempts = 0
         let draft = anyText()
         let sut = makeSUT(loadDraft: {
@@ -91,7 +92,18 @@ struct CaptureViewComposerTests {
     }
 
     @Test
-    func cancel_dismissesDraftLoadErrorWithoutRetrying() throws {
+    func textButtonAction_showsErrorWithTryAgainAndCancelWhenTextCannotBeLoaded() throws {
+        let sut = makeSUT(loadDraft: { throw anyNSError() })
+
+        try sut.tapButton(withId: AccessibilityID.textOption)
+
+        _ = try sut.inspect().find(text: "Something went wrong.")
+        _ = try sut.inspect().find(button: "Try Again")
+        _ = try sut.inspect().find(button: "Cancel")
+    }
+
+    @Test
+    func cancelButtonAction_dismissesTheDraftLoadErrorWithoutRetrying() throws {
         var attempts = 0
         let sut = makeSUT(loadDraft: {
             attempts += 1
@@ -134,7 +146,7 @@ struct CaptureViewComposerTests {
     }
 
     @Test
-    func done_dismissesTextCaptureScreen() throws {
+    func doneButtonAction_closesTheTextEditor() throws {
         let sut = makeSUT()
         try sut.tapButton(withId: AccessibilityID.textOption)
         try sut.typeText(anyText())
@@ -145,7 +157,7 @@ struct CaptureViewComposerTests {
     }
     
     @Test
-    func done_savesTraceWithTypedText() throws {
+    func doneButtonAction_savesTheTraceWithTypedText() throws {
         var savedTraces = [Trace]()
         let sut = makeSUT(save: { savedTraces.append($0) })
         try sut.tapButton(withId: AccessibilityID.textOption)
@@ -155,10 +167,30 @@ struct CaptureViewComposerTests {
         
         #expect(savedTraces.count == 1)
         #expect(savedTraces.first?.firstText == anyText())
+        #expect(savedTraces.first?.blocks.first?.createdAt == savedTraces.first?.createdAt)
     }
     
     @Test
-    func done_keepsTextCaptureScreenWhenSaveFails() throws {
+    func doneButtonAction_savesEditedTextInTheSameTraceWhenRetried() throws {
+        var requestedTraces = [Trace]()
+        let sut = makeSUT(save: {
+            requestedTraces.append($0)
+            if requestedTraces.count == 1 { throw anyNSError() }
+        })
+        let editedText = "an edited text"
+        try sut.tapButton(withId: AccessibilityID.textOption)
+        try sut.typeText(anyText())
+        try sut.tapButton(withId: AccessibilityID.doneButton)
+        let first = try #require(requestedTraces.first)
+
+        try sut.typeText(editedText)
+        try sut.tapButton(withId: AccessibilityID.doneButton)
+
+        #expect(requestedTraces == [first, try first.replacingText(with: editedText)])
+    }
+
+    @Test
+    func doneButtonAction_keepsTheTextEditorOpenWhenSavingFails() throws {
         let sut = makeSUT(save: { _ in throw anyNSError() })
         try sut.tapButton(withId: AccessibilityID.textOption)
         try sut.typeText(anyText())
@@ -181,32 +213,10 @@ struct CaptureViewComposerTests {
         #expect(weakNavigation == nil)
     }
 
-    @Test
-    func scheduleDraftSave_savesOnceAfterDelayEnds() async throws {
-        var saveCount = 0
-        let task = CaptureViewComposer.draftSaveTask(wait: {}, action: { saveCount += 1 })
-
-        try await task.value
-
-        #expect(saveCount == 1)
-    }
-
-    @Test
-    func scheduleDraftSave_doesNotSaveWhenCancelledAsDelayEnds() async throws {
-        var saveCount = 0
-        let task = CaptureViewComposer.draftSaveTask(wait: {
-            withUnsafeCurrentTask { $0?.cancel() }
-        }, action: { saveCount += 1 })
-
-        try await task.value
-
-        #expect(saveCount == 0)
-    }
-
     // MARK: - Camera
 
     @Test
-    func tapPhoto_withCameraAccess_showsCamera() throws {
+    func photoButtonAction_showsCameraWithCameraAccess() throws {
         let sut = makeSUT(cameraAccess: { .authorized })
         expectCamera(isShown: false, in: sut)
 
@@ -216,7 +226,7 @@ struct CaptureViewComposerTests {
     }
 
     @Test
-    func tapPhoto_beforeAccessIsDecided_asksAndShowsCameraOnGrant() throws {
+    func photoButtonAction_asksForUndecidedAccessAndShowsCameraOnGrant() throws {
         var accessAnswers = [@MainActor (Bool) -> Void]()
         let sut = makeSUT(cameraAccess: { .notDetermined }, requestCameraAccess: { accessAnswers.append($0) })
 
@@ -229,7 +239,7 @@ struct CaptureViewComposerTests {
     }
 
     @Test
-    func refusingAccessAtFirstRequest_returnsWithoutCameraOrError() throws {
+    func cameraAccessRefusedOnFirstRequest_keepsCaptureScreenOpenWithoutError() throws {
         var accessAnswers = [@MainActor (Bool) -> Void]()
         let sut = makeSUT(cameraAccess: { .notDetermined }, requestCameraAccess: { accessAnswers.append($0) })
         try sut.tapButton(withId: AccessibilityID.photoOption)
@@ -242,17 +252,17 @@ struct CaptureViewComposerTests {
     }
 
     @Test(arguments: [CameraAccess.denied, .unavailable])
-    func tapPhoto_withoutCameraAccess_showsCameraError(access: CameraAccess) throws {
+    func photoButtonAction_showsCameraErrorWithoutCameraAccess(access: CameraAccess) throws {
         let sut = makeSUT(cameraAccess: { access })
 
         try sut.tapButton(withId: AccessibilityID.photoOption)
 
         expectCamera(isShown: false, in: sut)
-        #expect(sut.cameraErrorMessage() == "The camera isn't available.")
+        #expect(sut.cameraErrorMessage() == cameraErrorMessage)
     }
 
     @Test
-    func cancelInCamera_returnsToCaptureScreenAndSavesNothing() throws {
+    func cancelButtonAction_returnsToCaptureWithoutSavingFromTheCamera() throws {
         var savedTraces = [Trace]()
         let traceStore = TraceScreenStoreSpy()
         let sut = makeSUT(save: { savedTraces.append($0) }, traceStore: traceStore)
@@ -266,7 +276,7 @@ struct CaptureViewComposerTests {
     }
 
     @Test
-    func usePhoto_showsTraceScreenWithTheImageAndTouchesNoDraft() throws {
+    func usePhotoButtonAction_showsTheTraceWithThePhotoAndPreservesTheDraft() throws {
         var draftRequestCount = 0
         let sut = makeSUT(
             loadDraft: { draftRequestCount += 1; return nil },
@@ -281,12 +291,12 @@ struct CaptureViewComposerTests {
         )
 
         expectCamera(isShown: false, in: sut)
-        #expect((try? sut.inspect().find(TraceView<PreparedPhoto>.self)) != nil)
+        #expect((try? sut.inspect().find(TraceView.self)) != nil)
         #expect(draftRequestCount == 0)
     }
 
     @Test
-    func home_closesTraceScreenAfterThePhotoIsSaved() throws {
+    func homeButtonAction_closesTheTraceScreenAfterThePhotoIsSaved() throws {
         let sut = makeSUT()
         try sut.tapButton(withId: AccessibilityID.photoOption)
         try sut.usePhoto(anyImage())
@@ -298,7 +308,7 @@ struct CaptureViewComposerTests {
     }
 
     @Test
-    func addPhotoOnTraceScreen_opensCameraOverIt() throws {
+    func addPhotoButtonAction_opensTheCameraOverTheTraceScreen() throws {
         let sut = makeSUT()
         try sut.tapButton(withId: AccessibilityID.photoOption)
         try sut.usePhoto(anyImage())
@@ -312,7 +322,7 @@ struct CaptureViewComposerTests {
     }
 
     @Test
-    func cancelInCameraOverTraceScreen_returnsToTheSameUnchangedTrace() throws {
+    func cancelButtonAction_returnsToTheSameTraceWithoutAddingAPhoto() throws {
         let store = TraceScreenStoreSpy()
         let sut = makeSUT(traceStore: store)
         try sut.tapButton(withId: AccessibilityID.photoOption)
@@ -329,7 +339,7 @@ struct CaptureViewComposerTests {
     }
 
     @Test
-    func usePhotoInCameraOverTraceScreen_addsThePhotoToTheSameTrace() throws {
+    func usePhotoButtonAction_addsThePhotoToTheSameTrace() throws {
         let store = TraceScreenStoreSpy()
         let sut = makeSUT(traceStore: store)
         try sut.tapButton(withId: AccessibilityID.photoOption)
@@ -355,7 +365,7 @@ struct CaptureViewComposerTests {
     }
 
     @Test(arguments: [CameraAccess.denied, .unavailable])
-    func addPhotoOnTraceScreenWithoutCameraAccess_showsCameraError(access: CameraAccess) throws {
+    func addPhotoButtonAction_showsTheCameraErrorWhenAccessIsUnavailable(access: CameraAccess) throws {
         var currentAccess = CameraAccess.authorized
         let sut = makeSUT(cameraAccess: { currentAccess })
         try sut.tapButton(withId: AccessibilityID.photoOption)
@@ -366,13 +376,32 @@ struct CaptureViewComposerTests {
         try sut.tapButton(withId: AccessibilityID.addPhotoButton)
 
         expectCamera(isShown: false, in: sut)
-        #expect(sut.cameraErrorMessageOverTraceScreen() == "The camera isn't available.")
+        #expect(sut.cameraErrorMessageOverTraceScreen() == cameraErrorMessage)
     }
 
     @Test
-    func closingTraceScreen_releasesItsModelAndCapturedImage() throws {
+    func cameraAccessRefusedOnFirstRequest_keepsTraceScreenOpenWithoutError() throws {
+        var currentAccess = CameraAccess.authorized
+        var accessAnswers = [@MainActor (Bool) -> Void]()
+        let sut = makeSUT(cameraAccess: { currentAccess }, requestCameraAccess: { accessAnswers.append($0) })
+        try sut.tapButton(withId: AccessibilityID.photoOption)
+        try sut.usePhoto(anyImage())
+        try sut.callTraceScreenOnAppear()
+        currentAccess = .notDetermined
+        try sut.tapButton(withId: AccessibilityID.addPhotoButton)
+        try #require(accessAnswers.count == 1)
+
+        accessAnswers[0](false)
+
+        expectTraceScreen(isShown: true, in: sut)
+        expectCamera(isShown: false, in: sut)
+        #expect(sut.cameraErrorMessageOverTraceScreen() == nil)
+    }
+
+    @Test
+    func homeButtonAction_releasesTheTraceScreenModelAndCapturedImage() throws {
         weak var weakImage: UIImage?
-        weak var weakViewModel: TraceViewModel<PreparedPhoto>?
+        weak var weakViewModel: TraceViewModel?
         let sut = makeSUT()
         try sut.tapButton(withId: AccessibilityID.photoOption)
         do {
@@ -380,8 +409,8 @@ struct CaptureViewComposerTests {
             weakImage = image
             try sut.usePhoto(image)
         }
-        if case let .trace(screen) = sut.navigation.cover {
-            weakViewModel = screen.viewModel
+        if case let .trace(trace) = sut.navigation.destination {
+            weakViewModel = trace.screen.viewModel
         }
         try #require(weakViewModel != nil)
         try sut.callTraceScreenOnAppear()
@@ -402,7 +431,8 @@ struct CaptureViewComposerTests {
         cameraAccess: @escaping () -> CameraAccess = { .authorized },
         requestCameraAccess: @escaping (@escaping @MainActor (Bool) -> Void) -> Void = { _ in },
         traceStore: TraceScreenStore = TraceScreenStoreSpy(),
-        backgroundWork: BackgroundWork = ImmediateBackgroundWork()
+        backgroundWork: BackgroundWork = ImmediateBackgroundWork(),
+        scheduler: TestScheduler = TestScheduler()
     ) -> CaptureRootView {
         CaptureViewComposer.composeCaptureView(
             save: save,
@@ -411,8 +441,20 @@ struct CaptureViewComposerTests {
             discardDraft: discardDraft,
             cameraAccess: cameraAccess,
             requestCameraAccess: requestCameraAccess,
-            traceStore: traceStore,
-            backgroundWork: backgroundWork
+            scheduleAutosave: scheduler.schedule,
+            currentTime: { scheduler.currentInstant },
+            makeTraceScreen: { image, onClose in
+                TraceViewComposer.composeTraceScreenHost(
+                    capturedImage: image,
+                    store: traceStore,
+                    backgroundWork: backgroundWork,
+                    cameraAccess: cameraAccess,
+                    requestCameraAccess: requestCameraAccess,
+                    scheduleAutosave: scheduler.schedule,
+                    currentTime: { scheduler.currentInstant },
+                    onClose: onClose
+                )
+            }
         )
     }
 
@@ -421,7 +463,7 @@ struct CaptureViewComposerTests {
         in sut: some View,
         sourceLocation: SourceLocation = #_sourceLocation
     ) {
-        let isFound = (try? sut.inspect().find(TraceView<PreparedPhoto>.self)) != nil
+        let isFound = (try? sut.inspect().find(TraceView.self)) != nil
         #expect(isFound == isShown, sourceLocation: sourceLocation)
     }
 
@@ -465,11 +507,11 @@ private extension View {
     }
 
     func callTraceScreenOnAppear() throws {
-        try inspect().find(TraceView<PreparedPhoto>.self).vStack().callOnAppear()
+        try inspect().find(TraceView.self).vStack().callOnAppear()
     }
 
     func cameraErrorMessageOverTraceScreen() -> String? {
-        try? inspect().find(TraceView<PreparedPhoto>.self).alert().title().string()
+        try? inspect().find(TraceView.self).alert().title().string()
     }
 
     func cameraErrorMessage() -> String? {
@@ -481,5 +523,12 @@ private extension Trace {
     var firstText: String? {
         guard case .text(let content)? = blocks.first?.content else { return nil }
         return content.text
+    }
+
+    func replacingText(with text: String) throws -> Trace {
+        let block = try #require(blocks.first)
+        let content = try #require(TextContent(text))
+        let editedBlock = Block(id: block.id, createdAt: block.createdAt, content: .text(content))
+        return try #require(Trace(id: id, createdAt: createdAt, blocks: [editedBlock]))
     }
 }

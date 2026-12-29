@@ -6,7 +6,6 @@
 //
 
 import Testing
-import SwiftData
 import TraceCore
 import TraceStorage
 
@@ -40,7 +39,7 @@ struct SwiftDataSaveTraceFromDraftStoreTests {
         try sut.insertTraceAndDiscardDraft(trace)
         try sut.insertDraft(draft)
 
-        #expect(throws: SwiftDataStore.Error.duplicateID) {
+        #expect(throws: TraceStoreError.duplicateID) {
             try sut.insertTraceAndDiscardDraft(anyLocalTrace(id: trace.id))
         }
 
@@ -51,7 +50,6 @@ struct SwiftDataSaveTraceFromDraftStoreTests {
     // MARK: - Helpers
 
     private func makeSUT() throws -> SwiftDataStore {
-        let configuration = ModelConfiguration(isStoredInMemoryOnly: true)
-        return try SwiftDataStore(configuration: configuration)
+        try makeInMemoryStore()
     }
 }

@@ -11,13 +11,14 @@ import TraceCore
 
 struct RemoveBlockUseCaseTests {
     @Test
-    func removeBlock_deletesNothingForAnUnknownBlock() throws {
+    func removeBlock_deletesNothingForAnUnknownTrace() throws {
         let unknownBlockID = UUID()
+        let traceID = UUID()
         let (sut, store) = makeSUT()
 
-        try sut.removeBlock(with: unknownBlockID)
+        try sut.removeBlock(with: unknownBlockID, fromTraceWith: traceID)
 
-        #expect(store.receivedMessages == [.retrieveTrace(containingBlockWith: unknownBlockID)])
+        #expect(store.receivedMessages == [.retrieveTrace(with: traceID)])
     }
 
     @Test
@@ -27,11 +28,11 @@ struct RemoveBlockUseCaseTests {
         let (sut, store) = makeSUT()
         store.completeRetrieval(with: trace)
 
-        try sut.removeBlock(with: onlyBlock.id)
+        try sut.removeBlock(with: onlyBlock.id, fromTraceWith: trace.id)
 
         #expect(store.receivedMessages == [
-            .retrieveTrace(containingBlockWith: onlyBlock.id),
-            .deleteTrace(trace.id)
+            .retrieveTrace(with: trace.id),
+            .delete(trace.id)
         ])
     }
 
@@ -42,10 +43,10 @@ struct RemoveBlockUseCaseTests {
         let (sut, store) = makeSUT()
         store.completeRetrieval(with: trace)
 
-        try sut.removeBlock(with: blockToRemove.id)
+        try sut.removeBlock(with: blockToRemove.id, fromTraceWith: trace.id)
 
         #expect(store.receivedMessages == [
-            .retrieveTrace(containingBlockWith: blockToRemove.id),
+            .retrieveTrace(with: trace.id),
             .deleteBlock(blockToRemove.id)
         ])
     }
@@ -60,10 +61,10 @@ struct RemoveBlockUseCaseTests {
         let (sut, store) = makeSUT()
         store.completeRetrieval(with: invalidTrace)
 
-        #expect(throws: BlockLoader.RemoveError.failed) {
-            try sut.removeBlock(with: duplicateID)
+        #expect(throws: TraceLoader.RemoveError.failed) {
+            try sut.removeBlock(with: duplicateID, fromTraceWith: invalidTrace.id)
         }
-        #expect(store.receivedMessages == [.retrieveTrace(containingBlockWith: duplicateID)])
+        #expect(store.receivedMessages == [.retrieveTrace(with: invalidTrace.id)])
     }
 
     @Test
@@ -71,8 +72,8 @@ struct RemoveBlockUseCaseTests {
         let (sut, store) = makeSUT()
         store.completeRetrieval(with: anyNSError())
 
-        #expect(throws: BlockLoader.RemoveError.failed) {
-            try sut.removeBlock(with: UUID())
+        #expect(throws: TraceLoader.RemoveError.failed) {
+            try sut.removeBlock(with: UUID(), fromTraceWith: UUID())
         }
     }
 
@@ -80,19 +81,33 @@ struct RemoveBlockUseCaseTests {
     func removeBlock_failsOnTraceDeletionError() {
         let onlyBlock = anyLocalPhotoBlock()
         let (sut, store) = makeSUT()
-        store.completeRetrieval(with: anyLocalTrace(blocks: [onlyBlock]))
-        store.completeTraceDeletion(with: anyNSError())
+        let trace = anyLocalTrace(blocks: [onlyBlock])
+        store.completeRetrieval(with: trace)
+        store.completeDeletion(with: anyNSError())
 
-        #expect(throws: BlockLoader.RemoveError.failed) {
-            try sut.removeBlock(with: onlyBlock.id)
+        #expect(throws: TraceLoader.RemoveError.failed) {
+            try sut.removeBlock(with: onlyBlock.id, fromTraceWith: trace.id)
+        }
+    }
+
+    @Test
+    func removeBlock_failsOnBlockDeletionError() {
+        let blockToRemove = anyLocalPhotoBlock()
+        let (sut, store) = makeSUT()
+        let trace = anyLocalTrace(blocks: [anyLocalTextBlock(), blockToRemove])
+        store.completeRetrieval(with: trace)
+        store.completeBlockDeletion(with: anyNSError())
+
+        #expect(throws: TraceLoader.RemoveError.failed) {
+            try sut.removeBlock(with: blockToRemove.id, fromTraceWith: trace.id)
         }
     }
 
     // MARK: - Helpers
 
-    private func makeSUT() -> (sut: BlockLoader, store: BlockStoreSpy) {
-        let store = BlockStoreSpy()
-        let sut = BlockLoader(store: store)
+    private func makeSUT() -> (sut: TraceLoader, store: TraceStoreSpy) {
+        let store = TraceStoreSpy()
+        let sut = TraceLoader(store: store)
         return (sut, store)
     }
 }

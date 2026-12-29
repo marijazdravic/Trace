@@ -13,7 +13,7 @@ struct PhotoTests {
     
     @Test
     func init_makesAPhotoFromNonEmptyBytes() {
-        let photoData = Data("any".utf8)
+        let photoData = anyPhotoData()
         
         let photo = Photo(data: photoData)
         
@@ -32,12 +32,18 @@ struct PhotoTests {
 
     @Test
     func photo_canBeReturnedFromABackgroundTask() async throws {
-        let photoData = Data("any".utf8)
+        let photoData = anyPhotoData()
 
         let photo = try await Task.detached {
             try #require(Photo(data: photoData))
         }.value
 
         #expect(photo.data == photoData)
+    }
+
+    // MARK: - Helpers
+
+    private func anyPhotoData() -> Data {
+        Data("any".utf8)
     }
 }

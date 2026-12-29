@@ -7,12 +7,16 @@
 
 import SwiftUI
 
-public struct TraceView<PreparedPhoto: Sendable>: View {
-    @Bindable private var model: TraceViewModel<PreparedPhoto>
+public struct TraceView: View {
+    @Bindable private var model: TraceViewModel
     @Environment(\.scenePhase) private var scenePhase
 
-    public init(model: TraceViewModel<PreparedPhoto>) {
+    public init(model: TraceViewModel) {
         self.model = model
+    }
+
+    private var confirmationTitle: LocalizedStringKey {
+        (model.contentToDiscard ?? .text).confirmationTitle
     }
 
     public var body: some View {
@@ -39,16 +43,16 @@ public struct TraceView<PreparedPhoto: Sendable>: View {
                 .disabled(!model.canAddPhoto)
                 .accessibilityIdentifier(AccessibilityID.addPhotoButton)
 
-            if let errorMessage = model.errorMessage {
-                Text(errorMessage)
+            if let error = model.error {
+                Text(error.message)
                     .accessibilityIdentifier(AccessibilityID.errorMessage)
 
-                Button("Try again", action: model.tryAgain)
+                Button("Try Again", action: model.tryAgain)
                     .accessibilityIdentifier(AccessibilityID.retryButton)
 
-                if model.canLeave {
-                    Button("Leave", action: model.requestLeave)
-                        .accessibilityIdentifier(AccessibilityID.leaveButton)
+                if let content = model.contentToDiscard {
+                    Button(content.discardButtonTitle, action: model.discardPressed)
+                        .accessibilityIdentifier(AccessibilityID.discardButton)
                 }
             }
         }
@@ -59,14 +63,19 @@ public struct TraceView<PreparedPhoto: Sendable>: View {
                 model.persistTextChanges()
             }
         }
-        .confirmationDialog("Leave without saving?", isPresented: $model.isConfirmingLeave, titleVisibility: .visible) {
-            Button("Leave without saving", role: .destructive, action: model.leaveWithoutSaving)
-                .accessibilityIdentifier(AccessibilityID.leaveWithoutSavingButton)
+        .confirmationDialog(
+            confirmationTitle,
+            isPresented: $model.isConfirmingDiscard,
+            titleVisibility: .visible,
+            presenting: model.contentToDiscard
+        ) { content in
+            Button(content.discardButtonTitle, role: .destructive) { model.discardConfirmed(content) }
+                .accessibilityIdentifier(AccessibilityID.discardConfirmationButton)
 
-            Button("Stay", role: .cancel, action: model.stay)
-                .accessibilityIdentifier(AccessibilityID.stayButton)
-        } message: {
-            Text(model.leaveWarning)
+            Button("Cancel", role: .cancel, action: model.discardCancelled)
+                .accessibilityIdentifier(AccessibilityID.discardCancelButton)
+        } message: { content in
+            Text(content.warning)
         }
     }
 }

@@ -14,7 +14,7 @@ struct RootView<Content: View>: View {
     let content: (CaptureStore) -> Content
 
     var body: some View {
-        switch viewModel.result {
+        switch viewModel.openedStore {
         case .success(let store):
             content(store)
         case .failure:
@@ -33,7 +33,7 @@ struct RootView<Content: View>: View {
         } description: {
             Text("Try opening your saved data again.")
         } actions: {
-            Button("Try again", action: viewModel.retry)
+            Button("Try Again", action: viewModel.retry)
                 .accessibilityIdentifier(AccessibilityID.retryButton)
         }
     }

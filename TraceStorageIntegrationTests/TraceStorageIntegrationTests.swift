@@ -8,6 +8,7 @@
 import Testing
 import Foundation
 import SwiftData
+import Synchronization
 import TraceCore
 @testable import TraceStorage
 
@@ -185,10 +186,11 @@ final class TraceStorageIntegrationTests {
     }
 
     private func makeContainer() throws -> ModelContainer {
-        let configuration = ModelConfiguration(url: temporaryStore.storeURL)
-        return try ModelContainer(
-            for: TraceRecord.self, BlockRecord.self, TextBlockRecord.self, PhotoBlockRecord.self,
-            configurations: configuration
-        )
+        try storeCreation.withLock { _ in
+            try ModelContainer(
+                for: TraceRecord.self, BlockRecord.self, TextBlockRecord.self, PhotoBlockRecord.self,
+                configurations: ModelConfiguration(url: temporaryStore.storeURL)
+            )
+        }
     }
 }

@@ -7,6 +7,7 @@
 
 import SwiftUI
 import TraceCore
+import TraceiOS
 
 typealias CaptureStore = DraftStore & SaveTraceFromDraftStore & TraceScreenStore
 
@@ -17,23 +18,37 @@ enum RootViewComposer {
         openStore: @escaping () throws -> CaptureStore,
         cameraAccess: @escaping () -> CameraAccess,
         requestCameraAccess: @escaping (@escaping @MainActor (Bool) -> Void) -> Void,
-        backgroundWork: BackgroundWork
+        backgroundWork: BackgroundWork,
+        scheduleAutosave: @escaping ScheduleAutosave,
+        currentTime: @escaping () -> ContinuousClock.Instant
     ) -> RootView<CaptureRootView> {
         RootView(
             viewModel: RootViewModel(
-                result: Result(catching: openStore),
-                reopen: { Result(catching: openStore) }),
+                openedStore: Result(catching: openStore),
+                openStore: { Result(catching: openStore) }),
             content: { store in
                 let drafts = DraftLoader(store: store)
                 return CaptureViewComposer.composeCaptureView(
-                    save: SaveTraceFromDraftLoader(store: store).saveTrace,
+                    save: TraceFromDraftSaver(store: store).saveTrace,
                     loadDraft: { try drafts.loadDraft()?.text },
                     saveDraft: drafts.saveDraft,
                     discardDraft: drafts.discardDraft,
                     cameraAccess: cameraAccess,
                     requestCameraAccess: requestCameraAccess,
-                    traceStore: store,
-                    backgroundWork: backgroundWork
+                    scheduleAutosave: scheduleAutosave,
+                    currentTime: currentTime,
+                    makeTraceScreen: { image, onClose in
+                        TraceViewComposer.composeTraceScreenHost(
+                            capturedImage: image,
+                            store: store,
+                            backgroundWork: backgroundWork,
+                            cameraAccess: cameraAccess,
+                            requestCameraAccess: requestCameraAccess,
+                            scheduleAutosave: scheduleAutosave,
+                            currentTime: currentTime,
+                            onClose: onClose
+                        )
+                    }
                 )
             })
     }

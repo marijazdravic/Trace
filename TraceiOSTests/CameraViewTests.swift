@@ -12,7 +12,7 @@ import UIKit
 struct CameraViewTests {
 
     @Test
-    func usePhoto_deliversCapturedImage() {
+    func usePhotoButtonAction_deliversTheCapturedImage() {
         var capturedImages = [UIImage]()
         let sut = CameraView(onCapture: { capturedImages.append($0) }, onCancel: {})
         let capturedImage = UIImage()
@@ -26,7 +26,7 @@ struct CameraViewTests {
     }
 
     @Test
-    func cancel_callsOnCancelWithoutImage() {
+    func cancelButtonAction_reportsCancellationWithoutAnImage() {
         var cancelCount = 0
         var captureCount = 0
         let sut = CameraView(onCapture: { _ in captureCount += 1 }, onCancel: { cancelCount += 1 })

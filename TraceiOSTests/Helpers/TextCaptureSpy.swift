@@ -9,7 +9,7 @@ import TraceCore
 
 final class TextCaptureSpy {
     enum Message: Equatable {
-        case save(Trace)
+        case save(String)
         case close
         case saveDraft(String)
         case discardDraft
@@ -20,8 +20,8 @@ final class TextCaptureSpy {
     var draftSaveResults: [Result<Void, Error>] = []
     var draftDiscardResults: [Result<Void, Error>] = []
 
-    func save(_ trace: Trace) throws {
-        messages.append(.save(trace))
+    func save(_ text: String) throws {
+        messages.append(.save(text))
         try traceSaveResults.simulateNextResult()
     }
 

@@ -10,6 +10,7 @@ import SwiftUI
 import SwiftData
 import UIKit
 import TraceCore
+import TraceiOS
 import TraceStorage
 
 @main
@@ -22,15 +23,33 @@ struct TraceApp: App {
                 authorization: AVCaptureDevice.authorizationStatus(for: .video)
             )
         },
-        requestCameraAccess: CameraAccess.requestOnMainActor { answer in
-            AVCaptureDevice.requestAccess(for: .video, completionHandler: answer)
+        requestCameraAccess: { CameraAccess.request(completion: $0) },
+        backgroundWork: DetachedBackgroundWork(),
+        scheduleAutosave: { delay, action in
+            TraceApp.scheduleAutosave(after: delay, action)
         },
-        backgroundWork: DetachedBackgroundWork()
+        currentTime: { .now }
     )
 
     var body: some Scene {
         WindowGroup {
             root
+        }
+    }
+
+    private static func scheduleAutosave(after delay: Duration, _ action: @escaping () -> Void) -> CancelAutosave {
+        let task = autosaveTask(wait: { try await Task.sleep(for: delay) }, action: action)
+        return { task.cancel() }
+    }
+
+    static func autosaveTask(
+        wait: @escaping () async throws -> Void,
+        action: @escaping () -> Void
+    ) -> Task<Void, Error> {
+        Task {
+            try await wait()
+            guard !Task.isCancelled else { return }
+            action()
         }
     }
 }

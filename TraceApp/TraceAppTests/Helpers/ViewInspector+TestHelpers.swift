@@ -29,3 +29,15 @@ extension View {
         try inspect().find(viewWithAccessibilityIdentifier: identifier).button().tap()
     }
 }
+
+extension TraceView {
+    func callOnAppear() throws {
+        try inspect().vStack().callOnAppear()
+    }
+
+    func tapConfirmDiscard() throws {
+        try inspect().vStack().confirmationDialog().actions().find(ViewType.Button.self, where: {
+            try $0.accessibilityIdentifier() == AccessibilityID.discardConfirmationButton
+        }).tap()
+    }
+}

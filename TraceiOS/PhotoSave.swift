@@ -9,15 +9,15 @@ import SwiftUI
 
 @MainActor
 @Observable
-public final class PhotoSave<PreparedPhoto: Sendable>: Identifiable {
+public final class PhotoSave: Identifiable {
     public typealias Completion<Value> = @MainActor (Result<Value, Error>) -> Void
 
     private enum State {
         case notStarted
+        case savingBlock
+        case blockSaveFailed
         case preparing
         case preparationFailed
-        case savingBlock(PreparedPhoto)
-        case blockSaveFailed(PreparedPhoto)
         case savingPhoto(PreparedPhoto)
         case photoSaveFailed(PreparedPhoto)
         case saved
@@ -27,79 +27,94 @@ public final class PhotoSave<PreparedPhoto: Sendable>: Identifiable {
     }
 
     let capturedImage: Image
-    @ObservationIgnored var onSaved: (() -> Void)?
-    @ObservationIgnored var onDiscarded: (() -> Void)?
-    private let prepare: (@escaping Completion<PreparedPhoto>) -> Void
     private let saveBlock: (@escaping Completion<Void>) -> Void
+    private let prepare: (@escaping Completion<PreparedPhoto>) -> Void
     private let savePhoto: (PreparedPhoto, @escaping Completion<Void>) -> Void
     private let removeBlock: (@escaping Completion<Void>) -> Void
+    @ObservationIgnored private var onFinished: (() -> Void)?
     private var state = State.notStarted
 
     public nonisolated var id: ObjectIdentifier {
         ObjectIdentifier(self)
     }
 
-    var isSaved: Bool {
-        guard case .saved = state else { return false }
-        return true
-    }
-
-    var hasSaveFailed: Bool {
+    var status: SaveStatus.Photo {
         switch state {
-        case .preparationFailed, .blockSaveFailed, .photoSaveFailed:
-            true
-        case .notStarted, .preparing, .savingBlock, .savingPhoto, .saved, .removingBlock, .blockRemovalFailed, .discarded:
-            false
+        case .saved, .discarded:
+            .saved
+        case .notStarted, .savingBlock, .preparing, .savingPhoto, .removingBlock:
+            .saving
+        case .blockSaveFailed, .preparationFailed, .photoSaveFailed:
+            .saveFailed
+        case .blockRemovalFailed:
+            .removalFailed
         }
     }
 
-    var hasRemovalFailed: Bool {
-        guard case .blockRemovalFailed = state else { return false }
+    var isDiscarded: Bool {
+        guard case .discarded = state else { return false }
         return true
     }
 
     public init(
         capturedImage: Image,
-        prepare: @escaping (@escaping Completion<PreparedPhoto>) -> Void,
         saveBlock: @escaping (@escaping Completion<Void>) -> Void,
+        prepare: @escaping (@escaping Completion<PreparedPhoto>) -> Void,
         savePhoto: @escaping (PreparedPhoto, @escaping Completion<Void>) -> Void,
         removeBlock: @escaping (@escaping Completion<Void>) -> Void
     ) {
         self.capturedImage = capturedImage
-        self.prepare = prepare
         self.saveBlock = saveBlock
+        self.prepare = prepare
         self.savePhoto = savePhoto
         self.removeBlock = removeBlock
     }
 
-    func start() {
+    func start(onFinished: @escaping () -> Void) {
         guard case .notStarted = state else { return }
-        startPreparing()
+        self.onFinished = onFinished
+        startSavingBlock()
     }
 
     func tryAgain() {
         switch state {
+        case .blockSaveFailed:
+            startSavingBlock()
         case .preparationFailed:
             startPreparing()
-        case let .blockSaveFailed(preparedPhoto):
-            startSavingBlock(preparedPhoto)
         case let .photoSaveFailed(preparedPhoto):
             startSavingPhoto(preparedPhoto)
         case .blockRemovalFailed:
             startRemovingBlock()
-        case .notStarted, .preparing, .savingBlock, .savingPhoto, .saved, .removingBlock, .discarded:
+        case .notStarted, .savingBlock, .preparing, .savingPhoto, .saved, .removingBlock, .discarded:
             break
         }
     }
 
     func discard() {
         switch state {
-        case .preparationFailed, .blockSaveFailed:
+        case .blockSaveFailed:
             finishDiscarding()
-        case .photoSaveFailed:
+        case .preparationFailed, .photoSaveFailed:
             startRemovingBlock()
-        case .notStarted, .preparing, .savingBlock, .savingPhoto, .saved, .removingBlock, .blockRemovalFailed, .discarded:
+        case .notStarted, .savingBlock, .preparing, .savingPhoto, .saved, .removingBlock, .blockRemovalFailed, .discarded:
             break
+        }
+    }
+
+    private func startSavingBlock() {
+        state = .savingBlock
+        saveBlock { [weak self] result in
+            self?.blockSaveDidFinish(with: result)
+        }
+    }
+
+    private func blockSaveDidFinish(with result: Result<Void, Error>) {
+        switch result {
+        case .success:
+            startPreparing()
+        case .failure:
+            fail(with: .blockSaveFailed)
         }
     }
 
@@ -113,25 +128,9 @@ public final class PhotoSave<PreparedPhoto: Sendable>: Identifiable {
     private func preparationDidFinish(with result: Result<PreparedPhoto, Error>) {
         switch result {
         case let .success(preparedPhoto):
-            startSavingBlock(preparedPhoto)
-        case .failure:
-            state = .preparationFailed
-        }
-    }
-
-    private func startSavingBlock(_ preparedPhoto: PreparedPhoto) {
-        state = .savingBlock(preparedPhoto)
-        saveBlock { [weak self] result in
-            self?.blockSaveDidFinish(with: result, preparedPhoto: preparedPhoto)
-        }
-    }
-
-    private func blockSaveDidFinish(with result: Result<Void, Error>, preparedPhoto: PreparedPhoto) {
-        switch result {
-        case .success:
             startSavingPhoto(preparedPhoto)
         case .failure:
-            state = .blockSaveFailed(preparedPhoto)
+            fail(with: .preparationFailed)
         }
     }
 
@@ -146,9 +145,9 @@ public final class PhotoSave<PreparedPhoto: Sendable>: Identifiable {
         switch result {
         case .success:
             state = .saved
-            onSaved?()
+            onFinished?()
         case .failure:
-            state = .photoSaveFailed(preparedPhoto)
+            fail(with: .photoSaveFailed(preparedPhoto))
         }
     }
 
@@ -164,12 +163,17 @@ public final class PhotoSave<PreparedPhoto: Sendable>: Identifiable {
         case .success:
             finishDiscarding()
         case .failure:
-            state = .blockRemovalFailed
+            fail(with: .blockRemovalFailed)
         }
+    }
+
+    private func fail(with failedState: State) {
+        state = failedState
+        onFinished?()
     }
 
     private func finishDiscarding() {
         state = .discarded
-        onDiscarded?()
+        onFinished?()
     }
 }

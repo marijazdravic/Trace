@@ -12,7 +12,8 @@ import TraceCore
 @Observable
 public final class TextCaptureViewModel {
     var text: String {
-        didSet { autosave.textDidChange(text) }
+        get { autosave.text }
+        set { autosave.text = newValue }
     }
 
     var canSave: Bool {
@@ -25,13 +26,11 @@ public final class TextCaptureViewModel {
     
     private let saveTrace: (String) throws -> Void
     private let onClose: () -> Void
-    private let autosave: DraftAutosave
+    private let autosave: TextAutosave
 
-    init(text: String,
-         saveTrace: @escaping (String) throws -> Void,
-         onClose: @escaping () -> Void,
-         autosave: DraftAutosave) {
-        self.text = text
+    public init(saveTrace: @escaping (String) throws -> Void,
+                onClose: @escaping () -> Void,
+                autosave: TextAutosave) {
         self.saveTrace = saveTrace
         self.onClose = onClose
         self.autosave = autosave
@@ -40,7 +39,7 @@ public final class TextCaptureViewModel {
     func done() {
         do {
             try saveTrace(text)
-            autosave.textWasSavedAsTrace(text)
+            autosave.textWasSavedAsTrace()
             onClose()
         } catch {
             errorMessage = Self.saveErrorMessage
@@ -48,6 +47,6 @@ public final class TextCaptureViewModel {
     }
 
     func persistDraftChanges() {
-        autosave.persistChanges(text)
+        autosave.persistChanges()
     }
 }

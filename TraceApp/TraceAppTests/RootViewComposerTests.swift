@@ -16,6 +16,7 @@ import ViewInspector
 @testable import TraceApp
 
 struct RootViewComposerTests {
+    private let storedDraft = "stored draft"
 
     @Test
     func compose_showsStorageErrorWhenOpeningStoreFails() throws {
@@ -24,6 +25,17 @@ struct RootViewComposerTests {
         let message = try sut.text(withId: AccessibilityID.storageErrorMessage)
 
         #expect(message == RootViewComposer.storageErrorMessage)
+    }
+
+    @Test
+    func openingStoreFailure_showsTryAgainButton() throws {
+        let sut = makeSUT(openStore: { throw anyNSError() })
+
+        let button = try sut.inspect().find(viewWithAccessibilityIdentifier: AccessibilityID.retryButton).button()
+
+        let title = try button.labelView().text().string()
+
+        #expect(title == "Try Again")
     }
 
     @Test
@@ -36,7 +48,7 @@ struct RootViewComposerTests {
     }
 
     @Test
-    func retry_showsCaptureScreenWhenOpeningStoreSucceeds() throws {
+    func tryAgainButtonAction_showsCaptureWhenTheStoreReopens() throws {
         var attempts = 0
         let sut = makeSUT(openStore: {
             attempts += 1
@@ -54,7 +66,7 @@ struct RootViewComposerTests {
     }
 
     @Test
-    func tapText_showsErrorInsteadOfEditorOnDraftLoadFailure() throws {
+    func textButtonAction_showsErrorInsteadOfEditorOnDraftLoadFailure() throws {
         let store = StoreSpy()
         store.draftResult = .failure(anyNSError())
         let capture = try makeCaptureView(store: store)
@@ -67,15 +79,14 @@ struct RootViewComposerTests {
     }
 
     @Test
-    func done_requestsTraceInsertionAndDraftDiscardWithEditedText() throws {
+    func doneButtonAction_savesTheEditedTextAsATraceAndClearsTheDraft() throws {
         let store = StoreSpy()
-        let draft = "stored draft"
         let edit = "edited draft"
-        store.draftResult = .success(draft)
+        store.draftResult = .success(storedDraft)
         let capture = try makeCaptureView(store: store)
         try capture.tapButton(withId: AccessibilityID.textOption)
         let editor = try capture.textEditor()
-        try #require(editor.input() == draft)
+        try #require(editor.input() == storedDraft)
         try editor.setInput(edit)
 
         try capture.tapButton(withId: AccessibilityID.doneButton)
@@ -86,11 +97,11 @@ struct RootViewComposerTests {
     @Test
     func clearText_discardsStoredDraft() throws {
         let store = StoreSpy()
-        store.draftResult = .success("stored draft")
+        store.draftResult = .success(storedDraft)
         let capture = try makeCaptureView(store: store)
         try capture.tapButton(withId: AccessibilityID.textOption)
         let editor = try capture.textEditor()
-        try #require(editor.input() == "stored draft")
+        try #require(editor.input() == storedDraft)
 
         try editor.setInput("")
 
@@ -113,7 +124,7 @@ struct RootViewComposerTests {
     }
 
     @Test
-    func usePhoto_savesTheNewTraceAndItsPhotoInTheAppStore() throws {
+    func usePhotoButtonAction_savesTheNewTraceAndItsPhoto() throws {
         let store = StoreSpy()
         let capture = try makeCaptureView(store: store)
         try capture.tapButton(withId: AccessibilityID.photoOption)
@@ -122,24 +133,66 @@ struct RootViewComposerTests {
             UIImagePickerController(),
             didFinishPickingMediaWithInfo: [.originalImage: anyImage()]
         )
-        try capture.inspect().find(TraceView<PreparedPhoto>.self).vStack().callOnAppear()
+        try capture.inspect().find(TraceView.self).vStack().callOnAppear()
 
         #expect(store.messages == [.insertTrace, .insertPhoto])
     }
 
+    @Test
+    func textChangedInTextEditor_savesDraftAfterTypingPause() throws {
+        let scheduler = TestScheduler()
+        let store = StoreSpy()
+        let capture = try makeCaptureView(store: store, scheduler: scheduler)
+        try capture.tapButton(withId: AccessibilityID.textOption)
+
+        let text = "capture draft"
+        try capture.textEditor().setInput(text)
+        #expect(store.messages == [.retrieveDraft])
+
+        scheduler.advance(by: .seconds(1))
+
+        #expect(store.messages == [.retrieveDraft, .insertDraft(text)])
+    }
+
+    @Test
+    func textChangedOnTraceScreen_savesTextBlockAfterTypingPause() throws {
+        let scheduler = TestScheduler()
+        let store = StoreSpy()
+        let capture = try makeCaptureView(store: store, scheduler: scheduler)
+        try capture.tapButton(withId: AccessibilityID.photoOption)
+        try capture.inspect().find(CameraView.self).actualView().makeCoordinator().imagePickerController(
+            UIImagePickerController(),
+            didFinishPickingMediaWithInfo: [.originalImage: anyImage()]
+        )
+        try capture.inspect().find(TraceView.self).vStack().callOnAppear()
+
+        let text = "photo caption"
+        try capture.textEditor().setInput(text)
+        #expect(store.messages == [.insertTrace, .insertPhoto])
+
+        scheduler.advance(by: .seconds(1))
+
+        #expect(store.messages == [.insertTrace, .insertPhoto, .insertTextBlock(text)])
+    }
+
     // MARK: - Helpers
 
-    private func makeSUT(openStore: @escaping () throws -> CaptureStore) -> some View {
+    private func makeSUT(
+        openStore: @escaping () throws -> CaptureStore,
+        scheduler: TestScheduler = TestScheduler()
+    ) -> some View {
         RootViewComposer.composeRootView(
             openStore: openStore,
             cameraAccess: { .authorized },
             requestCameraAccess: { _ in },
-            backgroundWork: ImmediateBackgroundWork()
+            backgroundWork: ImmediateBackgroundWork(),
+            scheduleAutosave: scheduler.schedule,
+            currentTime: { scheduler.currentInstant }
         )
     }
 
-    private func makeCaptureView(store: CaptureStore) throws -> CaptureRootView {
-        try makeSUT(openStore: { store }).inspect().find(CaptureRootView.self).actualView()
+    private func makeCaptureView(store: CaptureStore, scheduler: TestScheduler = TestScheduler()) throws -> CaptureRootView {
+        try makeSUT(openStore: { store }, scheduler: scheduler).inspect().find(CaptureRootView.self).actualView()
     }
 
     private nonisolated final class StoreSpy: CaptureStore {
@@ -150,6 +203,7 @@ struct RootViewComposerTests {
             case deleteDraft
             case insertTrace
             case insertPhoto
+            case insertTextBlock(String)
         }
 
         private let recorded = Mutex<[Message]>([])
@@ -186,19 +240,23 @@ struct RootViewComposerTests {
             recorded.withLock { $0.append(.insertTrace) }
         }
 
+        func retrieve(traceWith id: UUID) throws -> LocalTrace? {
+            messages.contains(.insertTrace) ? LocalTrace(id: id, createdAt: Date(), blocks: []) : nil
+        }
+
         func retrieve() throws -> [LocalTrace] {
             []
         }
 
         func delete(traceWith id: UUID) throws {}
 
-        func retrieveTrace(containingBlockWith blockID: UUID) throws -> LocalTrace? {
-            nil
-        }
-
         func delete(blockWith id: UUID) throws {}
 
-        func insert(_ block: LocalBlock, intoTraceWith traceID: UUID) throws {}
+        func insert(_ block: LocalBlock, intoTraceWith traceID: UUID) throws {
+            if let text = Self.text(of: block) {
+                recorded.withLock { $0.append(.insertTextBlock(text)) }
+            }
+        }
 
         func updateText(_ text: String, ofBlockWith blockID: UUID) throws {}
 

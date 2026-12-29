@@ -32,20 +32,4 @@ struct CameraAccessTests {
 
         #expect(access == .unavailable)
     }
-
-    @Test
-    func accessRequest_deliversTheAnswerFromABackgroundThreadOnTheMainActor() async {
-        let sut = CameraAccess.requestOnMainActor { answer in
-            Task.detached { answer(true) }
-        }
-
-        let granted = await withCheckedContinuation { continuation in
-            sut { answer in
-                MainActor.assertIsolated()
-                continuation.resume(returning: answer)
-            }
-        }
-
-        #expect(granted)
-    }
 }

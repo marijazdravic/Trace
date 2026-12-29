@@ -16,4 +16,11 @@ struct AppInfoTests {
 
         #expect(description?.isEmpty == false)
     }
+
+    @Test
+    func app_declaresSupportForOnlyOneWindow() throws {
+        let sceneManifest = try #require(Bundle.main.object(forInfoDictionaryKey: "UIApplicationSceneManifest") as? [String: Any])
+
+        #expect(sceneManifest["UIApplicationSupportsMultipleScenes"] as? Bool == false)
+    }
 }

@@ -30,13 +30,28 @@ enum CameraAccess {
         }
     }
 
-    static func requestOnMainActor(
-        _ request: @escaping (@escaping @Sendable (Bool) -> Void) -> Void
-    ) -> (@escaping @MainActor (Bool) -> Void) -> Void {
-        { completion in
-            request { granted in
-                Task { @MainActor in completion(granted) }
+    static func request(completion: @escaping @MainActor (Bool) -> Void) {
+        Task {
+            completion(await AVCaptureDevice.requestAccess(for: .video))
+        }
+    }
+
+    func openCameraWhenAllowed(
+        requestAccess: (@escaping @MainActor (Bool) -> Void) -> Void,
+        show: @escaping () -> Void,
+        showError: () -> Void
+    ) {
+        switch self {
+        case .authorized:
+            show()
+        case .notDetermined:
+            requestAccess { granted in
+                if granted {
+                    show()
+                }
             }
+        case .denied, .unavailable:
+            showError()
         }
     }
 }

@@ -8,135 +8,116 @@
 import SwiftUI
 import TraceCore
 
-@MainActor
 @Observable
-public final class TraceViewModel<PreparedPhoto: Sendable> {
-    private static var saveErrorMessage: String { "Could not save the photo." }
-    private static var removalErrorMessage: String { "Could not remove the photo." }
-    private static var textSaveErrorMessage: String { "Could not save the text." }
-    private static var unsavedPhotoWarning: String { "The photo will be lost." }
-    private static var unsavedPhotoAndTextWarning: String { "The photo and your text will be lost." }
-    private static var unsavedTextWarning: String { "Your text changes will be lost." }
-    private static var unsavedNewPhotoWarning: String { "The new photo will be lost." }
-    private static var unsavedNewPhotoAndTextWarning: String { "The new photo and your text changes will be lost." }
-
-    private let firstPhoto: PhotoSave<PreparedPhoto>
-    private var additionalPhotos = [PhotoSave<PreparedPhoto>]()
-    @ObservationIgnored private let autosave: DraftAutosave
+public final class TraceViewModel {
+    private(set) var photos: [PhotoSave]
+    private let autosave: TextAutosave
     private let onAddPhoto: () -> Void
     private let onClose: () -> Void
-    private var isClosed = false
-    private var hasTextSaveFailed = false
-    private var isHomeRequested = false
-    var isConfirmingLeave = false
-    var text = "" {
-        didSet { textDidChange() }
+    private var exitState = TraceScreenExitState.open
+
+    var text: String {
+        get { autosave.text }
+        set {
+            guard !isClosed else { return }
+            autosave.text = newValue
+            send(.textEdited)
+        }
     }
 
-    var photos: [PhotoSave<PreparedPhoto>] {
-        [firstPhoto] + additionalPhotos
-    }
-
-    var errorMessage: String? {
-        guard !isClosed else { return nil }
-        if photos.contains(where: \.hasSaveFailed) {
-            return Self.saveErrorMessage
-        }
-        if photos.contains(where: \.hasRemovalFailed) {
-            return Self.removalErrorMessage
-        }
-        return hasTextSaveFailed ? Self.textSaveErrorMessage : nil
+    var error: TracePersistenceFailureMessage? {
+        isClosed ? nil : status.error
     }
 
     var isWaitingToGoHome: Bool {
-        isHomeRequested && errorMessage == nil
+        exitState == .goingHome
     }
 
-    var canLeave: Bool {
-        guard !isClosed else { return false }
-        let unsavedPhotos = photos.filter { !$0.isSaved }
-        guard unsavedPhotos.isEmpty else {
-            return unsavedPhotos.allSatisfy(\.hasSaveFailed)
-        }
-        return hasTextSaveFailed
+    var isConfirmingDiscard: Bool {
+        get { confirmedContent != nil }
+        set { if !newValue { discardCancelled() } }
     }
 
-    var leaveWarning: String {
-        guard firstPhoto.isSaved else {
-            return TextContent(text) == nil ? Self.unsavedPhotoWarning : Self.unsavedPhotoAndTextWarning
-        }
-        if additionalPhotos.contains(where: \.hasSaveFailed) {
-            return autosave.hasUnsavedChanges(text) ? Self.unsavedNewPhotoAndTextWarning : Self.unsavedNewPhotoWarning
-        }
-        return Self.unsavedTextWarning
+    var contentToDiscard: UnsavedContent? {
+        confirmedContent ?? (isClosed ? nil : status.contentToDiscard)
+    }
+
+    private var confirmedContent: UnsavedContent? {
+        guard case let .confirmingDiscard(content) = exitState else { return nil }
+        return content
     }
 
     var canAddPhoto: Bool {
-        photos.allSatisfy(\.isSaved) && !isClosed
+        status.photo == .saved && !isClosed
     }
 
-    private var failedPhoto: PhotoSave<PreparedPhoto>? {
-        photos.first { $0.hasSaveFailed || $0.hasRemovalFailed }
+    private var isClosed: Bool {
+        exitState == .closed
     }
 
-    private var canSaveText: Bool {
-        firstPhoto.isSaved && !isClosed
+    private var failedPhoto: PhotoSave? {
+        photos.first { $0.status == .saveFailed || $0.status == .removalFailed }
+    }
+
+    private var status: SaveStatus {
+        SaveStatus(photos: photos.map(\.status), text: autosave.status)
     }
 
     public init(
-        firstPhoto: PhotoSave<PreparedPhoto>,
-        autosave: DraftAutosave,
+        firstPhoto: PhotoSave,
+        autosave: TextAutosave,
         onAddPhoto: @escaping () -> Void,
         onClose: @escaping () -> Void
     ) {
-        self.firstPhoto = firstPhoto
+        self.photos = [firstPhoto]
         self.autosave = autosave
         self.onAddPhoto = onAddPhoto
         self.onClose = onClose
-        firstPhoto.onSaved = { [weak self] in
-            self?.firstPhotoDidSave()
-        }
-        firstPhoto.onDiscarded = { [weak self] in
-            self?.close()
-        }
     }
 
     func startSaving() {
-        firstPhoto.start()
+        photos.forEach(start)
     }
 
-    public func addPhoto(_ photo: PhotoSave<PreparedPhoto>) {
+    public func addPhoto(_ photo: PhotoSave) {
         guard canAddPhoto else { return }
-        isHomeRequested = false
-        additionalPhotos.append(photo)
-        photo.onSaved = { [weak self] in
-            self?.continueGoingHome()
-        }
-        photo.onDiscarded = { [weak self] in
-            self?.close()
-        }
-        photo.start()
+        send(.photoAdded)
+        photos.append(photo)
+        start(photo)
     }
 
-    func tryAgain() {
-        guard !isClosed else { return }
-        if let failedPhoto {
-            failedPhoto.tryAgain()
-        } else if canSaveText && hasTextSaveFailed {
-            retryTextSave()
-        }
+    private func start(_ photo: PhotoSave) {
+        photo.start { [weak self] in self?.photoDidFinish() }
+    }
+
+    private func photoDidFinish() {
+        photos.removeAll(where: \.isDiscarded)
+        send(.saveStatusChanged)
     }
 
     func goHome() {
-        guard !isClosed else { return }
-        isHomeRequested = true
-        failedPhoto?.tryAgain()
-        continueGoingHome()
+        send(.homePressed)
+    }
+
+    func tryAgain() {
+        send(.tryAgainPressed)
+    }
+
+    func discardPressed() {
+        send(.discardPressed)
+    }
+
+    func discardCancelled() {
+        send(.discardCancelled)
+    }
+
+    func discardConfirmed(_ content: UnsavedContent) {
+        send(.discardConfirmed(content))
     }
 
     func persistTextChanges() {
-        guard canSaveText else { return }
-        autosave.persistChanges(text)
+        guard !isClosed else { return }
+        autosave.persistChanges()
     }
 
     func requestPhoto() {
@@ -144,67 +125,26 @@ public final class TraceViewModel<PreparedPhoto: Sendable> {
         onAddPhoto()
     }
 
-    func requestLeave() {
-        isConfirmingLeave = canLeave
+    private func send(_ event: TraceScreenExitState.Event) {
+        let transition = exitState.transition(after: event, status: status)
+        exitState = transition.state
+        guard !transition.effects.isEmpty else { return }
+        transition.effects.forEach(run)
+        send(.saveStatusChanged)
     }
 
-    func stay() {
-        isConfirmingLeave = false
-        isHomeRequested = false
-    }
-
-    func leaveWithoutSaving() {
-        isConfirmingLeave = false
-        guard canLeave else { return }
-        if let failedPhoto = photos.first(where: \.hasSaveFailed) {
-            failedPhoto.discard()
-        } else {
-            close()
+    private func run(_ effect: TraceScreenExitState.Effect) {
+        switch effect {
+        case .saveText:
+            autosave.saveChanges()
+        case .retryPhoto:
+            failedPhoto?.tryAgain()
+        case .discardText:
+            autosave.discardChanges()
+        case .discardPhoto:
+            failedPhoto?.discard()
+        case .close:
+            onClose()
         }
-    }
-
-    private func firstPhotoDidSave() {
-        if isHomeRequested {
-            continueGoingHome()
-        } else {
-            autosave.persistChanges(text)
-        }
-    }
-
-    private func retryTextSave() {
-        if isHomeRequested {
-            continueGoingHome()
-        } else {
-            saveTextReportingFailure()
-        }
-    }
-
-    private func continueGoingHome() {
-        guard isHomeRequested, !isClosed else { return }
-        if firstPhoto.isSaved {
-            saveTextReportingFailure()
-        }
-        guard !hasTextSaveFailed, photos.allSatisfy(\.isSaved) else { return }
-        close()
-    }
-
-    private func saveTextReportingFailure() {
-        do {
-            try autosave.saveChanges(text)
-            hasTextSaveFailed = false
-        } catch {
-            hasTextSaveFailed = true
-        }
-    }
-
-    private func close() {
-        isClosed = true
-        autosave.cancelPendingSave()
-        onClose()
-    }
-
-    private func textDidChange() {
-        guard canSaveText else { return }
-        autosave.textDidChange(text)
     }
 }

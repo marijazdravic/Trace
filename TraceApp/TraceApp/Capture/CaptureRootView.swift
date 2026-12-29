@@ -9,47 +9,87 @@ import SwiftUI
 import TraceiOS
 
 struct CaptureRootView: View {
-    private static let cameraErrorMessage: LocalizedStringKey = "The camera isn't available."
-
-    @Bindable var navigation: CaptureNavigation
+    let navigation: CaptureNavigation
     let capture: CaptureView
     let retryDraftLoad: () -> Void
 
     var body: some View {
-        capture.sheet(item: $navigation.route) { route in
-            switch route {
-            case .text(let viewModel):
-                TextCaptureView(model: viewModel)
-            case .draftLoadFailure:
-                ContentUnavailableView {
-                    Label("Could not load your draft.", systemImage: "exclamationmark.triangle")
-                        .accessibilityIdentifier(AccessibilityID.draftLoadErrorMessage)
-                } actions: {
-                    Button("Try again", action: retryDraftLoad)
-                        .accessibilityIdentifier(AccessibilityID.retryButton)
-                    Button("Cancel", role: .cancel, action: navigation.dismiss)
-                        .accessibilityIdentifier(AccessibilityID.cancelButton)
-                }
-            }
+        capture
+            .sheet(item: destination(shownAs: .sheet), content: screen)
+            .fullScreenCover(item: destination(shownAs: .fullScreen), content: screen)
+            .cameraErrorAlert(isPresented: isShowingCameraError)
+    }
+
+    @ViewBuilder
+    private func screen(for destination: CaptureDestination) -> some View {
+        switch destination {
+        case .text(let viewModel):
+            TextCaptureView(model: viewModel)
+        case .draftLoadFailure:
+            draftLoadErrorView()
+        case .camera(let camera):
+            camera
+                .ignoresSafeArea()
+        case .trace(let trace):
+            trace
+        case .cameraError:
+            EmptyView()
         }
-        .fullScreenCover(item: $navigation.cover) { cover in
-            switch cover {
-            case .camera(let camera):
-                camera
-                    .ignoresSafeArea()
-            case .trace(let screen):
-                TraceView(model: screen.viewModel)
-                    .fullScreenCover(item: $navigation.cameraOverTrace) { cover in
-                        cover.camera
-                            .ignoresSafeArea()
-                    }
-                    .alert(Self.cameraErrorMessage, isPresented: $navigation.isShowingCameraErrorOverTrace) {
-                        Button("OK", role: .cancel) {}
-                    }
-            }
+    }
+
+    private func draftLoadErrorView() -> some View {
+        ContentUnavailableView {
+            Label("Something went wrong.", systemImage: "exclamationmark.triangle")
+                .accessibilityIdentifier(AccessibilityID.draftLoadErrorMessage)
+        } actions: {
+            Button("Try Again", action: retryDraftLoad)
+                .accessibilityIdentifier(AccessibilityID.retryButton)
+            Button("Cancel", role: .cancel, action: close)
+                .accessibilityIdentifier(AccessibilityID.cancelButton)
         }
-        .alert(Self.cameraErrorMessage, isPresented: $navigation.isShowingCameraError) {
-            Button("OK", role: .cancel) {}
+    }
+
+    private func close() {
+        navigation.destination = nil
+    }
+
+    private var isShowingCameraError: Binding<Bool> {
+        let cameraError = destination(shownAs: .alert)
+        return Binding(
+            get: { cameraError.wrappedValue != nil },
+            set: { isShown in
+                guard !isShown else { return }
+                cameraError.wrappedValue = nil
+            }
+        )
+    }
+
+    private func destination(shownAs presentation: Presentation) -> Binding<CaptureDestination?> {
+        Binding(
+            get: {
+                guard navigation.destination?.presentation == presentation else { return nil }
+                return navigation.destination
+            },
+            set: { newDestination in
+                guard newDestination == nil, navigation.destination?.presentation == presentation else { return }
+                close()
+            }
+        )
+    }
+}
+
+private enum Presentation {
+    case sheet
+    case fullScreen
+    case alert
+}
+
+private extension CaptureDestination {
+    var presentation: Presentation {
+        switch self {
+        case .text, .draftLoadFailure: .sheet
+        case .camera, .trace: .fullScreen
+        case .cameraError: .alert
         }
     }
 }

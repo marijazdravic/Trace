@@ -9,7 +9,7 @@ import Foundation
 import Synchronization
 import TraceCore
 
-nonisolated final class TraceScreenStoreSpy: TraceStore, BlockStore, PhotoStore, Sendable {
+nonisolated final class TraceScreenStoreSpy: TraceStore, PhotoStore, Sendable {
     struct BlockSnapshot: Equatable, Sendable {
         let id: UUID
         let createdAt: Date
@@ -19,7 +19,6 @@ nonisolated final class TraceScreenStoreSpy: TraceStore, BlockStore, PhotoStore,
     enum Message: Equatable, Sendable {
         case insertTrace(id: UUID, createdAt: Date, blocks: [BlockSnapshot])
         case insertPhoto(blockID: UUID, hasMainImage: Bool, hasThumbnail: Bool)
-        case retrieveTrace(containingBlockID: UUID)
         case deleteTrace(UUID)
         case insertBlock(BlockSnapshot, traceID: UUID)
         case updateText(String, blockID: UUID)
@@ -32,6 +31,7 @@ nonisolated final class TraceScreenStoreSpy: TraceStore, BlockStore, PhotoStore,
     }
 
     private let recorded = Mutex<[Message]>([])
+    private let succeeded = Mutex<[Message]>([])
     private let traceInsertFailures = Mutex<[Result<Void, Error>]>([])
     private let photoInsertFailures = Mutex<[Result<Void, Error>]>([])
 
@@ -56,6 +56,11 @@ nonisolated final class TraceScreenStoreSpy: TraceStore, BlockStore, PhotoStore,
             guard !results.isEmpty else { return }
             try results.removeFirst().get()
         }
+        succeeded.withLock { $0.append(message) }
+    }
+
+    func retrieve(traceWith id: UUID) throws -> LocalTrace? {
+        Self.traces(from: succeeded.withLock { $0 }).first { $0.id == id }
     }
 
     func retrieve() throws -> [LocalTrace] {
@@ -64,22 +69,18 @@ nonisolated final class TraceScreenStoreSpy: TraceStore, BlockStore, PhotoStore,
 
     func delete(traceWith id: UUID) throws {
         recorded.withLock { $0.append(.deleteTrace(id)) }
-    }
-
-    func retrieveTrace(containingBlockWith blockID: UUID) throws -> LocalTrace? {
-        recorded.withLock { messages in
-            messages.append(.retrieveTrace(containingBlockID: blockID))
-            return Self.traces(from: messages).first { $0.blocks.contains { $0.id == blockID } }
-        }
+        succeeded.withLock { $0.append(.deleteTrace(id)) }
     }
 
     func delete(blockWith id: UUID) throws {
         recorded.withLock { $0.append(.deleteBlock(id)) }
+        succeeded.withLock { $0.append(.deleteBlock(id)) }
     }
 
     func insert(_ block: LocalBlock, intoTraceWith traceID: UUID) throws {
         let message = Message.insertBlock(Self.snapshot(of: block), traceID: traceID)
         recorded.withLock { $0.append(message) }
+        succeeded.withLock { $0.append(message) }
     }
 
     func updateText(_ text: String, ofBlockWith blockID: UUID) throws {
@@ -108,7 +109,13 @@ nonisolated final class TraceScreenStoreSpy: TraceStore, BlockStore, PhotoStore,
                 guard let index = traces.firstIndex(where: { $0.id == traceID }) else { return }
                 let trace = traces[index]
                 traces[index] = LocalTrace(id: trace.id, createdAt: trace.createdAt, blocks: trace.blocks + [localBlock(from: block)])
-            default:
+            case let .deleteTrace(id):
+                traces.removeAll { $0.id == id }
+            case let .deleteBlock(id):
+                traces = traces.map { trace in
+                    LocalTrace(id: trace.id, createdAt: trace.createdAt, blocks: trace.blocks.filter { $0.id != id })
+                }
+            case .insertPhoto, .updateText:
                 return
             }
         }
