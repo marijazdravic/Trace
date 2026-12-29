@@ -71,7 +71,7 @@ struct RootViewComposerTests {
         store.draftResult = .failure(anyNSError())
         let capture = try makeCaptureView(store: store)
 
-        try capture.tapButton(withId: AccessibilityID.textOption)
+        try capture.tapButton(withId: CaptureView.AccessibilityID.textOption)
 
         #expect(store.messages == [.retrieveDraft])
         #expect(try capture.inspect().findAll(TextCaptureView.self).isEmpty)
@@ -84,7 +84,7 @@ struct RootViewComposerTests {
         let edit = "edited draft"
         store.draftResult = .success(storedDraft)
         let capture = try makeCaptureView(store: store)
-        try capture.tapButton(withId: AccessibilityID.textOption)
+        try capture.tapButton(withId: CaptureView.AccessibilityID.textOption)
         let editor = try capture.textEditor()
         try #require(editor.input() == storedDraft)
         try editor.setInput(edit)
@@ -99,7 +99,7 @@ struct RootViewComposerTests {
         let store = StoreSpy()
         store.draftResult = .success(storedDraft)
         let capture = try makeCaptureView(store: store)
-        try capture.tapButton(withId: AccessibilityID.textOption)
+        try capture.tapButton(withId: CaptureView.AccessibilityID.textOption)
         let editor = try capture.textEditor()
         try #require(editor.input() == storedDraft)
 
@@ -113,7 +113,7 @@ struct RootViewComposerTests {
         let store = StoreSpy()
         let textWithWhitespace = "  first idea\nsecond idea  "
         let capture = try makeCaptureView(store: store)
-        try capture.tapButton(withId: AccessibilityID.textOption)
+        try capture.tapButton(withId: CaptureView.AccessibilityID.textOption)
         let editor = try capture.textEditor()
         try #require(editor.input().isEmpty)
         try editor.setInput(textWithWhitespace)
@@ -127,7 +127,7 @@ struct RootViewComposerTests {
     func usePhotoButtonAction_savesTheNewTraceAndItsPhoto() throws {
         let store = StoreSpy()
         let capture = try makeCaptureView(store: store)
-        try capture.tapButton(withId: AccessibilityID.photoOption)
+        try capture.tapButton(withId: CaptureView.AccessibilityID.photoOption)
 
         try capture.inspect().find(CameraView.self).actualView().makeCoordinator().imagePickerController(
             UIImagePickerController(),
@@ -143,7 +143,7 @@ struct RootViewComposerTests {
         let scheduler = TestScheduler()
         let store = StoreSpy()
         let capture = try makeCaptureView(store: store, scheduler: scheduler)
-        try capture.tapButton(withId: AccessibilityID.textOption)
+        try capture.tapButton(withId: CaptureView.AccessibilityID.textOption)
 
         let text = "capture draft"
         try capture.textEditor().setInput(text)
@@ -159,7 +159,7 @@ struct RootViewComposerTests {
         let scheduler = TestScheduler()
         let store = StoreSpy()
         let capture = try makeCaptureView(store: store, scheduler: scheduler)
-        try capture.tapButton(withId: AccessibilityID.photoOption)
+        try capture.tapButton(withId: CaptureView.AccessibilityID.photoOption)
         try capture.inspect().find(CameraView.self).actualView().makeCoordinator().imagePickerController(
             UIImagePickerController(),
             didFinishPickingMediaWithInfo: [.originalImage: anyImage()]

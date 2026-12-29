@@ -24,7 +24,7 @@ struct CaptureViewComposerTests {
         
         expectTextCaptureScreen(isShown: false, in: sut)
         
-        try sut.tapButton(withId: AccessibilityID.textOption)
+        try sut.tapButton(withId: CaptureView.AccessibilityID.textOption)
         
         expectTextCaptureScreen(isShown: true, in: sut)
     }
@@ -34,7 +34,7 @@ struct CaptureViewComposerTests {
         let draft = anyText()
         let sut = makeSUT(loadDraft: { draft })
 
-        try sut.tapButton(withId: AccessibilityID.textOption)
+        try sut.tapButton(withId: CaptureView.AccessibilityID.textOption)
 
         #expect(try sut.textEditor().input() == draft)
     }
@@ -43,7 +43,7 @@ struct CaptureViewComposerTests {
     func textButtonAction_displaysEmptyEditorWhenNoDraftExists() throws {
         let sut = makeSUT(loadDraft: { nil })
 
-        try sut.tapButton(withId: AccessibilityID.textOption)
+        try sut.tapButton(withId: CaptureView.AccessibilityID.textOption)
 
         #expect(try sut.textEditor().input().isEmpty)
     }
@@ -64,12 +64,12 @@ struct CaptureViewComposerTests {
     func textButtonAction_reloadsDraftWhenReopeningEditor() throws {
         var draft = anyText()
         let sut = makeSUT(loadDraft: { draft })
-        try sut.tapButton(withId: AccessibilityID.textOption)
+        try sut.tapButton(withId: CaptureView.AccessibilityID.textOption)
         try #require(sut.textEditor().input() == draft)
         try sut.tapButton(withId: AccessibilityID.doneButton)
 
         draft = "another draft"
-        try sut.tapButton(withId: AccessibilityID.textOption)
+        try sut.tapButton(withId: CaptureView.AccessibilityID.textOption)
 
         #expect(try sut.textEditor().input() == draft)
     }
@@ -83,7 +83,7 @@ struct CaptureViewComposerTests {
             if attempts == 1 { throw anyNSError() }
             return draft
         })
-        try sut.tapButton(withId: AccessibilityID.textOption)
+        try sut.tapButton(withId: CaptureView.AccessibilityID.textOption)
         try #require(attempts == 1)
 
         try sut.tapButton(withId: AccessibilityID.retryButton)
@@ -96,7 +96,7 @@ struct CaptureViewComposerTests {
     func textButtonAction_showsErrorWithTryAgainAndCancelWhenTextCannotBeLoaded() throws {
         let sut = makeSUT(loadDraft: { throw anyNSError() })
 
-        try sut.tapButton(withId: AccessibilityID.textOption)
+        try sut.tapButton(withId: CaptureView.AccessibilityID.textOption)
 
         _ = try sut.inspect().find(text: "Something went wrong.")
         #expect(try sut.buttonTitle(withId: AccessibilityID.retryButton) == tryAgainButtonTitle)
@@ -110,7 +110,7 @@ struct CaptureViewComposerTests {
             attempts += 1
             throw anyNSError()
         })
-        try sut.tapButton(withId: AccessibilityID.textOption)
+        try sut.tapButton(withId: CaptureView.AccessibilityID.textOption)
         _ = try sut.inspect().find(viewWithAccessibilityIdentifier: AccessibilityID.draftLoadErrorMessage)
 
         try sut.tapButton(withId: AccessibilityID.cancelButton)
@@ -126,7 +126,7 @@ struct CaptureViewComposerTests {
     func onDisappear_requestsDraftSaveWithTypedText() throws {
         var savedDrafts = [String]()
         let sut = makeSUT(saveDraft: { savedDrafts.append($0.text) })
-        try sut.tapButton(withId: AccessibilityID.textOption)
+        try sut.tapButton(withId: CaptureView.AccessibilityID.textOption)
         try sut.typeText(anyText())
 
         try sut.callTextCaptureOnDisappear()
@@ -138,7 +138,7 @@ struct CaptureViewComposerTests {
     func clearText_requestsDraftDiscard() throws {
         var discardCount = 0
         let sut = makeSUT(loadDraft: { anyText() }, discardDraft: { discardCount += 1 })
-        try sut.tapButton(withId: AccessibilityID.textOption)
+        try sut.tapButton(withId: CaptureView.AccessibilityID.textOption)
         try #require(discardCount == 0)
 
         try sut.typeText(emptyText())
@@ -149,7 +149,7 @@ struct CaptureViewComposerTests {
     @Test
     func doneButtonAction_closesTheTextEditor() throws {
         let sut = makeSUT()
-        try sut.tapButton(withId: AccessibilityID.textOption)
+        try sut.tapButton(withId: CaptureView.AccessibilityID.textOption)
         try sut.typeText(anyText())
         
         try sut.tapButton(withId: AccessibilityID.doneButton)
@@ -161,7 +161,7 @@ struct CaptureViewComposerTests {
     func doneButtonAction_savesTheTraceWithTypedText() throws {
         var savedTraces = [Trace]()
         let sut = makeSUT(save: { savedTraces.append($0) })
-        try sut.tapButton(withId: AccessibilityID.textOption)
+        try sut.tapButton(withId: CaptureView.AccessibilityID.textOption)
         try sut.typeText(anyText())
         
         try sut.tapButton(withId: AccessibilityID.doneButton)
@@ -179,7 +179,7 @@ struct CaptureViewComposerTests {
             if requestedTraces.count == 1 { throw anyNSError() }
         })
         let editedText = "an edited text"
-        try sut.tapButton(withId: AccessibilityID.textOption)
+        try sut.tapButton(withId: CaptureView.AccessibilityID.textOption)
         try sut.typeText(anyText())
         try sut.tapButton(withId: AccessibilityID.doneButton)
         let first = try #require(requestedTraces.first)
@@ -193,7 +193,7 @@ struct CaptureViewComposerTests {
     @Test
     func doneButtonAction_keepsTheTextEditorOpenWhenSavingFails() throws {
         let sut = makeSUT(save: { _ in throw anyNSError() })
-        try sut.tapButton(withId: AccessibilityID.textOption)
+        try sut.tapButton(withId: CaptureView.AccessibilityID.textOption)
         try sut.typeText(anyText())
 
         try sut.tapButton(withId: AccessibilityID.doneButton)
@@ -208,7 +208,7 @@ struct CaptureViewComposerTests {
         do {
             let sut = makeSUT()
             weakNavigation = sut.navigation
-            try sut.tapButton(withId: AccessibilityID.textOption)
+            try sut.tapButton(withId: CaptureView.AccessibilityID.textOption)
         }
 
         #expect(weakNavigation == nil)
@@ -221,7 +221,7 @@ struct CaptureViewComposerTests {
         let sut = makeSUT(cameraAccess: { .authorized })
         expectCamera(isShown: false, in: sut)
 
-        try sut.tapButton(withId: AccessibilityID.photoOption)
+        try sut.tapButton(withId: CaptureView.AccessibilityID.photoOption)
 
         expectCamera(isShown: true, in: sut)
     }
@@ -231,7 +231,7 @@ struct CaptureViewComposerTests {
         var accessAnswers = [@MainActor (Bool) -> Void]()
         let sut = makeSUT(cameraAccess: { .notDetermined }, requestCameraAccess: { accessAnswers.append($0) })
 
-        try sut.tapButton(withId: AccessibilityID.photoOption)
+        try sut.tapButton(withId: CaptureView.AccessibilityID.photoOption)
         try #require(accessAnswers.count == 1)
         expectCamera(isShown: false, in: sut)
 
@@ -243,7 +243,7 @@ struct CaptureViewComposerTests {
     func cameraAccessRefusedOnFirstRequest_keepsCaptureScreenOpenWithoutError() throws {
         var accessAnswers = [@MainActor (Bool) -> Void]()
         let sut = makeSUT(cameraAccess: { .notDetermined }, requestCameraAccess: { accessAnswers.append($0) })
-        try sut.tapButton(withId: AccessibilityID.photoOption)
+        try sut.tapButton(withId: CaptureView.AccessibilityID.photoOption)
         try #require(accessAnswers.count == 1)
 
         accessAnswers[0](false)
@@ -256,7 +256,7 @@ struct CaptureViewComposerTests {
     func photoButtonAction_showsCameraErrorWithoutCameraAccess(access: CameraAccess) throws {
         let sut = makeSUT(cameraAccess: { access })
 
-        try sut.tapButton(withId: AccessibilityID.photoOption)
+        try sut.tapButton(withId: CaptureView.AccessibilityID.photoOption)
 
         expectCamera(isShown: false, in: sut)
         #expect(sut.cameraErrorMessage() == cameraErrorMessage)
@@ -267,7 +267,7 @@ struct CaptureViewComposerTests {
         var savedTraces = [Trace]()
         let traceStore = TraceScreenStoreSpy()
         let sut = makeSUT(save: { savedTraces.append($0) }, traceStore: traceStore)
-        try sut.tapButton(withId: AccessibilityID.photoOption)
+        try sut.tapButton(withId: CaptureView.AccessibilityID.photoOption)
 
         try sut.camera().makeCoordinator().imagePickerControllerDidCancel(UIImagePickerController())
 
@@ -284,7 +284,7 @@ struct CaptureViewComposerTests {
             saveDraft: { _ in draftRequestCount += 1 },
             discardDraft: { draftRequestCount += 1 }
         )
-        try sut.tapButton(withId: AccessibilityID.photoOption)
+        try sut.tapButton(withId: CaptureView.AccessibilityID.photoOption)
 
         try sut.camera().makeCoordinator().imagePickerController(
             UIImagePickerController(),
@@ -299,7 +299,7 @@ struct CaptureViewComposerTests {
     @Test
     func homeButtonAction_closesTheTraceScreenAfterThePhotoIsSaved() throws {
         let sut = makeSUT()
-        try sut.tapButton(withId: AccessibilityID.photoOption)
+        try sut.tapButton(withId: CaptureView.AccessibilityID.photoOption)
         try sut.usePhoto(anyImage())
         try sut.callTraceScreenOnAppear()
 
@@ -311,7 +311,7 @@ struct CaptureViewComposerTests {
     @Test
     func addPhotoButtonAction_opensTheCameraOverTheTraceScreen() throws {
         let sut = makeSUT()
-        try sut.tapButton(withId: AccessibilityID.photoOption)
+        try sut.tapButton(withId: CaptureView.AccessibilityID.photoOption)
         try sut.usePhoto(anyImage())
         try sut.callTraceScreenOnAppear()
         expectCamera(isShown: false, in: sut)
@@ -326,7 +326,7 @@ struct CaptureViewComposerTests {
     func cancelButtonAction_returnsToTheSameTraceWithoutAddingAPhoto() throws {
         let store = TraceScreenStoreSpy()
         let sut = makeSUT(traceStore: store)
-        try sut.tapButton(withId: AccessibilityID.photoOption)
+        try sut.tapButton(withId: CaptureView.AccessibilityID.photoOption)
         try sut.usePhoto(anyImage())
         try sut.callTraceScreenOnAppear()
         try sut.tapButton(withId: AccessibilityID.addPhotoButton)
@@ -343,7 +343,7 @@ struct CaptureViewComposerTests {
     func usePhotoButtonAction_addsThePhotoToTheSameTrace() throws {
         let store = TraceScreenStoreSpy()
         let sut = makeSUT(traceStore: store)
-        try sut.tapButton(withId: AccessibilityID.photoOption)
+        try sut.tapButton(withId: CaptureView.AccessibilityID.photoOption)
         try sut.usePhoto(anyImage())
         try sut.callTraceScreenOnAppear()
         try sut.tapButton(withId: AccessibilityID.addPhotoButton)
@@ -362,7 +362,7 @@ struct CaptureViewComposerTests {
     func addPhotoButtonAction_showsTheCameraErrorWhenAccessIsUnavailable(access: CameraAccess) throws {
         var currentAccess = CameraAccess.authorized
         let sut = makeSUT(cameraAccess: { currentAccess })
-        try sut.tapButton(withId: AccessibilityID.photoOption)
+        try sut.tapButton(withId: CaptureView.AccessibilityID.photoOption)
         try sut.usePhoto(anyImage())
         try sut.callTraceScreenOnAppear()
         currentAccess = access
@@ -378,7 +378,7 @@ struct CaptureViewComposerTests {
         var currentAccess = CameraAccess.authorized
         var accessAnswers = [@MainActor (Bool) -> Void]()
         let sut = makeSUT(cameraAccess: { currentAccess }, requestCameraAccess: { accessAnswers.append($0) })
-        try sut.tapButton(withId: AccessibilityID.photoOption)
+        try sut.tapButton(withId: CaptureView.AccessibilityID.photoOption)
         try sut.usePhoto(anyImage())
         try sut.callTraceScreenOnAppear()
         currentAccess = .notDetermined
@@ -397,7 +397,7 @@ struct CaptureViewComposerTests {
         weak var weakImage: UIImage?
         weak var weakViewModel: TraceViewModel<Image>?
         let sut = makeSUT()
-        try sut.tapButton(withId: AccessibilityID.photoOption)
+        try sut.tapButton(withId: CaptureView.AccessibilityID.photoOption)
         do {
             let image = anyImage()
             weakImage = image

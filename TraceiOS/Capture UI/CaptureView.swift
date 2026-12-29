@@ -9,6 +9,12 @@ import Foundation
 import SwiftUI
 
 public struct CaptureView: View {
+    public enum AccessibilityID {
+        public static let photoOption = "photoOption"
+        public static let textOption = "textOption"
+        public static let collectionOption = "collectionOption"
+    }
+
     private let onTextTap: () -> Void
     private let onPhotoTap: () -> Void
     private let onCollectionTap: () -> Void
