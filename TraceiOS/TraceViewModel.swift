@@ -126,9 +126,10 @@ public final class TraceViewModel {
     }
 
     private func send(_ event: Leaving.Event) {
-        let effects = leaving.reduce(event, status: status)
-        guard !effects.isEmpty else { return }
-        effects.forEach(run)
+        let transition = leaving.transition(after: event, status: status)
+        leaving = transition.state
+        guard !transition.effects.isEmpty else { return }
+        transition.effects.forEach(run)
         send(.saveStatusChanged)
     }
 

@@ -31,43 +31,39 @@ enum Leaving: Equatable {
         case close
     }
 
-    mutating func reduce(_ event: Event, status: SaveStatus) -> [Effect] {
+    typealias Transition = (state: Leaving, effects: [Effect])
+
+    func transition(after event: Event, status: SaveStatus) -> Transition {
         switch (self, event) {
         case (.closed, _):
-            return []
+            (self, [])
         case (_, .homePressed), (.homeFailed, .tryAgainPressed):
-            self = .goingHome
-            return [.saveText, .retryPhoto]
+            (.goingHome, [.saveText, .retryPhoto])
         case (_, .tryAgainPressed):
-            return [.saveText, .retryPhoto]
+            (self, [.saveText, .retryPhoto])
         case (_, .discardPressed):
-            self = status.contentToDiscard.map(Leaving.confirmingDiscard) ?? self
-            return []
+            (status.contentToDiscard.map(Leaving.confirmingDiscard) ?? self, [])
         case let (_, .discardConfirmed(content)):
-            self = .goingHome
-            return content.discarding
+            (.goingHome, content.discarding)
         case (.confirmingDiscard, .discardCancelled), (.homeFailed, .textEdited), (_, .photoAdded):
-            self = .open
-            return []
+            (.open, [])
         case (.goingHome, .saveStatusChanged):
-            return continueHome(with: status)
+            transitionWhileGoingHome(with: status)
         case (_, .discardCancelled), (_, .textEdited), (_, .saveStatusChanged):
-            return []
+            (self, [])
         }
     }
 
-    private mutating func continueHome(with status: SaveStatus) -> [Effect] {
+    private func transitionWhileGoingHome(with status: SaveStatus) -> Transition {
         switch (status.photo, status.text) {
         case (_, .unsaved):
-            return [.saveText]
+            (self, [.saveText])
         case (_, .saveFailed), (.saveFailed, _), (.removalFailed, _):
-            self = .homeFailed
-            return []
+            (.homeFailed, [])
         case (.saving, .saved):
-            return []
+            (self, [])
         case (.saved, .saved):
-            self = .closed
-            return [.close]
+            (.closed, [.close])
         }
     }
 }

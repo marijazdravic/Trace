@@ -133,11 +133,9 @@ struct LeavingTests {
         effects expectedEffects: [Leaving.Effect],
         sourceLocation: SourceLocation = #_sourceLocation
     ) {
-        var leaving = state
+        let transition = state.transition(after: event, status: status)
 
-        let effects = leaving.reduce(event, status: status)
-
-        #expect(leaving == expectedState, sourceLocation: sourceLocation)
-        #expect(effects == expectedEffects, sourceLocation: sourceLocation)
+        #expect(transition.state == expectedState, sourceLocation: sourceLocation)
+        #expect(transition.effects == expectedEffects, sourceLocation: sourceLocation)
     }
 }
