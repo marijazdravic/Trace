@@ -10,20 +10,10 @@ import TraceCore
 enum TextAutosavePolicy {
     private static let maximumAutosaveDelay: Duration = .seconds(30)
 
-    enum EditAction {
-        case scheduleSave(TextContent)
-        case discard
-    }
-
     enum Change {
         case save(TextContent)
         case discard
         case none
-    }
-
-    static func action(forEditedText text: String) -> EditAction {
-        guard let content = TextContent(text) else { return .discard }
-        return .scheduleSave(content)
     }
 
     static func hasReachedMaximumAutosaveDelay(

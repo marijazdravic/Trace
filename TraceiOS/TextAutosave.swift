@@ -41,12 +41,14 @@ public final class TextAutosave {
     func textDidChange(_ text: String) {
         cancelPendingSave()
 
-        switch TextAutosavePolicy.action(forEditedText: text) {
-        case let .scheduleSave(content):
+        switch TextAutosavePolicy.change(for: TextContent(text), lastSavedText: lastSavedText) {
+        case let .save(content):
             saveNowOrScheduleSave(content)
         case .discard:
             firstUnsavedEdit = nil
             autosave(discardSavedText)
+        case .none:
+            firstUnsavedEdit = nil
         }
     }
 
