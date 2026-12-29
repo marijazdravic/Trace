@@ -11,6 +11,11 @@ import TraceCore
 import TraceStorage
 
 struct SwiftDataTraceContentStoreTests {
+    private let firstBlockText = "first"
+    private let lastBlockText = "last"
+    private let originalText = "old text"
+    private let replacementText = "new text"
+
     @Test
     func deleteBlock_changesNothingForAnUnknownBlock() throws {
         let sut = try makeSUT()
@@ -25,9 +30,9 @@ struct SwiftDataTraceContentStoreTests {
     @Test
     func deleteBlock_removesOnlyThatBlockAndKeepsTheOrderOfTheRest() throws {
         let sut = try makeSUT()
-        let first = anyLocalTextBlock(text: "first")
+        let first = anyLocalTextBlock(text: firstBlockText)
         let blockToDelete = anyLocalPhotoBlock()
-        let last = anyLocalTextBlock(text: "last")
+        let last = anyLocalTextBlock(text: lastBlockText)
         let trace = anyLocalTrace(blocks: [first, blockToDelete, last])
         let otherTrace = anyLocalTrace()
         try sut.insert(trace)
@@ -59,7 +64,7 @@ struct SwiftDataTraceContentStoreTests {
                 try sut.insert(anyLocalPhotoBlock(), intoTraceWith: trace.id)
             }
             #expect(throws: anyNSError()) {
-                try sut.updateText("new text", ofBlockWith: trace.blocks[0].id)
+                try sut.updateText(replacementText, ofBlockWith: trace.blocks[0].id)
             }
         }
     }
@@ -117,9 +122,9 @@ struct SwiftDataTraceContentStoreTests {
     @Test
     func insert_appendsAfterTheLastBlockWhenEarlierBlocksWereDeleted() throws {
         let sut = try makeSUT()
-        let first = anyLocalTextBlock(text: "first")
+        let first = anyLocalTextBlock(text: firstBlockText)
         let second = anyLocalPhotoBlock()
-        let last = anyLocalTextBlock(text: "last")
+        let last = anyLocalTextBlock(text: lastBlockText)
         let trace = anyLocalTrace(blocks: [first, second, last])
         let newBlock = anyLocalPhotoBlock()
         try sut.insert(trace)
@@ -176,7 +181,7 @@ struct SwiftDataTraceContentStoreTests {
         try sut.insert(trace)
 
         #expect(throws: TraceStoreError.textBlockNotFound) {
-            try sut.updateText("new text", ofBlockWith: UUID())
+            try sut.updateText(replacementText, ofBlockWith: UUID())
         }
         #expect(try sut.retrieve() == [trace])
     }
@@ -189,7 +194,7 @@ struct SwiftDataTraceContentStoreTests {
         try sut.insert(trace)
 
         #expect(throws: TraceStoreError.textBlockNotFound) {
-            try sut.updateText("new text", ofBlockWith: photoBlock.id)
+            try sut.updateText(replacementText, ofBlockWith: photoBlock.id)
         }
         #expect(try sut.retrieve() == [trace])
     }
@@ -198,34 +203,34 @@ struct SwiftDataTraceContentStoreTests {
     func updateText_replacesTheTextAndKeepsIDDateAndOrder() throws {
         let sut = try makeSUT()
         let first = anyLocalPhotoBlock()
-        let textBlock = anyLocalTextBlock(text: "old text", createdAt: Date(timeIntervalSince1970: 1_700_000_005))
-        let last = anyLocalTextBlock(text: "last")
+        let textBlock = anyLocalTextBlock(text: originalText, createdAt: Date(timeIntervalSince1970: 1_700_000_005))
+        let last = anyLocalTextBlock(text: lastBlockText)
         let trace = anyLocalTrace(blocks: [first, textBlock, last])
         try sut.insert(trace)
 
-        try sut.updateText("new text", ofBlockWith: textBlock.id)
+        try sut.updateText(replacementText, ofBlockWith: textBlock.id)
 
-        let updatedTextBlock = anyLocalTextBlock(id: textBlock.id, text: "new text", createdAt: textBlock.createdAt)
+        let updatedTextBlock = anyLocalTextBlock(id: textBlock.id, text: replacementText, createdAt: textBlock.createdAt)
         #expect(try sut.retrieve() == [anyLocalTrace(id: trace.id, createdAt: trace.createdAt, blocks: [first, updatedTextBlock, last])])
     }
 
     @Test
     func updateText_changesNothingOnSaveErrorAndAllowsRetry() throws {
         let sut = try makeSUT()
-        let textBlock = anyLocalTextBlock(text: "old text")
+        let textBlock = anyLocalTextBlock(text: originalText)
         let trace = anyLocalTrace(blocks: [textBlock])
         try sut.insert(trace)
 
         withFailingSave {
             #expect(throws: anyNSError()) {
-                try sut.updateText("new text", ofBlockWith: textBlock.id)
+                try sut.updateText(replacementText, ofBlockWith: textBlock.id)
             }
         }
         #expect(try sut.retrieve() == [trace])
 
-        try sut.updateText("new text", ofBlockWith: textBlock.id)
+        try sut.updateText(replacementText, ofBlockWith: textBlock.id)
 
-        let updatedTextBlock = anyLocalTextBlock(id: textBlock.id, text: "new text", createdAt: textBlock.createdAt)
+        let updatedTextBlock = anyLocalTextBlock(id: textBlock.id, text: replacementText, createdAt: textBlock.createdAt)
         #expect(try sut.retrieve() == [anyLocalTrace(id: trace.id, createdAt: trace.createdAt, blocks: [updatedTextBlock])])
     }
 
