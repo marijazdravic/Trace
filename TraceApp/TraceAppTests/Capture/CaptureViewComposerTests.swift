@@ -66,7 +66,7 @@ struct CaptureViewComposerTests {
         let sut = makeSUT(loadDraft: { draft })
         try sut.tapButton(withId: CaptureView.AccessibilityID.textOption)
         try #require(sut.textEditor().input() == draft)
-        try sut.tapButton(withId: AccessibilityID.doneButton)
+        try sut.tapButton(withId: TextCaptureView.AccessibilityID.doneButton)
 
         draft = "another draft"
         try sut.tapButton(withId: CaptureView.AccessibilityID.textOption)
@@ -152,7 +152,7 @@ struct CaptureViewComposerTests {
         try sut.tapButton(withId: CaptureView.AccessibilityID.textOption)
         try sut.typeText(anyText())
         
-        try sut.tapButton(withId: AccessibilityID.doneButton)
+        try sut.tapButton(withId: TextCaptureView.AccessibilityID.doneButton)
         
         expectTextCaptureScreen(isShown: false, in: sut)
     }
@@ -164,7 +164,7 @@ struct CaptureViewComposerTests {
         try sut.tapButton(withId: CaptureView.AccessibilityID.textOption)
         try sut.typeText(anyText())
         
-        try sut.tapButton(withId: AccessibilityID.doneButton)
+        try sut.tapButton(withId: TextCaptureView.AccessibilityID.doneButton)
         
         #expect(savedTraces.count == 1)
         #expect(savedTraces.first?.firstText == anyText())
@@ -181,11 +181,11 @@ struct CaptureViewComposerTests {
         let editedText = "an edited text"
         try sut.tapButton(withId: CaptureView.AccessibilityID.textOption)
         try sut.typeText(anyText())
-        try sut.tapButton(withId: AccessibilityID.doneButton)
+        try sut.tapButton(withId: TextCaptureView.AccessibilityID.doneButton)
         let first = try #require(requestedTraces.first)
 
         try sut.typeText(editedText)
-        try sut.tapButton(withId: AccessibilityID.doneButton)
+        try sut.tapButton(withId: TextCaptureView.AccessibilityID.doneButton)
 
         #expect(requestedTraces == [first, try first.replacingText(with: editedText)])
     }
@@ -196,7 +196,7 @@ struct CaptureViewComposerTests {
         try sut.tapButton(withId: CaptureView.AccessibilityID.textOption)
         try sut.typeText(anyText())
 
-        try sut.tapButton(withId: AccessibilityID.doneButton)
+        try sut.tapButton(withId: TextCaptureView.AccessibilityID.doneButton)
 
         expectTextCaptureScreen(isShown: true, in: sut)
     }

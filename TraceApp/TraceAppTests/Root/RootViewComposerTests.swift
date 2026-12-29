@@ -89,7 +89,7 @@ struct RootViewComposerTests {
         try #require(editor.input() == storedDraft)
         try editor.setInput(edit)
 
-        try capture.tapButton(withId: AccessibilityID.doneButton)
+        try capture.tapButton(withId: TextCaptureView.AccessibilityID.doneButton)
 
         #expect(store.messages == [.retrieveDraft, .insertTraceAndDiscardDraft(texts: [edit])])
     }

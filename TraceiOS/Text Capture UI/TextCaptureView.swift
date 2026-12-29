@@ -9,6 +9,12 @@ import SwiftUI
 import TraceCore
 
 public struct TextCaptureView: View {
+    public enum AccessibilityID {
+        public static let textEditor = "textEditor"
+        public static let doneButton = "doneButton"
+        public static let errorMessage = "errorMessage"
+    }
+
     @Bindable private var model: TextCaptureViewModel
     @Environment(\.scenePhase) private var scenePhase
 
