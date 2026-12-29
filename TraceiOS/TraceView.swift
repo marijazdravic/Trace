@@ -16,11 +16,15 @@ public struct TraceView: View {
     }
 
     private var discardButtonTitle: LocalizedStringKey {
-        model.hasUnsavedPhoto ? "Discard Photo" : "Discard Changes"
+        discardsPhoto ? "Discard Photo" : "Discard Changes"
     }
 
     private var discardConfirmationTitle: LocalizedStringKey {
-        model.hasUnsavedPhoto ? "Discard Photo?" : "Discard Changes?"
+        discardsPhoto ? "Discard Photo?" : "Discard Changes?"
+    }
+
+    private var discardsPhoto: Bool {
+        model.unsavedContent?.includesPhoto ?? false
     }
 
     public var body: some View {
@@ -54,7 +58,7 @@ public struct TraceView: View {
                 Button("Try Again", action: model.tryAgain)
                     .accessibilityIdentifier(AccessibilityID.retryButton)
 
-                if model.canLeave {
+                if model.unsavedContent != nil {
                     Button(discardButtonTitle, action: model.requestLeave)
                         .accessibilityIdentifier(AccessibilityID.leaveButton)
                 }

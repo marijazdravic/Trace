@@ -61,27 +61,26 @@ public final class TraceViewModel {
         set { if !newValue { stay() } }
     }
 
-    var canLeave: Bool {
-        guard !isClosed else { return false }
-        let unsavedPhotos = photos.filter { !$0.isSaved }
-        guard unsavedPhotos.isEmpty else {
-            return unsavedPhotos.allSatisfy(\.hasSaveFailed)
+    var unsavedContent: UnsavedContent? {
+        guard !isClosed else { return nil }
+        if firstPhoto.hasSaveFailed {
+            return TextContent(text) == nil ? .photo : .photoAndText
         }
-        return autosave.hasSaveFailed
-    }
-
-    var hasUnsavedPhoto: Bool {
-        photos.contains { !$0.isSaved }
+        if additionalPhotos.contains(where: \.hasSaveFailed) {
+            return autosave.hasUnsavedChanges(text) ? .newPhotoAndText : .newPhoto
+        }
+        guard !hasUnsavedPhoto else { return nil }
+        return autosave.hasSaveFailed ? .text : nil
     }
 
     var leaveWarning: String {
-        guard firstPhoto.isSaved else {
-            return TextContent(text) == nil ? Self.unsavedPhotoWarning : Self.unsavedPhotoAndTextWarning
+        switch unsavedContent {
+        case .photo: Self.unsavedPhotoWarning
+        case .photoAndText: Self.unsavedPhotoAndTextWarning
+        case .newPhoto: Self.unsavedNewPhotoWarning
+        case .newPhotoAndText: Self.unsavedNewPhotoAndTextWarning
+        case .text, nil: Self.unsavedTextWarning
         }
-        if additionalPhotos.contains(where: \.hasSaveFailed) {
-            return autosave.hasUnsavedChanges(text) ? Self.unsavedNewPhotoAndTextWarning : Self.unsavedNewPhotoWarning
-        }
-        return Self.unsavedTextWarning
     }
 
     var canAddPhoto: Bool {
@@ -90,6 +89,10 @@ public final class TraceViewModel {
 
     private var isClosed: Bool {
         screenState == .closed
+    }
+
+    private var hasUnsavedPhoto: Bool {
+        photos.contains { !$0.isSaved }
     }
 
     private var failedPhoto: PhotoSave? {
@@ -173,7 +176,7 @@ public final class TraceViewModel {
     }
 
     func requestLeave() {
-        guard canLeave else { return }
+        guard unsavedContent != nil else { return }
         screenState = .confirmingLeave
     }
 
