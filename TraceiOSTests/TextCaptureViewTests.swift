@@ -74,6 +74,18 @@ struct TextCaptureViewTests {
     }
 
     @Test
+    func doneButtonAction_savesTheSameTextWhenRetried() throws {
+        let (sut, spy, _) = makeSUT()
+        spy.traceSaveResults = [.failure(anyNSError()), .success(())]
+        try sut.textEditorAddText(anyText())
+        try sut.tapDone()
+
+        try sut.tapDone()
+
+        #expect(spy.messages == [.save(anyText()), .save(anyText()), .close])
+    }
+
+    @Test
     func doneButtonAction_savesTheEditedTextWhenRetried() throws {
         let (sut, spy, _) = makeSUT()
         spy.traceSaveResults = [.failure(anyNSError()), .success(())]
