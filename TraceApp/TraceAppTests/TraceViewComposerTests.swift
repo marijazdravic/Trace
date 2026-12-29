@@ -14,6 +14,8 @@ import ViewInspector
 @testable import TraceApp
 
 struct TraceViewComposerTests {
+    private let firstText = "first"
+    private let secondText = "second"
 
     @Test
     func appear_savesNewTraceWithOnePhotoBlockThenItsPreparedPhoto() throws {
@@ -74,9 +76,9 @@ struct TraceViewComposerTests {
             return
         }
 
-        try sut.textEditor().setInput("first")
+        try sut.textEditor().setInput(firstText)
         try sut.callOnDisappear()
-        try sut.textEditor().setInput("second")
+        try sut.textEditor().setInput(secondText)
         try sut.callOnDisappear()
         try sut.textEditor().setInput("")
 
@@ -86,10 +88,46 @@ struct TraceViewComposerTests {
             return
         }
         #expect(textMessages == [
-            .insertBlock(.init(id: textBlock.id, createdAt: textBlock.createdAt, text: "first"), traceID: traceID),
-            .updateText("second", blockID: textBlock.id),
+            .insertBlock(.init(id: textBlock.id, createdAt: textBlock.createdAt, text: firstText), traceID: traceID),
+            .updateText(secondText, blockID: textBlock.id),
             .deleteBlock(textBlock.id)
         ])
+    }
+
+    @Test
+    func textTypedAfterItsTraceWasRemoved_createsTheTraceAgain() throws {
+        let store = TraceScreenStoreSpy()
+        store.traceInsertResults = [.failure(anyNSError())]
+        let sut = makeSUT(store: store)
+        try sut.callOnAppear()
+        try sut.textEditor().setInput(firstText)
+        try sut.callOnDisappear()
+        try sut.textEditor().setInput("")
+
+        try sut.textEditor().setInput(secondText)
+        try sut.callOnDisappear()
+
+        #expect(store.messages.last?.isTraceInsert == true)
+    }
+
+    @Test
+    func discardPhotoButtonAction_removesTheTraceWhenItsTextWasAlreadyRemoved() throws {
+        let store = TraceScreenStoreSpy()
+        store.photoInsertResults = [.failure(anyNSError())]
+        let sut = makeSUT(store: store)
+        try sut.callOnAppear()
+        guard case let .insertTrace(traceID, _, _) = store.messages.first else {
+            Issue.record("Expected a Trace insert first, got \(store.messages)")
+            return
+        }
+        try sut.textEditor().setInput(firstText)
+        try sut.callOnDisappear()
+        try sut.textEditor().setInput("")
+
+        try sut.tapButton(withId: AccessibilityID.leaveButton)
+        try sut.tapLeaveWithoutSaving()
+
+        #expect(store.messages.last == .deleteTrace(traceID))
     }
 
     @Test

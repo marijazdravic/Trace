@@ -69,10 +69,12 @@ nonisolated final class TraceScreenStoreSpy: TraceStore, PhotoStore, Sendable {
 
     func delete(traceWith id: UUID) throws {
         recorded.withLock { $0.append(.deleteTrace(id)) }
+        succeeded.withLock { $0.append(.deleteTrace(id)) }
     }
 
     func delete(blockWith id: UUID) throws {
         recorded.withLock { $0.append(.deleteBlock(id)) }
+        succeeded.withLock { $0.append(.deleteBlock(id)) }
     }
 
     func insert(_ block: LocalBlock, intoTraceWith traceID: UUID) throws {
@@ -107,7 +109,13 @@ nonisolated final class TraceScreenStoreSpy: TraceStore, PhotoStore, Sendable {
                 guard let index = traces.firstIndex(where: { $0.id == traceID }) else { return }
                 let trace = traces[index]
                 traces[index] = LocalTrace(id: trace.id, createdAt: trace.createdAt, blocks: trace.blocks + [localBlock(from: block)])
-            default:
+            case let .deleteTrace(id):
+                traces.removeAll { $0.id == id }
+            case let .deleteBlock(id):
+                traces = traces.map { trace in
+                    LocalTrace(id: trace.id, createdAt: trace.createdAt, blocks: trace.blocks.filter { $0.id != id })
+                }
+            case .insertPhoto, .updateText:
                 return
             }
         }
