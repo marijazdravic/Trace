@@ -1154,6 +1154,23 @@ struct TraceViewTests {
     }
 
     @Test
+    func homeButtonAction_savesTextTypedWhileAdditionalPhotoSavesThenCloses() throws {
+        let (sut, viewModel, spy) = makeScreen()
+        let addedPhoto = TraceViewSpy()
+        try sut.callOnAppear()
+        completePhotoSaving(on: spy)
+        viewModel.addPhoto(makePhotoSave(capturedImage: additionalPhotoImage, spy: addedPhoto))
+        let messagesBeforeHome = spy.messages
+        try sut.tapHome()
+        try sut.typeText(anyEdit())
+        #expect(spy.messages == messagesBeforeHome)
+
+        completePhotoSaving(on: addedPhoto)
+
+        #expect(spy.messages == messagesBeforeHome + [.addText(anyEdit()), .close])
+    }
+
+    @Test
     func homeAfterAddedPhotoSaveFailure_savesItAgainThenCloses() throws {
         let (sut, viewModel, spy) = makeScreen()
         let addedPhoto = TraceViewSpy()
