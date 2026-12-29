@@ -170,6 +170,25 @@ struct CaptureViewComposerTests {
     }
     
     @Test
+    func doneButtonAction_savesEditedTextInTheSameTraceWhenRetried() throws {
+        var requestedTraces = [Trace]()
+        let sut = makeSUT(save: {
+            requestedTraces.append($0)
+            if requestedTraces.count == 1 { throw anyNSError() }
+        })
+        let editedText = "an edited text"
+        try sut.tapButton(withId: AccessibilityID.textOption)
+        try sut.typeText(anyText())
+        try sut.tapButton(withId: AccessibilityID.doneButton)
+        let first = try #require(requestedTraces.first)
+
+        try sut.typeText(editedText)
+        try sut.tapButton(withId: AccessibilityID.doneButton)
+
+        #expect(requestedTraces == [first, try first.replacingText(with: editedText)])
+    }
+
+    @Test
     func doneButtonAction_keepsTheTextEditorOpenWhenSavingFails() throws {
         let sut = makeSUT(save: { _ in throw anyNSError() })
         try sut.tapButton(withId: AccessibilityID.textOption)
@@ -503,5 +522,12 @@ private extension Trace {
     var firstText: String? {
         guard case .text(let content)? = blocks.first?.content else { return nil }
         return content.text
+    }
+
+    func replacingText(with text: String) throws -> Trace {
+        let block = try #require(blocks.first)
+        let content = try #require(TextContent(text))
+        let editedBlock = Block(id: block.id, createdAt: block.createdAt, content: .text(content))
+        return try #require(Trace(id: id, createdAt: createdAt, blocks: [editedBlock]))
     }
 }
