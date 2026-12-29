@@ -641,6 +641,25 @@ struct TraceViewTests {
     }
 
     @Test
+    func autosaveAfterHomeTextSaveFailure_removesErrorWhenTextIsSaved() throws {
+        let scheduler = TestScheduler()
+        let (sut, spy) = makeSUT(scheduler: scheduler)
+        spy.textAddResults = [.failure(anyNSError()), .success(())]
+        try sut.callOnAppear()
+        completePhotoSaving(on: spy)
+        try sut.typeText(anyEdit())
+        try sut.tapHome()
+        try sut.typeText(anotherEdit())
+
+        withExtendedLifetime(sut) {
+            scheduler.advance(by: .seconds(1))
+        }
+
+        #expect(spy.messages.last == .addText(anotherEdit()))
+        #expect(sut.errorMessage() == nil)
+    }
+
+    @Test
     func leaveAfterHomeTextSaveFailure_warnsThatOnlyTextChangesWillBeLost() throws {
         let (sut, spy) = makeSUT()
         spy.textAddResults = [.failure(anyNSError())]

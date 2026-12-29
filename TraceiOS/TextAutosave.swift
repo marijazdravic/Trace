@@ -126,6 +126,7 @@ public final class TextAutosave {
     }
 
     private func autosave(_ change: () throws -> Void) {
-        try? change()
+        guard (try? change()) != nil else { return }
+        hasSaveFailed = false
     }
 }
