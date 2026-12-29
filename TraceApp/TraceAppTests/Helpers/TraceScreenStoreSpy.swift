@@ -19,7 +19,6 @@ nonisolated final class TraceScreenStoreSpy: TraceStore, PhotoStore, Sendable {
     enum Message: Equatable, Sendable {
         case insertTrace(id: UUID, createdAt: Date, blocks: [BlockSnapshot])
         case insertPhoto(blockID: UUID, hasMainImage: Bool, hasThumbnail: Bool)
-        case retrieveTrace(with: UUID)
         case deleteTrace(UUID)
         case insertBlock(BlockSnapshot, traceID: UUID)
         case updateText(String, blockID: UUID)
@@ -59,10 +58,7 @@ nonisolated final class TraceScreenStoreSpy: TraceStore, PhotoStore, Sendable {
     }
 
     func retrieve(traceWith id: UUID) throws -> LocalTrace? {
-        recorded.withLock { messages in
-            messages.append(.retrieveTrace(with: id))
-            return Self.traces(from: messages).first { $0.id == id }
-        }
+        Self.traces(from: messages).first { $0.id == id }
     }
 
     func retrieve() throws -> [LocalTrace] {
