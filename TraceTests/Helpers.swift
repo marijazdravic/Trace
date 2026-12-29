@@ -6,6 +6,7 @@
 //
 
 import Foundation
+import Testing
 import TraceCore
 
 func anyDate() -> Date {
@@ -105,4 +106,29 @@ func traceWithUnreadableBlock() -> Trace {
 
 func anyNSError() -> NSError {
     NSError(domain: "Test", code: 0)
+}
+
+func assertEqual<Value: Equatable>(
+    _ received: Value,
+    _ expected: Value,
+    sourceLocation: SourceLocation = #_sourceLocation
+) {
+    guard received != expected else { return }
+    Issue.record("\(difference(between: received, and: expected))", sourceLocation: sourceLocation)
+}
+
+private func difference<Value>(between received: Value, and expected: Value) -> String {
+    let changes = dumpedLines(of: received).difference(from: dumpedLines(of: expected))
+    return (changes.removals + changes.insertions).map { change in
+        switch change {
+        case let .remove(_, line, _): "expected: \(line)"
+        case let .insert(_, line, _): "received: \(line)"
+        }
+    }.joined(separator: "\n")
+}
+
+private func dumpedLines<Value>(of value: Value) -> [String] {
+    var output = ""
+    dump(value, to: &output)
+    return output.split(separator: "\n").map { $0.trimmingCharacters(in: .whitespaces) }
 }

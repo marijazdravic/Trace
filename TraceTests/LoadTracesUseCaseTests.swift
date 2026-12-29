@@ -115,34 +115,7 @@ struct LoadTracesUseCaseTests {
     private func expect(_ sut: TraceLoader, toLoad expectedTraces: [Trace],
                         sourceLocation: SourceLocation = #_sourceLocation) {
         do {
-            let loaded = try sut.loadTraces()
-            #expect(loaded.count == expectedTraces.count,
-                    "Number of Traces",
-                    sourceLocation: sourceLocation)
-
-            for (index, (loadedTrace, expectedTrace)) in zip(loaded, expectedTraces).enumerated() {
-                #expect(loadedTrace.id == expectedTrace.id,
-                        "Trace \(index): id",
-                        sourceLocation: sourceLocation)
-                #expect(loadedTrace.createdAt == expectedTrace.createdAt,
-                        "Trace \(index): createdAt",
-                        sourceLocation: sourceLocation)
-                #expect(loadedTrace.blocks.count == expectedTrace.blocks.count,
-                        "Trace \(index): number of blocks",
-                        sourceLocation: sourceLocation)
-
-                for (blockIndex, (loadedBlock, expectedBlock)) in zip(loadedTrace.blocks, expectedTrace.blocks).enumerated() {
-                    #expect(loadedBlock.id == expectedBlock.id,
-                            "Trace \(index), block \(blockIndex): id",
-                            sourceLocation: sourceLocation)
-                    #expect(loadedBlock.createdAt == expectedBlock.createdAt,
-                            "Trace \(index), block \(blockIndex): createdAt",
-                            sourceLocation: sourceLocation)
-                    #expect(loadedBlock.content == expectedBlock.content,
-                            "Trace \(index), block \(blockIndex): content",
-                            sourceLocation: sourceLocation)
-                }
-            }
+            assertEqual(try sut.loadTraces(), expectedTraces, sourceLocation: sourceLocation)
         } catch {
             Issue.record("Expected to load \(expectedTraces.count) traces, got \(error) instead",
                          sourceLocation: sourceLocation)
