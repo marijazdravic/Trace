@@ -792,6 +792,65 @@ struct TraceViewTests {
     }
 
     @Test
+    func textChangedAfterHomePhotoSaveFailure_keepsScreenOpenWhenTryAgainSavesPhoto() throws {
+        let (sut, spy) = makeSUT()
+        try sut.callOnAppear()
+        try sut.tapHome()
+        fail(.photoSave, on: spy)
+        try sut.typeText(anyEdit())
+
+        try sut.tryAgainButton().tap()
+        spy.completePhotoSave(with: .success(()), at: 1)
+
+        #expect(sut.errorMessage() == nil)
+        #expect(!sut.showsProgress())
+        #expect(!spy.messages.contains(.close))
+    }
+
+    @Test
+    func homeButtonAction_savesTextBeforeRetryingPhoto() throws {
+        let (sut, spy) = makeSUT()
+        try sut.callOnAppear()
+        fail(.photoSave, on: spy)
+        try sut.typeText(anyEdit())
+        let messagesBeforeHome = spy.messages
+
+        try sut.tapHome()
+
+        #expect(spy.messages.dropFirst(messagesBeforeHome.count).first == .addText(anyEdit()))
+    }
+
+    @Test
+    func sceneBackground_retriesTextAfterHomeTextSaveFailure() throws {
+        let (sut, spy) = makeSUT()
+        spy.textAddResults = [.failure(anyNSError()), .success(())]
+        try sut.callOnAppear()
+        completePhotoSaving(on: spy)
+        try sut.typeText(anyEdit())
+        try sut.tapHome()
+        let messagesBeforeBackground = spy.messages
+
+        try sut.callScenePhaseChange(to: .background)
+
+        #expect(spy.messages == messagesBeforeBackground + [.addText(anyEdit())])
+        #expect(sut.errorMessage() == nil)
+    }
+
+    @Test
+    func sceneBackground_savesTextAfterPhotoSaveFailure() throws {
+        let (sut, spy) = makeSUT()
+        try sut.callOnAppear()
+        fail(.photoSave, on: spy)
+        try sut.typeText(anyEdit())
+        let messagesBeforeBackground = spy.messages
+
+        try sut.callScenePhaseChange(to: .background)
+
+        #expect(spy.messages == messagesBeforeBackground + [.addText(anyEdit())])
+        #expect(sut.errorMessage() == photoSaveErrorMessage)
+    }
+
+    @Test
     func leaveWithoutSavingAfterHomeTextSaveFailure_closesWithoutSavingOrRemoving() throws {
         let (sut, spy) = makeSUT()
         spy.textAddResults = [.failure(anyNSError())]
@@ -1284,6 +1343,22 @@ struct TraceViewTests {
     }
 
     @Test
+    func homeWhileAddedPhotoSaves_staysOpenWithErrorWhenItsSaveFails() throws {
+        let (sut, viewModel, spy) = makeScreen()
+        let addedPhoto = TraceViewSpy()
+        try sut.callOnAppear()
+        completePhotoSaving(on: spy)
+        viewModel.addPhoto(makePhotoSave(capturedImage: additionalPhotoImage, spy: addedPhoto))
+        try sut.tapHome()
+
+        fail(.photoSave, on: addedPhoto)
+
+        #expect(sut.errorMessage() == photoSaveErrorMessage)
+        #expect(!sut.showsProgress())
+        #expect(!spy.messages.contains(.close))
+    }
+
+    @Test
     func homeAfterAddedPhotoSaveFailure_savesItAgainThenCloses() throws {
         let (sut, viewModel, spy) = makeScreen()
         let addedPhoto = TraceViewSpy()
@@ -1387,7 +1462,9 @@ struct TraceViewTests {
         viewModel.addPhoto(makePhotoSave(capturedImage: additionalPhotoImage, spy: addedPhoto))
 
         completePhotoSaving(on: addedPhoto)
+        try sut.tryAgainButton().tap()
 
+        #expect(spy.messages.last == .addText(anyEdit()))
         #expect(!spy.messages.contains(.close))
         #expect(!sut.showsProgress())
     }
