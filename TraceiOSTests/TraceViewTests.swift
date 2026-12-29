@@ -1022,6 +1022,27 @@ struct TraceViewTests {
     }
 
     @Test
+    func discardPhotoButtonAction_keepsWarningWhenAutosaveSavesTextWhileConfirmationIsOpen() throws {
+        let scheduler = TestScheduler()
+        let (sut, viewModel, spy) = makeScreen(scheduler: scheduler)
+        let addedPhoto = TraceViewSpy()
+        try sut.callOnAppear()
+        completePhotoSaving(on: spy)
+        viewModel.addPhoto(makePhotoSave(capturedImage: additionalPhotoImage, spy: addedPhoto))
+        fail(.photoSave, on: addedPhoto)
+        try sut.typeText(anyEdit())
+        try sut.tapLeave()
+        try #require(sut.leaveWarning() == unsavedNewPhotoAndTextWarning)
+
+        withExtendedLifetime(sut) {
+            scheduler.advance(by: .seconds(1))
+        }
+
+        try #require(spy.messages.last == .addText(anyEdit()))
+        #expect(sut.leaveWarning() == unsavedNewPhotoAndTextWarning)
+    }
+
+    @Test
     func discardChangesButtonAction_warnsOnlyAboutTextWhenAdditionalPhotoIsSaved() throws {
         let (sut, viewModel, spy) = makeScreen()
         let addedPhoto = TraceViewSpy()

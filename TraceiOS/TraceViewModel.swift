@@ -10,11 +10,11 @@ import TraceCore
 
 @Observable
 public final class TraceViewModel {
-    private enum ScreenState {
+    private enum ScreenState: Equatable {
         case open
         case goingHome
         case homeFailed
-        case confirmingLeave
+        case confirmingLeave(UnsavedContent)
         case closed
     }
 
@@ -57,11 +57,20 @@ public final class TraceViewModel {
     }
 
     var isConfirmingLeave: Bool {
-        get { screenState == .confirmingLeave }
+        get { confirmedContent != nil }
         set { if !newValue { stay() } }
     }
 
-    var unsavedContent: UnsavedContent? {
+    var contentToDiscard: UnsavedContent? {
+        confirmedContent ?? unsavedContent
+    }
+
+    private var confirmedContent: UnsavedContent? {
+        guard case let .confirmingLeave(content) = screenState else { return nil }
+        return content
+    }
+
+    private var unsavedContent: UnsavedContent? {
         guard !isClosed else { return nil }
         if firstPhoto.hasSaveFailed {
             return TextContent(text) == nil ? .photo : .photoAndText
@@ -74,7 +83,7 @@ public final class TraceViewModel {
     }
 
     var leaveWarning: String {
-        switch unsavedContent {
+        switch contentToDiscard {
         case .photo: Self.unsavedPhotoWarning
         case .photoAndText: Self.unsavedPhotoAndTextWarning
         case .newPhoto: Self.unsavedNewPhotoWarning
@@ -176,12 +185,12 @@ public final class TraceViewModel {
     }
 
     func requestLeave() {
-        guard unsavedContent != nil else { return }
-        screenState = .confirmingLeave
+        guard let unsavedContent else { return }
+        screenState = .confirmingLeave(unsavedContent)
     }
 
     func stay() {
-        guard screenState == .confirmingLeave else { return }
+        guard isConfirmingLeave else { return }
         screenState = .open
     }
 
