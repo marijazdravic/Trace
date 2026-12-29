@@ -170,10 +170,10 @@ public final class TraceViewModel {
 
     func leaveWithoutSaving() {
         stay()
-        guard canLeave else { return }
+        guard !isClosed else { return }
         if let failedPhoto = photos.first(where: \.hasSaveFailed) {
             failedPhoto.discard()
-        } else {
+        } else if !hasUnsavedPhoto {
             close()
         }
     }

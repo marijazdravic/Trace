@@ -723,6 +723,27 @@ struct TraceViewTests {
     }
 
     @Test
+    func leaveWithoutSavingAfterAutosaveSavesText_closesScreen() throws {
+        let scheduler = TestScheduler()
+        let (sut, spy) = makeSUT(scheduler: scheduler)
+        spy.textAddResults = [.failure(anyNSError()), .success(())]
+        try sut.callOnAppear()
+        completePhotoSaving(on: spy)
+        let messagesBeforeTyping = spy.messages
+        try sut.typeText(anyEdit())
+        try sut.tapHome()
+        try sut.typeText(anotherEdit())
+        try sut.tapLeave()
+        withExtendedLifetime(sut) {
+            scheduler.advance(by: .seconds(1))
+        }
+
+        try sut.tapLeaveWithoutSaving()
+
+        #expect(spy.messages == messagesBeforeTyping + [.addText(anyEdit()), .addText(anotherEdit()), .close])
+    }
+
+    @Test
     func onDisappearAfterLeavingWithoutSaving_savesNothing() throws {
         let (sut, spy) = makeSUT()
         spy.textAddResults = [.failure(anyNSError())]
