@@ -9,8 +9,8 @@ import SwiftUI
 
 extension View {
     func cameraErrorAlert(isPresented: Binding<Bool>) -> some View {
-        alert("The camera isn't available.", isPresented: isPresented) {
-            Button("OK", role: .cancel) {}
+        alert(.cameraUnavailable, isPresented: isPresented) {
+            Button(.ok, role: .cancel) {}
         }
     }
 }

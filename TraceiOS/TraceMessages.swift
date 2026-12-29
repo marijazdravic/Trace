@@ -5,36 +5,36 @@
 //  Created by Marija Zdravic on 29.12.2026..
 //
 
-import SwiftUI
+import Foundation
 
 enum TracePersistenceFailureMessage {
     case photoSave
     case photoRemoval
     case textSave
 
-    var message: LocalizedStringKey {
+    var message: LocalizedStringResource {
         switch self {
-        case .photoSave: "Could not save the photo."
-        case .photoRemoval: "Could not remove the photo."
-        case .textSave: "Could not save the text."
+        case .photoSave: .photoSaveFailure
+        case .photoRemoval: .photoRemovalFailure
+        case .textSave: .textSaveFailure
         }
     }
 }
 
 extension UnsavedContent {
-    var discardButtonTitle: LocalizedStringKey {
-        self == .text ? "Discard Changes" : "Discard Photo"
+    var discardButtonTitle: LocalizedStringResource {
+        self == .text ? .discardChanges : .discardPhoto
     }
 
-    var confirmationTitle: LocalizedStringKey {
-        self == .text ? "Discard Changes?" : "Discard Photo?"
+    var confirmationTitle: LocalizedStringResource {
+        self == .text ? .discardChangesTitle : .discardPhotoTitle
     }
 
-    var warning: LocalizedStringKey {
+    var warning: LocalizedStringResource {
         switch self {
-        case .photo: "The unsaved photo will be lost."
-        case .photoAndText: "The unsaved photo and your text changes will be lost."
-        case .text: "Your text changes will be lost."
+        case .photo: .unsavedPhotoWarning
+        case .photoAndText: .unsavedPhotoAndTextWarning
+        case .text: .unsavedTextWarning
         }
     }
 }

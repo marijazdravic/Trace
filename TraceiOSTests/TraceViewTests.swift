@@ -37,6 +37,14 @@ struct TraceViewTests {
     }
 
     @Test
+    func init_showsHomeAndAddPhotoButtonTitles() throws {
+        let (sut, _) = makeSUT()
+
+        #expect(try sut.homeButtonTitle() == "Home")
+        #expect(try sut.addPhotoButtonTitle() == "Add photo")
+    }
+
+    @Test
     func capturedImage_fitsScreenKeepingAspectRatio() throws {
         let (sut, _) = makeSUT()
 

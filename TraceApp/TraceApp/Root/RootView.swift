@@ -25,15 +25,15 @@ struct RootView<Content: View>: View {
     private func storageErrorView() -> some View {
         ContentUnavailableView {
             Label {
-                Text(RootViewComposer.storageErrorMessage)
+                Text(.storageFailure)
                     .accessibilityIdentifier(AccessibilityID.storageErrorMessage)
             } icon: {
                 Image(systemName: "externaldrive.badge.exclamationmark")
             }
         } description: {
-            Text("Try opening your saved data again.")
+            Text(.storageFailureAdvice)
         } actions: {
-            Button("Try Again", action: viewModel.retry)
+            Button(.tryAgain, action: viewModel.retry)
                 .accessibilityIdentifier(AccessibilityID.retryButton)
         }
     }

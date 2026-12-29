@@ -20,10 +20,8 @@ public final class TextCaptureViewModel {
         TextContent(text) != nil
     }
     
-    private(set) var errorMessage: String?
+    private(set) var errorMessage: LocalizedStringResource?
 
-    private static let saveErrorMessage = "Could not save. Try again."
-    
     private let saveTrace: (String) throws -> Void
     private let onClose: () -> Void
     private let autosave: TextAutosave
@@ -42,7 +40,7 @@ public final class TextCaptureViewModel {
             autosave.textWasSavedAsTrace()
             onClose()
         } catch {
-            errorMessage = Self.saveErrorMessage
+            errorMessage = .traceSaveFailure
         }
     }
 
