@@ -32,6 +32,7 @@ public final class PhotoSave: Identifiable {
     private let savePhoto: (PreparedPhoto, @escaping Completion<Void>) -> Void
     private let removeBlock: (@escaping Completion<Void>) -> Void
     @ObservationIgnored private var onSaved: (() -> Void)?
+    @ObservationIgnored private var onFailed: (() -> Void)?
     @ObservationIgnored private var onDiscarded: (() -> Void)?
     private var state = State.notStarted
 
@@ -72,9 +73,10 @@ public final class PhotoSave: Identifiable {
         self.removeBlock = removeBlock
     }
 
-    func start(onSaved: @escaping () -> Void, onDiscarded: @escaping () -> Void) {
+    func start(onSaved: @escaping () -> Void, onFailed: @escaping () -> Void, onDiscarded: @escaping () -> Void) {
         guard case .notStarted = state else { return }
         self.onSaved = onSaved
+        self.onFailed = onFailed
         self.onDiscarded = onDiscarded
         startPreparing()
     }
@@ -117,7 +119,7 @@ public final class PhotoSave: Identifiable {
         case let .success(preparedPhoto):
             startSavingBlock(preparedPhoto)
         case .failure:
-            state = .preparationFailed
+            fail(with: .preparationFailed)
         }
     }
 
@@ -133,7 +135,7 @@ public final class PhotoSave: Identifiable {
         case .success:
             startSavingPhoto(preparedPhoto)
         case .failure:
-            state = .blockSaveFailed(preparedPhoto)
+            fail(with: .blockSaveFailed(preparedPhoto))
         }
     }
 
@@ -150,7 +152,7 @@ public final class PhotoSave: Identifiable {
             state = .saved
             onSaved?()
         case .failure:
-            state = .photoSaveFailed(preparedPhoto)
+            fail(with: .photoSaveFailed(preparedPhoto))
         }
     }
 
@@ -166,8 +168,13 @@ public final class PhotoSave: Identifiable {
         case .success:
             finishDiscarding()
         case .failure:
-            state = .blockRemovalFailed
+            fail(with: .blockRemovalFailed)
         }
+    }
+
+    private func fail(with failedState: State) {
+        state = failedState
+        onFailed?()
     }
 
     private func finishDiscarding() {

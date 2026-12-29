@@ -53,7 +53,7 @@ public final class TraceViewModel {
     }
 
     var isWaitingToGoHome: Bool {
-        screenState == .goingHome && errorMessage == nil
+        screenState == .goingHome
     }
 
     var isConfirmingLeave: Bool {
@@ -115,6 +115,7 @@ public final class TraceViewModel {
     func startSaving() {
         firstPhoto.start(
             onSaved: { [weak self] in self?.firstPhotoDidSave() },
+            onFailed: { [weak self] in self?.continueGoingHome() },
             onDiscarded: { [weak self] in self?.close() }
         )
     }
@@ -125,17 +126,18 @@ public final class TraceViewModel {
         additionalPhotos.append(photo)
         photo.start(
             onSaved: { [weak self] in self?.continueGoingHome() },
+            onFailed: { [weak self] in self?.continueGoingHome() },
             onDiscarded: { [weak self] in self?.close() }
         )
     }
 
     func tryAgain() {
         guard !isClosed else { return }
-        resumeFailedHome()
+        guard screenState != .homeFailed else { return goHome() }
         if let failedPhoto {
             failedPhoto.tryAgain()
         } else if canSaveText && autosave.hasSaveFailed {
-            retryTextSave()
+            autosave.saveChanges(text)
         }
     }
 
@@ -184,20 +186,12 @@ public final class TraceViewModel {
         }
     }
 
-    private func retryTextSave() {
-        if screenState == .goingHome {
-            continueGoingHome()
-        } else {
-            autosave.saveChanges(text)
-        }
-    }
-
     private func continueGoingHome() {
         guard screenState == .goingHome else { return }
         if firstPhoto.isSaved {
             autosave.saveChanges(text)
         }
-        guard !autosave.hasSaveFailed else {
+        guard failedPhoto == nil, !autosave.hasSaveFailed else {
             screenState = .homeFailed
             return
         }
@@ -217,14 +211,8 @@ public final class TraceViewModel {
         autosave.textDidChange(text)
     }
 
-    private func resumeFailedHome() {
-        guard screenState == .homeFailed else { return }
-        screenState = .goingHome
-    }
-
     private func cancelFailedHome() {
-        let hasPhotoFailedOnTheWayHome = screenState == .goingHome && errorMessage != nil
-        guard screenState == .homeFailed || hasPhotoFailedOnTheWayHome else { return }
+        guard screenState == .homeFailed else { return }
         screenState = .open
     }
 }
