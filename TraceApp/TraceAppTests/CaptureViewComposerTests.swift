@@ -15,6 +15,7 @@ import UIKit
 
 
 struct CaptureViewComposerTests {
+    private let cameraErrorMessage = "The camera isn't available."
     
     @Test
     func textButtonAction_showsTextCaptureScreen() throws {
@@ -237,7 +238,7 @@ struct CaptureViewComposerTests {
         try sut.tapButton(withId: AccessibilityID.photoOption)
 
         expectCamera(isShown: false, in: sut)
-        #expect(sut.cameraErrorMessage() == "The camera isn't available.")
+        #expect(sut.cameraErrorMessage() == cameraErrorMessage)
     }
 
     @Test
@@ -355,7 +356,7 @@ struct CaptureViewComposerTests {
         try sut.tapButton(withId: AccessibilityID.addPhotoButton)
 
         expectCamera(isShown: false, in: sut)
-        #expect(sut.cameraErrorMessageOverTraceScreen() == "The camera isn't available.")
+        #expect(sut.cameraErrorMessageOverTraceScreen() == cameraErrorMessage)
     }
 
     @Test

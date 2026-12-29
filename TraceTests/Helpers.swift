@@ -28,7 +28,7 @@ func anyPhotoBlock(id: UUID = UUID(), createdAt: Date = anyDate()) -> Block {
     Block(id: id, createdAt: createdAt, content: .photo)
 }
 
-func anyTextBlock(id: UUID = UUID(), text: String = "an idea", createdAt: Date = anyDate()) -> Block {
+func anyTextBlock(id: UUID = UUID(), text: String = anyText(), createdAt: Date = anyDate()) -> Block {
     Block(id: id, createdAt: createdAt, content: .text(TextContent(text)!))
 }
 
@@ -36,7 +36,7 @@ func anyLocalPhotoBlock(id: UUID = UUID(), createdAt: Date = anyDate()) -> Local
     LocalBlock(id: id, createdAt: createdAt, content: .photo)
 }
 
-func anyLocalTextBlock(id: UUID = UUID(), text: String = "an idea", createdAt: Date = anyDate()) -> LocalBlock {
+func anyLocalTextBlock(id: UUID = UUID(), text: String = anyText(), createdAt: Date = anyDate()) -> LocalBlock {
     LocalBlock(id: id, createdAt: createdAt, content: .text(text))
 }
 

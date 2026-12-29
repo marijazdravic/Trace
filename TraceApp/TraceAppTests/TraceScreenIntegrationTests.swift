@@ -16,11 +16,12 @@ import ViewInspector
 @testable import TraceApp
 
 struct TraceScreenIntegrationTests {
+    private let typedText = "any text"
 
     @Test
     func homeButtonAction_savesPhotosAndTextInOneTraceAndClosesTraceScreen() throws {
         let store = try SwiftDataStore(configuration: ModelConfiguration(isStoredInMemoryOnly: true))
-        let text = try #require(TextContent("any text"))
+        let text = try #require(TextContent(typedText))
         var closeCount = 0
         let screen = makeScreen(store: store, onClose: { closeCount += 1 })
         let sut = TraceView(model: screen.viewModel)
@@ -44,7 +45,7 @@ struct TraceScreenIntegrationTests {
     @Test
     func discardPhotoButtonAction_keepsTextAsTraceWhenOnlyPhotoFails() throws {
         let store = try SwiftDataStore(configuration: ModelConfiguration(isStoredInMemoryOnly: true))
-        let text = try #require(TextContent("any text"))
+        let text = try #require(TextContent(typedText))
         var closeCount = 0
         let screen = makeScreen(capturedImage: UIImage(), store: store, onClose: { closeCount += 1 })
         let sut = TraceView(model: screen.viewModel)

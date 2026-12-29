@@ -130,10 +130,11 @@ final class BlockStorageIntegrationTests {
     func saveTextBlock_addsTheTextAfterThePhotoOfTheTrace() throws {
         let photoBlock = anyPhotoBlock()
         let trace = anyTrace(blocks: [photoBlock])
-        let textBlock = anyTextBlock(text: "a note on the photo")
+        let text = "a note on the photo"
+        let textBlock = anyTextBlock(text: text)
         try makeTraceLoader().saveTrace(trace: trace)
 
-        try makeSUT().saveTextBlock(id: textBlock.id, createdAt: textBlock.createdAt, text: anyTextContent("a note on the photo"), toTraceWith: trace.id)
+        try makeSUT().saveTextBlock(id: textBlock.id, createdAt: textBlock.createdAt, text: anyTextContent(text), toTraceWith: trace.id)
 
         #expect(try makeTraceLoader().loadTraces() == [anyTrace(id: trace.id, createdAt: trace.createdAt, blocks: [photoBlock, textBlock])])
     }
@@ -154,12 +155,13 @@ final class BlockStorageIntegrationTests {
     func saveTextBlock_replacesTheTextKeepingTheBlockIDDateAndOrderAndThePhoto() throws {
         let photoBlock = anyPhotoBlock()
         let textBlock = anyTextBlock(text: "first draft")
+        let newText = "final words"
         let trace = anyTrace(blocks: [photoBlock, textBlock])
         try makeTraceLoader().saveTrace(trace: trace)
 
-        try makeSUT().saveTextBlock(id: textBlock.id, createdAt: .distantFuture, text: anyTextContent("final words"), toTraceWith: trace.id)
+        try makeSUT().saveTextBlock(id: textBlock.id, createdAt: .distantFuture, text: anyTextContent(newText), toTraceWith: trace.id)
 
-        let replacedTextBlock = anyTextBlock(id: textBlock.id, text: "final words", createdAt: textBlock.createdAt)
+        let replacedTextBlock = anyTextBlock(id: textBlock.id, text: newText, createdAt: textBlock.createdAt)
         #expect(try makeTraceLoader().loadTraces() == [anyTrace(id: trace.id, createdAt: trace.createdAt, blocks: [photoBlock, replacedTextBlock])])
     }
 

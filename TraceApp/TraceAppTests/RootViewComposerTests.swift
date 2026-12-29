@@ -16,6 +16,7 @@ import ViewInspector
 @testable import TraceApp
 
 struct RootViewComposerTests {
+    private let storedDraft = "stored draft"
 
     @Test
     func compose_showsStorageErrorWhenOpeningStoreFails() throws {
@@ -80,13 +81,12 @@ struct RootViewComposerTests {
     @Test
     func doneButtonAction_savesTheEditedTextAsATraceAndClearsTheDraft() throws {
         let store = StoreSpy()
-        let draft = "stored draft"
         let edit = "edited draft"
-        store.draftResult = .success(draft)
+        store.draftResult = .success(storedDraft)
         let capture = try makeCaptureView(store: store)
         try capture.tapButton(withId: AccessibilityID.textOption)
         let editor = try capture.textEditor()
-        try #require(editor.input() == draft)
+        try #require(editor.input() == storedDraft)
         try editor.setInput(edit)
 
         try capture.tapButton(withId: AccessibilityID.doneButton)
@@ -97,11 +97,11 @@ struct RootViewComposerTests {
     @Test
     func clearText_discardsStoredDraft() throws {
         let store = StoreSpy()
-        store.draftResult = .success("stored draft")
+        store.draftResult = .success(storedDraft)
         let capture = try makeCaptureView(store: store)
         try capture.tapButton(withId: AccessibilityID.textOption)
         let editor = try capture.textEditor()
-        try #require(editor.input() == "stored draft")
+        try #require(editor.input() == storedDraft)
 
         try editor.setInput("")
 
