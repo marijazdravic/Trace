@@ -25,6 +25,16 @@ struct TraceScreenRandomOrderTests {
     }
 
     @Test
+    func randomEvents_leaveNoScheduledSaveAfterTheScreenCloses() {
+        let eventsThatLeaveScheduledSave = seeds.lazy
+            .map(playedScreen)
+            .first { $0.closeCount > 0 && $0.hasScheduledSave }?
+            .events
+
+        #expect(eventsThatLeaveScheduledSave == nil)
+    }
+
+    @Test
     func randomEvents_closeTheScreenOnceWhenSavingWorksAgainAndTheUserGoesHome() {
         let eventsThatDoNotCloseOnce = seeds.lazy
             .map(playedScreen)
@@ -58,6 +68,10 @@ private final class RandomTraceScreen {
     private(set) var events = [Event]()
     private(set) var lostText = false
     private(set) var closeCount = 0
+
+    var hasScheduledSave: Bool {
+        scheduler.hasScheduledActions
+    }
 
     private var random: SeededGenerator
     private var savingWorks = false
