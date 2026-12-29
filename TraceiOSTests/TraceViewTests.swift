@@ -17,8 +17,8 @@ struct TraceViewTests {
     private let textSaveErrorMessage = "Could not save the text."
     private let photoSaveErrorMessage = "Could not save the photo."
     private let photoRemovalErrorMessage = "Could not remove the photo."
-    private let unsavedNewPhotoWarning = "The new photo will be lost."
-    private let unsavedNewPhotoAndTextWarning = "The new photo and your text changes will be lost."
+    private let unsavedPhotoWarning = "The unsaved photo will be lost."
+    private let unsavedPhotoAndTextWarning = "The unsaved photo and your text changes will be lost."
     private let unsavedTextWarning = "Your text changes will be lost."
     private let additionalPhotoImage = Image(systemName: "photo")
 
@@ -183,7 +183,7 @@ struct TraceViewTests {
 
         try sut.tapLeave()
 
-        #expect(sut.leaveWarning() == "The photo will be lost.")
+        #expect(sut.leaveWarning() == unsavedPhotoWarning)
     }
 
     @Test
@@ -733,7 +733,7 @@ struct TraceViewTests {
 
         try sut.tapLeave()
 
-        #expect(sut.leaveWarning() == "The photo and your text will be lost.")
+        #expect(sut.leaveWarning() == unsavedPhotoAndTextWarning)
     }
 
     @Test
@@ -1039,7 +1039,7 @@ struct TraceViewTests {
 
         try sut.tapLeave()
 
-        #expect(sut.leaveWarning() == unsavedNewPhotoWarning)
+        #expect(sut.leaveWarning() == unsavedPhotoWarning)
     }
 
     @Test
@@ -1056,7 +1056,7 @@ struct TraceViewTests {
 
         try sut.tapLeave()
 
-        #expect(sut.leaveWarning() == unsavedNewPhotoWarning)
+        #expect(sut.leaveWarning() == unsavedPhotoWarning)
     }
 
     @Test
@@ -1070,14 +1070,14 @@ struct TraceViewTests {
         fail(.photoSave, on: addedPhoto)
         try sut.typeText(anyEdit())
         try sut.tapLeave()
-        try #require(sut.leaveWarning() == unsavedNewPhotoAndTextWarning)
+        try #require(sut.leaveWarning() == unsavedPhotoAndTextWarning)
 
         withExtendedLifetime(sut) {
             scheduler.advance(by: .seconds(1))
         }
 
         try #require(spy.messages.last == .addText(anyEdit()))
-        #expect(sut.leaveWarning() == unsavedNewPhotoAndTextWarning)
+        #expect(sut.leaveWarning() == unsavedPhotoAndTextWarning)
     }
 
     @Test
@@ -1240,7 +1240,7 @@ struct TraceViewTests {
 
         try sut.tapLeave()
 
-        #expect(sut.leaveWarning() == unsavedNewPhotoAndTextWarning)
+        #expect(sut.leaveWarning() == unsavedPhotoAndTextWarning)
     }
 
     @Test
@@ -1358,7 +1358,7 @@ struct TraceViewTests {
 
         try sut.tapLeave()
 
-        #expect(sut.leaveWarning() == unsavedNewPhotoAndTextWarning)
+        #expect(sut.leaveWarning() == unsavedPhotoAndTextWarning)
     }
 
     @Test

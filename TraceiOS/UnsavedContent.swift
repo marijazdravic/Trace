@@ -8,7 +8,5 @@
 enum UnsavedContent {
     case photo
     case photoAndText
-    case newPhoto
-    case newPhotoAndText
     case text
 }

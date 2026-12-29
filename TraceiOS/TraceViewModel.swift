@@ -68,11 +68,8 @@ public final class TraceViewModel {
 
     private var unsavedContent: UnsavedContent? {
         guard !isClosed else { return nil }
-        if firstPhoto.failure == .save {
+        if failedPhoto?.failure == .save {
             return autosave.hasUnsavedChanges ? .photoAndText : .photo
-        }
-        if additionalPhotos.contains(where: { $0.failure == .save }) {
-            return autosave.hasUnsavedChanges ? .newPhotoAndText : .newPhoto
         }
         guard !hasUnsavedPhoto else { return nil }
         return autosave.hasSaveFailed ? .text : nil

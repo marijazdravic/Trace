@@ -32,10 +32,8 @@ extension UnsavedContent {
 
     var warning: LocalizedStringKey {
         switch self {
-        case .photo: "The photo will be lost."
-        case .photoAndText: "The photo and your text will be lost."
-        case .newPhoto: "The new photo will be lost."
-        case .newPhotoAndText: "The new photo and your text changes will be lost."
+        case .photo: "The unsaved photo will be lost."
+        case .photoAndText: "The unsaved photo and your text changes will be lost."
         case .text: "Your text changes will be lost."
         }
     }
