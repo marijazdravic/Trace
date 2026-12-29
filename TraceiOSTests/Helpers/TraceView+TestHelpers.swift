@@ -36,6 +36,11 @@ extension TraceView {
         try view(ViewType.TextEditor.self, withId: AccessibilityID.textEditor).setInput(text)
     }
 
+    func saveText(_ text: String) throws {
+        try typeText(text)
+        try callScenePhaseChange(to: .background)
+    }
+
     func typedText() throws -> String {
         try view(ViewType.TextEditor.self, withId: AccessibilityID.textEditor).input()
     }

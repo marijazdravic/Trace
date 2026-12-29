@@ -20,19 +20,14 @@ struct LeavingPolicyTests {
         #expect(LeavingPolicy.nextStep(photos: photos, text: .saveFailed) == .stayOpen)
     }
 
-    @Test(arguments: [LeavingPolicy.TextStatus.saved, .waitingForPhoto])
-    func nextStep_staysOpenAfterPhotoFailure(text: LeavingPolicy.TextStatus) {
-        #expect(LeavingPolicy.nextStep(photos: .failed, text: text) == .stayOpen)
-    }
-
-    @Test(arguments: [LeavingPolicy.TextStatus.saved, .waitingForPhoto])
-    func nextStep_waitsWhilePhotoIsInProgress(text: LeavingPolicy.TextStatus) {
-        #expect(LeavingPolicy.nextStep(photos: .inProgress, text: text) == .wait)
+    @Test
+    func nextStep_staysOpenAfterPhotoFailure() {
+        #expect(LeavingPolicy.nextStep(photos: .failed, text: .saved) == .stayOpen)
     }
 
     @Test
-    func nextStep_waitsWhenTextIsNotSavedYet() {
-        #expect(LeavingPolicy.nextStep(photos: .saved, text: .waitingForPhoto) == .wait)
+    func nextStep_waitsWhilePhotoIsInProgress() {
+        #expect(LeavingPolicy.nextStep(photos: .inProgress, text: .saved) == .wait)
     }
 
     @Test

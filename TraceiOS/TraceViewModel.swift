@@ -63,7 +63,7 @@ public final class TraceViewModel {
     private var unsavedContent: UnsavedContent? {
         guard !isClosed else { return nil }
         if firstPhoto.failure == .save {
-            return TextContent(text) == nil ? .photo : .photoAndText
+            return autosave.hasUnsavedChanges(text) ? .photoAndText : .photo
         }
         if additionalPhotos.contains(where: { $0.failure == .save }) {
             return autosave.hasUnsavedChanges(text) ? .newPhotoAndText : .newPhoto
@@ -94,13 +94,8 @@ public final class TraceViewModel {
     }
 
     private var textStatus: LeavingPolicy.TextStatus {
-        guard firstPhoto.isSaved else { return .waitingForPhoto }
         guard !autosave.hasSaveFailed else { return .saveFailed }
         return autosave.hasUnsavedChanges(text) ? .unsaved : .saved
-    }
-
-    private var canSaveText: Bool {
-        firstPhoto.isSaved && !isClosed
     }
 
     public init(
@@ -117,7 +112,7 @@ public final class TraceViewModel {
 
     func startSaving() {
         firstPhoto.start(
-            onSaved: { [weak self] in self?.firstPhotoDidSave() },
+            onSaved: { [weak self] in self?.continueGoingHome() },
             onFailed: { [weak self] in self?.continueGoingHome() },
             onDiscarded: { [weak self] in self?.close() }
         )
@@ -139,7 +134,7 @@ public final class TraceViewModel {
         guard screenState != .homeFailed else { return goHome() }
         if let failedPhoto {
             failedPhoto.tryAgain()
-        } else if canSaveText && autosave.hasSaveFailed {
+        } else if autosave.hasSaveFailed {
             autosave.saveChanges(text)
         }
     }
@@ -147,15 +142,13 @@ public final class TraceViewModel {
     func goHome() {
         guard !isClosed else { return }
         screenState = .goingHome
-        if canSaveText {
-            autosave.saveChanges(text)
-        }
+        autosave.saveChanges(text)
         failedPhoto?.tryAgain()
         continueGoingHome()
     }
 
     func persistTextChanges() {
-        guard canSaveText else { return }
+        guard !isClosed else { return }
         autosave.persistChanges(text)
     }
 
@@ -184,14 +177,6 @@ public final class TraceViewModel {
         }
     }
 
-    private func firstPhotoDidSave() {
-        if screenState == .goingHome {
-            continueGoingHome()
-        } else {
-            autosave.persistChanges(text)
-        }
-    }
-
     private func continueGoingHome() {
         guard screenState == .goingHome else { return }
         switch LeavingPolicy.nextStep(photos: photosStatus, text: textStatus) {
@@ -215,7 +200,7 @@ public final class TraceViewModel {
 
     private func textDidChange() {
         cancelFailedHome()
-        guard canSaveText else { return }
+        guard !isClosed else { return }
         autosave.textDidChange(text)
     }
 

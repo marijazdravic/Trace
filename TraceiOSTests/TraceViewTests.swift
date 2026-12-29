@@ -344,24 +344,7 @@ struct TraceViewTests {
     // MARK: - Text
 
     @Test
-    func textWrittenWhilePhotoSaves_isSavedAfterPhotoIsSaved() throws {
-        let (sut, spy) = makeSUT()
-        let preparedPhoto = uniquePreparedPhoto()
-        try sut.callOnAppear()
-        try sut.typeText(anyEdit())
-        try sut.typeText(anotherEdit())
-        spy.completeBlockSave(with: .success(()))
-        spy.completePreparation(with: .success(preparedPhoto))
-        #expect(spy.messages == [.saveBlock, .prepare, .savePhoto(preparedPhoto)])
-
-        spy.completePhotoSave(with: .success(()))
-
-        #expect(spy.messages == [.saveBlock, .prepare, .savePhoto(preparedPhoto), .addText(anotherEdit())])
-        #expect(try sut.typedText() == anotherEdit())
-    }
-
-    @Test
-    func textChangesWhilePhotoSaves_areNotSavedAndClearedTextStaysCleared() throws {
+    func textTypedWhilePhotoSaves_isSavedAfterAutosavePause() throws {
         let scheduler = TestScheduler()
         let (sut, spy) = makeSUT(scheduler: scheduler)
         try sut.callOnAppear()
@@ -370,11 +353,8 @@ struct TraceViewTests {
         withExtendedLifetime(sut) {
             scheduler.advance(by: .seconds(1))
         }
-        try sut.typeText(emptyText())
-        #expect(spy.messages == [.saveBlock])
 
-        completePhotoSaving(on: spy)
-        #expect(!spy.messages.contains(.addText(anyEdit())))
+        #expect(spy.messages == [.saveBlock, .addText(anyEdit())])
     }
 
     @Test
@@ -418,8 +398,8 @@ struct TraceViewTests {
     func clearingSavedText_removesTextBlock() throws {
         let (sut, spy) = makeSUT()
         try sut.callOnAppear()
-        try sut.typeText(anyText())
         completePhotoSaving(on: spy)
+        try sut.saveText(anyText())
         let messagesBeforeClearing = spy.messages
 
         try sut.typeText(emptyText())
@@ -445,8 +425,8 @@ struct TraceViewTests {
         let scheduler = TestScheduler()
         let (sut, spy) = makeSUT(scheduler: scheduler)
         try sut.callOnAppear()
-        try sut.typeText(anyText())
         completePhotoSaving(on: spy)
+        try sut.saveText(anyText())
         try sut.typeText(emptyText())
         let messagesAfterClearing = spy.messages
 
@@ -477,19 +457,14 @@ struct TraceViewTests {
     }
 
     @Test
-    func sceneBackground_savesUnsavedTextOnlyAfterPhotoIsSaved() throws {
+    func sceneBackground_savesUnsavedTextWhilePhotoSaves() throws {
         let (sut, spy) = makeSUT()
         try sut.callOnAppear()
         try sut.typeText(anyText())
-        try sut.callScenePhaseChange(to: .background)
-        #expect(spy.messages == [.saveBlock])
 
-        completePhotoSaving(on: spy)
-        try sut.typeText(anyEdit())
-        let messagesBeforeBackground = spy.messages
         try sut.callScenePhaseChange(to: .background)
 
-        #expect(spy.messages == messagesBeforeBackground + [.replaceText(anyEdit())])
+        #expect(spy.messages == [.saveBlock, .addText(anyText())])
     }
 
     @Test
@@ -599,8 +574,8 @@ struct TraceViewTests {
         let saveError = anyNSError()
         spy.textReplaceResults = [.failure(saveError), .failure(saveError), .success(())]
         try sut.callOnAppear()
-        try sut.typeText(anyText())
         completePhotoSaving(on: spy)
+        try sut.saveText(anyText())
         let messagesAfterFirstSave = spy.messages
         let editedText = anotherEdit()
         try sut.typeText(editedText)
@@ -629,8 +604,8 @@ struct TraceViewTests {
         let removalError = anyNSError()
         spy.textRemoveResults = [.failure(removalError), .failure(removalError), .success(())]
         try sut.callOnAppear()
-        try sut.typeText(anyText())
         completePhotoSaving(on: spy)
+        try sut.saveText(anyText())
         let messagesAfterFirstSave = spy.messages
         try sut.typeText(emptyText())
         let messagesAfterClearing = messagesAfterFirstSave + [.removeText]
@@ -667,7 +642,7 @@ struct TraceViewTests {
     }
 
     @Test
-    func homeWhilePhotoSaves_staysOpenWhenTextSaveFailsAfterPhotoIsSaved() throws {
+    func homeWhilePhotoSaves_staysOpenWhenTextSaveFails() throws {
         let (sut, spy) = makeSUT()
         spy.textAddResults = [.failure(anyNSError())]
         try sut.callOnAppear()
@@ -676,8 +651,8 @@ struct TraceViewTests {
 
         completePhotoSaving(on: spy)
 
-        #expect(spy.messages.last == .addText(anyEdit()))
         #expect(sut.errorMessage() == textSaveErrorMessage)
+        #expect(!spy.messages.contains(.close))
     }
 
     @Test
@@ -824,8 +799,8 @@ struct TraceViewTests {
         let (sut, spy) = makeSUT()
         spy.textReplaceResults = [.failure(anyNSError())]
         try sut.callOnAppear()
-        try sut.typeText(anyText())
         completePhotoSaving(on: spy)
+        try sut.saveText(anyText())
         try sut.typeText(anotherEdit())
         try sut.tapHome()
         try #require(sut.errorMessage() == textSaveErrorMessage)
@@ -1073,8 +1048,8 @@ struct TraceViewTests {
         let addedPhoto = TraceViewSpy()
         let text = anyText()
         try sut.callOnAppear()
-        try sut.typeText(text)
         completePhotoSaving(on: spy)
+        try sut.saveText(text)
         try #require(spy.messages.last == .addText(text))
         viewModel.addPhoto(makePhotoSave(capturedImage: additionalPhotoImage, spy: addedPhoto))
         fail(.photoSave, on: addedPhoto)

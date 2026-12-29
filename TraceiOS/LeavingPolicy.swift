@@ -15,7 +15,6 @@ enum LeavingPolicy {
     enum TextStatus {
         case saved
         case unsaved
-        case waitingForPhoto
         case saveFailed
     }
 
@@ -30,7 +29,7 @@ enum LeavingPolicy {
         switch (photos, text) {
         case (_, .unsaved): .saveText
         case (_, .saveFailed), (.failed, _): .stayOpen
-        case (.inProgress, _), (.saved, .waitingForPhoto): .wait
+        case (.inProgress, .saved): .wait
         case (.saved, .saved): .close
         }
     }
