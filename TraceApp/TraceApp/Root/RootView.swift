@@ -14,7 +14,7 @@ struct RootView<Content: View>: View {
     let content: (CaptureStore) -> Content
 
     var body: some View {
-        switch viewModel.result {
+        switch viewModel.openedStore {
         case .success(let store):
             content(store)
         case .failure:

@@ -24,8 +24,8 @@ enum RootViewComposer {
     ) -> RootView<CaptureRootView> {
         RootView(
             viewModel: RootViewModel(
-                result: Result(catching: openStore),
-                reopen: { Result(catching: openStore) }),
+                openedStore: Result(catching: openStore),
+                openStore: { Result(catching: openStore) }),
             content: { store in
                 let drafts = DraftLoader(store: store)
                 return CaptureViewComposer.composeCaptureView(
