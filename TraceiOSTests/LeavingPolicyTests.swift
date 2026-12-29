@@ -31,6 +31,11 @@ struct LeavingPolicyTests {
     }
 
     @Test
+    func nextStep_waitsWhenTextIsNotSavedYet() {
+        #expect(LeavingPolicy.nextStep(photos: .saved, text: .waitingForPhoto) == .wait)
+    }
+
+    @Test
     func nextStep_closesWhenPhotosAndTextAreSaved() {
         #expect(LeavingPolicy.nextStep(photos: .saved, text: .saved) == .close)
     }
