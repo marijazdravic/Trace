@@ -31,7 +31,7 @@ struct SaveStatus: Equatable {
         self.text = text
     }
 
-    var error: TraceError? {
+    var error: TracePersistenceFailureMessage? {
         switch (photo, text) {
         case (.saveFailed, _): .photoSave
         case (.removalFailed, _): .photoRemoval

@@ -25,7 +25,7 @@ public final class TraceViewModel {
         }
     }
 
-    var error: TraceError? {
+    var error: TracePersistenceFailureMessage? {
         isClosed ? nil : status.error
     }
 

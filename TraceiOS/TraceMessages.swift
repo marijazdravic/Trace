@@ -7,7 +7,7 @@
 
 import SwiftUI
 
-enum TraceError {
+enum TracePersistenceFailureMessage {
     case photoSave
     case photoRemoval
     case textSave
