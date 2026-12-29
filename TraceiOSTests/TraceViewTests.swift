@@ -809,6 +809,23 @@ struct TraceViewTests {
     }
 
     @Test
+    func textReturnedToSavedTextAfterHomeTextSaveFailure_removesErrorAndDiscardChanges() throws {
+        let (sut, spy) = makeSUT()
+        spy.textReplaceResults = [.failure(anyNSError())]
+        try sut.callOnAppear()
+        try sut.typeText(anyText())
+        completePhotoSaving(on: spy)
+        try sut.typeText(anotherEdit())
+        try sut.tapHome()
+        try #require(sut.errorMessage() == textSaveErrorMessage)
+
+        try sut.typeText(anyText())
+
+        #expect(sut.errorMessage() == nil)
+        #expect(throws: (any Error).self) { try sut.leaveButton() }
+    }
+
+    @Test
     func discardChangesButtonAction_closesOnceWhenActivatedTwice() throws {
         let (sut, spy) = makeSUT()
         spy.textAddResults = [.failure(anyNSError())]

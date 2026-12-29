@@ -49,6 +49,7 @@ public final class TextAutosave {
             autosave(discardSavedText)
         case .none:
             firstUnsavedEdit = nil
+            hasSaveFailed = false
         }
     }
 
