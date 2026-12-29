@@ -86,7 +86,7 @@ struct CaptureViewComposerTests {
         try sut.tapButton(withId: CaptureView.AccessibilityID.textOption)
         try #require(attempts == 1)
 
-        try sut.tapButton(withId: AccessibilityID.retryButton)
+        try sut.tapButton(withId: CaptureRootView.AccessibilityID.retryButton)
 
         #expect(attempts == 2)
         #expect(try sut.textEditor().input() == draft)
@@ -99,8 +99,8 @@ struct CaptureViewComposerTests {
         try sut.tapButton(withId: CaptureView.AccessibilityID.textOption)
 
         _ = try sut.inspect().find(text: "Something went wrong.")
-        #expect(try sut.buttonTitle(withId: AccessibilityID.retryButton) == tryAgainButtonTitle)
-        #expect(try sut.buttonTitle(withId: AccessibilityID.cancelButton) == cancelButtonTitle)
+        #expect(try sut.buttonTitle(withId: CaptureRootView.AccessibilityID.retryButton) == tryAgainButtonTitle)
+        #expect(try sut.buttonTitle(withId: CaptureRootView.AccessibilityID.cancelButton) == cancelButtonTitle)
     }
 
     @Test
@@ -111,12 +111,12 @@ struct CaptureViewComposerTests {
             throw anyNSError()
         })
         try sut.tapButton(withId: CaptureView.AccessibilityID.textOption)
-        _ = try sut.inspect().find(viewWithAccessibilityIdentifier: AccessibilityID.draftLoadErrorMessage)
+        _ = try sut.inspect().find(viewWithAccessibilityIdentifier: CaptureRootView.AccessibilityID.draftLoadErrorMessage)
 
-        try sut.tapButton(withId: AccessibilityID.cancelButton)
+        try sut.tapButton(withId: CaptureRootView.AccessibilityID.cancelButton)
 
         #expect(try sut.inspect().findAll(where: {
-            try $0.accessibilityIdentifier() == AccessibilityID.draftLoadErrorMessage
+            try $0.accessibilityIdentifier() == CaptureRootView.AccessibilityID.draftLoadErrorMessage
         }).isEmpty)
         expectTextCaptureScreen(isShown: false, in: sut)
         #expect(attempts == 1)

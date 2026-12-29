@@ -9,6 +9,12 @@ import SwiftUI
 import TraceiOS
 
 struct CaptureRootView: View {
+    enum AccessibilityID {
+        static let draftLoadErrorMessage = "draftLoadErrorMessage"
+        static let retryButton = "retryButton"
+        static let cancelButton = "cancelButton"
+    }
+
     let navigation: CaptureNavigation
     let capture: CaptureView
     let retryDraftLoad: () -> Void

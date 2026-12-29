@@ -75,7 +75,7 @@ struct RootViewComposerTests {
 
         #expect(store.messages == [.retrieveDraft])
         #expect(try capture.inspect().findAll(TextCaptureView.self).isEmpty)
-        _ = try capture.inspect().find(viewWithAccessibilityIdentifier: AccessibilityID.draftLoadErrorMessage)
+        _ = try capture.inspect().find(viewWithAccessibilityIdentifier: CaptureRootView.AccessibilityID.draftLoadErrorMessage)
     }
 
     @Test
