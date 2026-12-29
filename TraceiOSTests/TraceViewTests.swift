@@ -13,6 +13,10 @@ import ViewInspector
 import TraceCore
 
 struct TraceViewTests {
+    private let textSaveErrorMessage = "Could not save the text."
+    private let unsavedNewPhotoWarning = "The new photo will be lost."
+    private let unsavedTextWarning = "Your text changes will be lost."
+    private let additionalPhotoImage = Image(systemName: "photo")
 
     @Test
     func onAppear_showsCapturedImageWhileSaveIsPending() throws {
@@ -525,7 +529,7 @@ struct TraceViewTests {
         try sut.tapHome()
 
         #expect(spy.messages == messagesBeforeTyping + [.addText(anyEdit())])
-        #expect(sut.errorMessage() == "Could not save the text.")
+        #expect(sut.errorMessage() == textSaveErrorMessage)
         #expect(try sut.typedText() == anyEdit())
     }
 
@@ -574,6 +578,63 @@ struct TraceViewTests {
     }
 
     @Test
+    func homeButtonAction_keepsFailedTextEditUntilTryAgainSavesItAndCloses() throws {
+        let scheduler = TestScheduler()
+        let (sut, spy) = makeSUT(scheduler: scheduler)
+        let saveError = anyNSError()
+        spy.textReplaceResults = [.failure(saveError), .failure(saveError), .success(())]
+        try sut.callOnAppear()
+        try sut.typeText(anyText())
+        completePhotoSaving(on: spy)
+        let messagesAfterFirstSave = spy.messages
+        let editedText = anotherEdit()
+        try sut.typeText(editedText)
+        withExtendedLifetime(sut) {
+            scheduler.advance(by: .seconds(1))
+        }
+        let messagesAfterAutosave = messagesAfterFirstSave + [.replaceText(editedText)]
+        #expect(spy.messages == messagesAfterAutosave)
+
+        try sut.tapHome()
+
+        let messagesAfterHome = messagesAfterAutosave + [.replaceText(editedText)]
+        #expect(spy.messages == messagesAfterHome)
+        try #require(sut.errorMessage() == textSaveErrorMessage)
+        #expect(try sut.typedText() == editedText)
+
+        try sut.tryAgainButton().tap()
+
+        #expect(spy.messages == messagesAfterHome + [.replaceText(editedText), .close])
+        #expect(sut.errorMessage() == nil)
+    }
+
+    @Test
+    func homeButtonAction_keepsFailedTextRemovalUntilTryAgainRemovesItAndCloses() throws {
+        let (sut, spy) = makeSUT()
+        let removalError = anyNSError()
+        spy.textRemoveResults = [.failure(removalError), .failure(removalError), .success(())]
+        try sut.callOnAppear()
+        try sut.typeText(anyText())
+        completePhotoSaving(on: spy)
+        let messagesAfterFirstSave = spy.messages
+        try sut.typeText(emptyText())
+        let messagesAfterClearing = messagesAfterFirstSave + [.removeText]
+        #expect(spy.messages == messagesAfterClearing)
+
+        try sut.tapHome()
+
+        let messagesAfterHome = messagesAfterClearing + [.removeText]
+        #expect(spy.messages == messagesAfterHome)
+        try #require(sut.errorMessage() == textSaveErrorMessage)
+        #expect(try sut.typedText() == emptyText())
+
+        try sut.tryAgainButton().tap()
+
+        #expect(spy.messages == messagesAfterHome + [.removeText, .close])
+        #expect(sut.errorMessage() == nil)
+    }
+
+    @Test
     func homeWhilePhotoSaves_showsProgressThenClosesAfterPhotoIsSaved() throws {
         let (sut, spy) = makeSUT()
         let preparedPhoto = uniquePreparedPhoto()
@@ -601,7 +662,7 @@ struct TraceViewTests {
         completePhotoSaving(on: spy)
 
         #expect(spy.messages.last == .addText(anyEdit()))
-        #expect(sut.errorMessage() == "Could not save the text.")
+        #expect(sut.errorMessage() == textSaveErrorMessage)
     }
 
     @Test
@@ -670,7 +731,7 @@ struct TraceViewTests {
 
         try sut.tapLeave()
 
-        #expect(sut.leaveWarning() == "Your text changes will be lost.")
+        #expect(sut.leaveWarning() == unsavedTextWarning)
     }
 
     @Test
@@ -936,7 +997,63 @@ struct TraceViewTests {
 
         try sut.tapLeave()
 
-        #expect(sut.leaveWarning() == "The new photo will be lost.")
+        #expect(sut.leaveWarning() == unsavedNewPhotoWarning)
+    }
+
+    @Test
+    func discardPhotoButtonAction_warnsOnlyAboutNewPhotoWhenTextIsSaved() throws {
+        let (sut, viewModel, spy) = makeScreen()
+        let addedPhoto = TraceViewSpy()
+        let text = anyText()
+        try sut.callOnAppear()
+        try sut.typeText(text)
+        completePhotoSaving(on: spy)
+        try #require(spy.messages.last == .addText(text))
+        viewModel.addPhoto(makePhotoSave(capturedImage: additionalPhotoImage, spy: addedPhoto))
+        fail(.photoSave, on: addedPhoto)
+
+        try sut.tapLeave()
+
+        #expect(sut.leaveWarning() == unsavedNewPhotoWarning)
+    }
+
+    @Test
+    func discardChangesButtonAction_warnsOnlyAboutTextWhenAdditionalPhotoIsSaved() throws {
+        let (sut, viewModel, spy) = makeScreen()
+        let addedPhoto = TraceViewSpy()
+        spy.textAddResults = [.failure(anyNSError())]
+        try sut.callOnAppear()
+        completePhotoSaving(on: spy)
+        viewModel.addPhoto(makePhotoSave(capturedImage: additionalPhotoImage, spy: addedPhoto))
+        completePhotoSaving(on: addedPhoto)
+        try sut.typeText(anyEdit())
+        try sut.tapHome()
+        try #require(sut.errorMessage() == textSaveErrorMessage)
+
+        try sut.tapLeave()
+
+        #expect(sut.leaveWarning() == unsavedTextWarning)
+    }
+
+    @Test
+    func confirmationDismissed_keepsTextAndErrorWithoutClosing() throws {
+        let (sut, spy) = makeSUT()
+        spy.textAddResults = [.failure(anyNSError())]
+        let text = anyEdit()
+        try sut.callOnAppear()
+        completePhotoSaving(on: spy)
+        try sut.typeText(text)
+        try sut.tapHome()
+        try sut.tapLeave()
+        let confirmation = try sut.inspect().vStack().confirmationDialog()
+        let messagesBeforeDismissal = spy.messages
+
+        try confirmation.dismiss()
+
+        #expect((try? sut.inspect().vStack().confirmationDialog()) == nil)
+        #expect(sut.errorMessage() == textSaveErrorMessage)
+        #expect(try sut.typedText() == text)
+        #expect(spy.messages == messagesBeforeDismissal)
     }
 
     @Test
@@ -1345,6 +1462,8 @@ struct TraceViewTests {
 
         private(set) var messages = [Message]()
         var textAddResults = [Result<Void, Error>]()
+        var textReplaceResults = [Result<Void, Error>]()
+        var textRemoveResults = [Result<Void, Error>]()
         private var preparationCompletions = [@MainActor (Result<PreparedPhoto, Error>) -> Void]()
         private var blockSaveCompletions = [@MainActor (Result<Void, Error>) -> Void]()
         private var photoSaveCompletions = [@MainActor (Result<Void, Error>) -> Void]()
@@ -1378,10 +1497,14 @@ struct TraceViewTests {
 
         func replaceText(_ text: TextContent) throws {
             messages.append(.replaceText(text.text))
+            guard !textReplaceResults.isEmpty else { return }
+            try textReplaceResults.removeFirst().get()
         }
 
         func removeText() throws {
             messages.append(.removeText)
+            guard !textRemoveResults.isEmpty else { return }
+            try textRemoveResults.removeFirst().get()
         }
 
         func openCamera() {
