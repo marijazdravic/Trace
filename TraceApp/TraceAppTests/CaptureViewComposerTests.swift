@@ -218,7 +218,7 @@ struct CaptureViewComposerTests {
     }
 
     @Test
-    func refusingAccessAtFirstRequest_returnsWithoutCameraOrError() throws {
+    func cameraAccessRefusedOnFirstRequest_keepsCaptureScreenOpenWithoutError() throws {
         var accessAnswers = [@MainActor (Bool) -> Void]()
         let sut = makeSUT(cameraAccess: { .notDetermined }, requestCameraAccess: { accessAnswers.append($0) })
         try sut.tapButton(withId: AccessibilityID.photoOption)
