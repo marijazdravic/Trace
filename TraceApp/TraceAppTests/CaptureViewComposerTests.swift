@@ -347,10 +347,7 @@ struct CaptureViewComposerTests {
         try sut.usePhoto(anyImage())
         try sut.callTraceScreenOnAppear()
         try sut.tapButton(withId: AccessibilityID.addPhotoButton)
-        guard case let .insertTrace(traceID, _, _) = store.messages.first else {
-            Issue.record("Expected a Trace insert first, got \(store.messages)")
-            return
-        }
+        let traceID = try store.firstInsertedTrace().id
 
         try sut.usePhoto(anyImage())
 
@@ -358,11 +355,7 @@ struct CaptureViewComposerTests {
         #expect(try sut.inspect().findAll(ViewType.Image.self, where: {
             try $0.accessibilityIdentifier() == AccessibilityID.capturedImage
         }).count == 2)
-        guard case let .insertBlock(_, appendedTraceID) = store.messages.dropFirst(2).first else {
-            Issue.record("Expected a photo block insert, got \(store.messages)")
-            return
-        }
-        #expect(appendedTraceID == traceID)
+        #expect(try store.insertedBlock(at: 2).traceID == traceID)
     }
 
     @Test(arguments: [CameraAccess.denied, .unavailable])

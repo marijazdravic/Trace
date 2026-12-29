@@ -7,6 +7,7 @@
 
 import Foundation
 import Synchronization
+import Testing
 import TraceCore
 
 nonisolated final class TraceScreenStoreSpy: TraceStore, PhotoStore, Sendable {
@@ -28,6 +29,16 @@ nonisolated final class TraceScreenStoreSpy: TraceStore, PhotoStore, Sendable {
             guard case .insertTrace = self else { return false }
             return true
         }
+
+        var insertedTrace: (id: UUID, blocks: [BlockSnapshot])? {
+            guard case let .insertTrace(id, _, blocks) = self else { return nil }
+            return (id, blocks)
+        }
+
+        var insertedBlock: (block: BlockSnapshot, traceID: UUID)? {
+            guard case let .insertBlock(block, traceID) = self else { return nil }
+            return (block, traceID)
+        }
     }
 
     private let recorded = Mutex<[Message]>([])
@@ -47,6 +58,27 @@ nonisolated final class TraceScreenStoreSpy: TraceStore, PhotoStore, Sendable {
 
     var messages: [Message] {
         recorded.withLock { $0 }
+    }
+
+    func firstInsertedTrace(
+        sourceLocation: SourceLocation = #_sourceLocation
+    ) throws -> (id: UUID, blocks: [BlockSnapshot]) {
+        try #require(
+            messages.first?.insertedTrace,
+            "Expected a Trace insert first, got \(messages)",
+            sourceLocation: sourceLocation
+        )
+    }
+
+    func insertedBlock(
+        at index: Int,
+        sourceLocation: SourceLocation = #_sourceLocation
+    ) throws -> (block: BlockSnapshot, traceID: UUID) {
+        try #require(
+            messages.dropFirst(index).first?.insertedBlock,
+            "Expected a block insert at index \(index), got \(messages)",
+            sourceLocation: sourceLocation
+        )
     }
 
     func insert(_ trace: LocalTrace) throws {
