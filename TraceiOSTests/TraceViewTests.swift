@@ -980,6 +980,27 @@ struct TraceViewTests {
     }
 
     @Test
+    func confirmationDismissed_keepsTextAndErrorWithoutClosing() throws {
+        let (sut, spy) = makeSUT()
+        spy.textAddResults = [.failure(anyNSError())]
+        let text = anyEdit()
+        try sut.callOnAppear()
+        completePhotoSaving(on: spy)
+        try sut.typeText(text)
+        try sut.tapHome()
+        try sut.tapLeave()
+        let confirmation = try sut.inspect().vStack().confirmationDialog()
+        let messagesBeforeDismissal = spy.messages
+
+        try confirmation.dismiss()
+
+        #expect((try? sut.inspect().vStack().confirmationDialog()) == nil)
+        #expect(sut.errorMessage() == textSaveErrorMessage)
+        #expect(try sut.typedText() == text)
+        #expect(spy.messages == messagesBeforeDismissal)
+    }
+
+    @Test
     func leaveWithoutSavingAfterAddedPhotoSaveFailure_removesOnlyItsBlockThenCloses() throws {
         let (sut, viewModel, spy) = makeScreen()
         let addedPhoto = TraceViewSpy()
