@@ -54,11 +54,26 @@ public final class TraceLoader {
     }
 
     public func appendPhotoBlock(id: UUID, createdAt: Date, toTraceWith traceID: UUID) throws {
-        try add(LocalBlock(id: id, createdAt: createdAt, content: .photo), toTraceWith: traceID)
+        let block = LocalBlock(id: id, createdAt: createdAt, content: .photo)
+        do {
+            let trace = try store.retrieve(traceWith: traceID)
+            try add(block, to: trace, orToNewTraceWith: traceID)
+        } catch {
+            throw SaveError.failed
+        }
     }
 
-    public func addTextBlock(id: UUID, createdAt: Date, text: TextContent, toTraceWith traceID: UUID) throws {
-        try add(LocalBlock(id: id, createdAt: createdAt, content: .text(text.text)), toTraceWith: traceID)
+    public func saveTextBlock(id: UUID, createdAt: Date, text: TextContent, toTraceWith traceID: UUID) throws {
+        let block = LocalBlock(id: id, createdAt: createdAt, content: .text(text.text))
+        do {
+            let trace = try store.retrieve(traceWith: traceID)
+            guard trace?.blocks.contains(where: { $0.id == id }) == true else {
+                return try add(block, to: trace, orToNewTraceWith: traceID)
+            }
+            try store.updateText(text.text, ofBlockWith: id)
+        } catch {
+            throw SaveError.failed
+        }
     }
 
     public func replaceText(with text: TextContent, ofBlockWith id: UUID) throws {
@@ -69,15 +84,11 @@ public final class TraceLoader {
         }
     }
 
-    private func add(_ block: LocalBlock, toTraceWith traceID: UUID) throws {
-        do {
-            guard try store.retrieve(traceWith: traceID) != nil else {
-                return try store.insert(LocalTrace(id: traceID, createdAt: block.createdAt, blocks: [block]))
-            }
-            try store.insert(block, intoTraceWith: traceID)
-        } catch {
-            throw SaveError.failed
+    private func add(_ block: LocalBlock, to trace: LocalTrace?, orToNewTraceWith traceID: UUID) throws {
+        guard trace != nil else {
+            return try store.insert(LocalTrace(id: traceID, createdAt: block.createdAt, blocks: [block]))
         }
+        try store.insert(block, intoTraceWith: traceID)
     }
 
     private func retrieveTrace(with id: UUID) throws -> Trace? {

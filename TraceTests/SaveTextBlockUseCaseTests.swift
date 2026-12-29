@@ -11,13 +11,13 @@ import TraceCore
 
 struct SaveTextBlockUseCaseTests {
     @Test
-    func addTextBlock_requestsInsertionOfATextBlockIntoTheTrace() throws {
+    func saveTextBlock_requestsInsertionOfATextBlockIntoTheTrace() throws {
         let traceID = UUID()
         let blockID = UUID()
         let (sut, store) = makeSUT()
         store.completeRetrieval(with: anyLocalTrace(id: traceID))
 
-        try sut.addTextBlock(id: blockID, createdAt: anyDate(), text: anyTextContent(), toTraceWith: traceID)
+        try sut.saveTextBlock(id: blockID, createdAt: anyDate(), text: anyTextContent(), toTraceWith: traceID)
 
         #expect(store.receivedMessages == [
             .retrieveTrace(with: traceID),
@@ -26,12 +26,12 @@ struct SaveTextBlockUseCaseTests {
     }
 
     @Test
-    func addTextBlock_createsTheTraceWhenItDoesNotExist() throws {
+    func saveTextBlock_createsTheTraceWhenItDoesNotExist() throws {
         let traceID = UUID()
         let blockID = UUID()
         let (sut, store) = makeSUT()
 
-        try sut.addTextBlock(id: blockID, createdAt: anyDate(), text: anyTextContent(), toTraceWith: traceID)
+        try sut.saveTextBlock(id: blockID, createdAt: anyDate(), text: anyTextContent(), toTraceWith: traceID)
 
         let textBlock = anyLocalTextBlock(id: blockID, text: anyText(), createdAt: anyDate())
         #expect(store.receivedMessages == [
@@ -41,22 +41,38 @@ struct SaveTextBlockUseCaseTests {
     }
 
     @Test
-    func addTextBlock_failsOnRetrievalError() {
+    func saveTextBlock_updatesTheTextOfABlockThatTheTraceAlreadyHas() throws {
+        let traceID = UUID()
+        let blockID = UUID()
+        let (sut, store) = makeSUT()
+        let savedBlock = anyLocalTextBlock(id: blockID, text: "saved text", createdAt: anyDate())
+        store.completeRetrieval(with: anyLocalTrace(id: traceID, blocks: [savedBlock]))
+
+        try sut.saveTextBlock(id: blockID, createdAt: anyDate(), text: anyTextContent(), toTraceWith: traceID)
+
+        #expect(store.receivedMessages == [
+            .retrieveTrace(with: traceID),
+            .updateText(anyText(), ofBlockWith: blockID)
+        ])
+    }
+
+    @Test
+    func saveTextBlock_failsOnRetrievalError() {
         let (sut, store) = makeSUT()
         store.completeRetrieval(with: anyNSError())
 
         #expect(throws: TraceLoader.SaveError.failed) {
-            try sut.addTextBlock(id: UUID(), createdAt: anyDate(), text: anyTextContent(), toTraceWith: UUID())
+            try sut.saveTextBlock(id: UUID(), createdAt: anyDate(), text: anyTextContent(), toTraceWith: UUID())
         }
     }
 
     @Test
-    func addTextBlock_failsOnInsertionError() {
+    func saveTextBlock_failsOnInsertionError() {
         let (sut, store) = makeSUT()
         store.completeInsertion(with: anyNSError())
 
         #expect(throws: TraceLoader.SaveError.failed) {
-            try sut.addTextBlock(id: UUID(), createdAt: anyDate(), text: anyTextContent(), toTraceWith: UUID())
+            try sut.saveTextBlock(id: UUID(), createdAt: anyDate(), text: anyTextContent(), toTraceWith: UUID())
         }
     }
 

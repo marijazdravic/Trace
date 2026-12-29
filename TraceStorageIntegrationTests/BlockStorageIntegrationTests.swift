@@ -127,24 +127,24 @@ final class BlockStorageIntegrationTests {
     }
 
     @Test
-    func addTextBlock_addsTheTextAfterThePhotoOfTheTrace() throws {
+    func saveTextBlock_addsTheTextAfterThePhotoOfTheTrace() throws {
         let photoBlock = anyPhotoBlock()
         let trace = anyTrace(blocks: [photoBlock])
         let textBlock = anyTextBlock(text: "a note on the photo")
         try makeTraceLoader().saveTrace(trace: trace)
 
-        try makeSUT().addTextBlock(id: textBlock.id, createdAt: textBlock.createdAt, text: anyTextContent("a note on the photo"), toTraceWith: trace.id)
+        try makeSUT().saveTextBlock(id: textBlock.id, createdAt: textBlock.createdAt, text: anyTextContent("a note on the photo"), toTraceWith: trace.id)
 
         #expect(try makeTraceLoader().loadTraces() == [anyTrace(id: trace.id, createdAt: trace.createdAt, blocks: [photoBlock, textBlock])])
     }
 
     @Test
-    func addTextBlock_createsTheTraceThatTheNextPhotoIsAddedTo() throws {
+    func saveTextBlock_createsTheTraceThatTheNextPhotoIsAddedTo() throws {
         let traceID = UUID()
         let textBlock = anyTextBlock(text: anyText())
         let photoBlock = anyPhotoBlock()
 
-        try makeSUT().addTextBlock(id: textBlock.id, createdAt: textBlock.createdAt, text: anyTextContent(), toTraceWith: traceID)
+        try makeSUT().saveTextBlock(id: textBlock.id, createdAt: textBlock.createdAt, text: anyTextContent(), toTraceWith: traceID)
         try makeSUT().appendPhotoBlock(id: photoBlock.id, createdAt: photoBlock.createdAt, toTraceWith: traceID)
 
         #expect(try makeTraceLoader().loadTraces() == [anyTrace(id: traceID, createdAt: textBlock.createdAt, blocks: [textBlock, photoBlock])])

@@ -37,7 +37,7 @@ enum TraceViewComposer {
         }
 
         let textBlock = TextBlockOperations(
-            addText: { try traceLoader.addTextBlock(id: textBlockID, createdAt: createdAt, text: $0, toTraceWith: traceID) },
+            addText: { try traceLoader.saveTextBlock(id: textBlockID, createdAt: createdAt, text: $0, toTraceWith: traceID) },
             replaceText: { try traceLoader.replaceText(with: $0, ofBlockWith: textBlockID) },
             removeText: { try traceLoader.removeBlock(with: textBlockID, fromTraceWith: traceID) }
         )
