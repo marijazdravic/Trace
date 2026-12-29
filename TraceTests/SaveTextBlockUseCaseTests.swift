@@ -57,6 +57,21 @@ struct SaveTextBlockUseCaseTests {
     }
 
     @Test
+    func saveTextBlock_addsABlockWhenTheTraceHasOnlyAnotherTextBlock() throws {
+        let traceID = UUID()
+        let blockID = UUID()
+        let (sut, store) = makeSUT()
+        store.completeRetrieval(with: anyLocalTrace(id: traceID, blocks: [anyLocalTextBlock()]))
+
+        try sut.saveTextBlock(id: blockID, createdAt: anyDate(), text: anyTextContent(), toTraceWith: traceID)
+
+        #expect(store.receivedMessages == [
+            .retrieveTrace(with: traceID),
+            .insert(anyLocalTextBlock(id: blockID, text: anyText(), createdAt: anyDate()), intoTraceWith: traceID)
+        ])
+    }
+
+    @Test
     func saveTextBlock_failsOnRetrievalError() {
         let (sut, store) = makeSUT()
         store.completeRetrieval(with: anyNSError())
