@@ -105,11 +105,8 @@ public final class TraceViewModel {
     func tryAgain() {
         guard !isClosed else { return }
         guard screenState != .homeFailed else { return goHome() }
-        if let failedPhoto {
-            failedPhoto.tryAgain()
-        } else {
-            autosave.saveChanges()
-        }
+        autosave.saveChanges()
+        failedPhoto?.tryAgain()
     }
 
     func goHome() {

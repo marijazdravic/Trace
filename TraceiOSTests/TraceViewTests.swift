@@ -808,6 +808,24 @@ struct TraceViewTests {
     }
 
     @Test
+    func tryAgainButtonAction_savesTextTogetherWithPhoto() throws {
+        let (sut, spy) = makeSUT()
+        spy.textAddResults = [.failure(anyNSError()), .success(())]
+        try sut.callOnAppear()
+        try sut.typeText(anyText())
+        try sut.tapHome()
+        fail(.photoSave, on: spy)
+        try sut.typeText(anyEdit())
+
+        try sut.tryAgainButton().tap()
+        spy.completePhotoSave(with: .success(()), at: 1)
+
+        #expect(spy.messages.contains(.addText(anyEdit())))
+        #expect(sut.errorMessage() == nil)
+        #expect(!spy.messages.contains(.close))
+    }
+
+    @Test
     func homeButtonAction_savesTextBeforeRetryingPhoto() throws {
         let (sut, spy) = makeSUT()
         try sut.callOnAppear()
