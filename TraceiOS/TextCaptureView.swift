@@ -20,7 +20,7 @@ public struct TextCaptureView: View {
             TextEditor(text: $model.text)
                 .accessibilityIdentifier(AccessibilityID.textEditor)
 
-            Button("Done", action: model.done)
+            Button(.done, action: model.done)
                 .accessibilityIdentifier(AccessibilityID.doneButton)
                 .disabled(!model.canSave)
 

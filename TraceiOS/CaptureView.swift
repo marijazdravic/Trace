@@ -38,7 +38,7 @@ public struct CaptureView: View {
         Button {
             onCollectionTap()
         } label: {
-            Text("Collection")
+            Text(.collection)
         }
         .accessibilityIdentifier(AccessibilityID.collectionOption)
     }
