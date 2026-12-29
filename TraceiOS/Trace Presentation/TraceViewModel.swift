@@ -8,6 +8,7 @@
 import Observation
 import TraceCore
 
+@MainActor
 @Observable
 public final class TraceViewModel<Image> {
     private(set) var photos: [PhotoSave<Image>]

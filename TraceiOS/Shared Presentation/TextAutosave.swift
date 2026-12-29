@@ -11,6 +11,7 @@ import TraceCore
 public typealias CancelAutosave = () -> Void
 public typealias ScheduleAutosave = (Duration, @escaping () -> Void) -> CancelAutosave
 
+@MainActor
 @Observable
 public final class TextAutosave {
     enum Status {
