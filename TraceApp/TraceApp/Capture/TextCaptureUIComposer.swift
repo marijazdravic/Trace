@@ -1,25 +1,30 @@
 //
 //  TextCaptureUIComposer.swift
-//  TraceiOS
+//  TraceApp
+//
+//  Created by Marija Zdravic on 08.12.2026..
 //
 
-import TraceCore
 import Foundation
+import TraceCore
+import TraceiOS
 
-public final class TextCaptureUIComposer {
+enum TextCaptureUIComposer {
     private struct InvalidTrace: Error {}
 
-    public static func composeTextCaptureViewModel(
-    save: @escaping (Trace) throws -> Void,
-    onClose: @escaping () -> Void,
-    onSaveDraft: @escaping (TextContent) throws -> Void,
-    onDiscardDraft: @escaping () throws -> Void,
-    schedule: @escaping ScheduleAutosave,
-    currentTime: @escaping () -> ContinuousClock.Instant,
-    initialText: String = "",
-    traceID: UUID = UUID(),
-    blockID: UUID = UUID(),
-    createdAt: Date = Date()) -> TextCaptureViewModel {
+    static func composeTextCaptureViewModel(
+        save: @escaping (Trace) throws -> Void,
+        onClose: @escaping () -> Void,
+        onSaveDraft: @escaping (TextContent) throws -> Void,
+        onDiscardDraft: @escaping () throws -> Void,
+        schedule: @escaping ScheduleAutosave,
+        currentTime: @escaping () -> ContinuousClock.Instant,
+        initialText: String
+    ) -> TextCaptureViewModel {
+        let traceID = UUID()
+        let blockID = UUID()
+        let createdAt = Date()
+
         let autosave = TextAutosave(
             initialText: initialText,
             save: onSaveDraft,
@@ -35,5 +40,4 @@ public final class TextCaptureUIComposer {
             try save(trace)
         }, onClose: onClose, autosave: autosave)
     }
-                             
 }
