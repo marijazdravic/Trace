@@ -24,8 +24,8 @@ struct SaveStatusTests {
 
     // MARK: - Error
 
-    @Test(arguments: [SaveStatus.Text.saved, .unsaved, .saveFailed])
-    func error_namesThePhotoBeforeTheText(text: SaveStatus.Text) {
+    @Test(arguments: [TextAutosave.Status.saved, .unsaved, .saveFailed])
+    func error_namesThePhotoBeforeTheText(text: TextAutosave.Status) {
         #expect(SaveStatus(photos: [.saveFailed], text: text).error == .photoSave)
         #expect(SaveStatus(photos: [.removalFailed], text: text).error == .photoRemoval)
     }
@@ -51,8 +51,8 @@ struct SaveStatusTests {
         #expect(SaveStatus(photos: [.saved], text: .saveFailed).contentToDiscard == .text)
     }
 
-    @Test(arguments: [SaveStatus.Text.saved, .unsaved, .saveFailed])
-    func contentToDiscard_isEmptyWhileAPhotoIsSavedOrRemoved(text: SaveStatus.Text) {
+    @Test(arguments: [TextAutosave.Status.saved, .unsaved, .saveFailed])
+    func contentToDiscard_isEmptyWhileAPhotoIsSavedOrRemoved(text: TextAutosave.Status) {
         #expect(SaveStatus(photos: [.saving], text: text).contentToDiscard == nil)
         #expect(SaveStatus(photos: [.removalFailed], text: text).contentToDiscard == nil)
     }
