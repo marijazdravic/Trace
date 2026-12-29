@@ -12,7 +12,7 @@ import TraceiOS
 
 struct LocalizationTests {
 
-    @Test(arguments: [Bundle(for: TextCaptureViewModel.self), Bundle(for: RootViewModel.self)])
+    @Test(arguments: [Bundle(for: CameraView.Coordinator.self), Bundle(for: RootViewModel.self)])
     func localizedStrings_haveKeysAndValuesForAllSupportedLocalizations(bundle: Bundle) throws {
         try assertLocalizedKeyAndValuesExist(in: bundle, "Localizable")
     }
