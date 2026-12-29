@@ -98,14 +98,16 @@ struct TextCaptureViewTests {
     func doneButtonAction_savesEditedTextInTheSameTraceWhenRetried() throws {
         let (sut, spy, _) = makeSUT()
         spy.traceSaveResults = [.failure(anyNSError()), .success(())]
-        try sut.textEditorAddText("a first version")
+        let firstVersion = "a first version"
+        let editedVersion = "an edited version"
+        try sut.textEditorAddText(firstVersion)
         try sut.tapDone()
 
-        try sut.textEditorAddText("an edited version")
+        try sut.textEditorAddText(editedVersion)
         try sut.tapDone()
 
-        let first = try makeTrace(with: "a first version")
-        let edited = try makeTrace(with: "an edited version")
+        let first = try makeTrace(with: firstVersion)
+        let edited = try makeTrace(with: editedVersion)
         #expect(spy.messages == [.save(first), .save(edited), .close])
     }
 

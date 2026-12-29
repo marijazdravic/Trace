@@ -17,6 +17,9 @@ struct TraceViewTests {
     private let textSaveErrorMessage = "Could not save the text."
     private let photoSaveErrorMessage = "Could not save the photo."
     private let photoRemovalErrorMessage = "Could not remove the photo."
+    private let cancelButtonTitle = "Cancel"
+    private let discardChangesButtonTitle = "Discard Changes"
+    private let discardPhotoButtonTitle = "Discard Photo"
     private let unsavedPhotoWarning = "The unsaved photo will be lost."
     private let unsavedPhotoAndTextWarning = "The unsaved photo and your text changes will be lost."
     private let unsavedTextWarning = "Your text changes will be lost."
@@ -95,7 +98,7 @@ struct TraceViewTests {
         fail(.photoSave, on: spy)
 
         #expect(try sut.tryAgainButton().title() == "Try Again")
-        #expect(try sut.discardButton().title() == "Discard Photo")
+        #expect(try sut.discardButton().title() == discardPhotoButtonTitle)
     }
 
     @Test
@@ -195,8 +198,8 @@ struct TraceViewTests {
         try sut.tapDiscard()
 
         #expect(try sut.discardConfirmationTitle() == "Discard Photo?")
-        #expect(try sut.confirmDiscardButton().title() == "Discard Photo")
-        #expect(try sut.cancelDiscardButton().title() == "Cancel")
+        #expect(try sut.confirmDiscardButton().title() == discardPhotoButtonTitle)
+        #expect(try sut.cancelDiscardButton().title() == cancelButtonTitle)
     }
 
     @Test
@@ -533,7 +536,7 @@ struct TraceViewTests {
 
         try sut.tapHome()
 
-        #expect(try sut.discardButton().title() == "Discard Changes")
+        #expect(try sut.discardButton().title() == discardChangesButtonTitle)
     }
 
     @Test
@@ -548,8 +551,8 @@ struct TraceViewTests {
         try sut.tapDiscard()
 
         #expect(try sut.discardConfirmationTitle() == "Discard Changes?")
-        #expect(try sut.confirmDiscardButton().title() == "Discard Changes")
-        #expect(try sut.cancelDiscardButton().title() == "Cancel")
+        #expect(try sut.confirmDiscardButton().title() == discardChangesButtonTitle)
+        #expect(try sut.cancelDiscardButton().title() == cancelButtonTitle)
     }
 
     @Test
