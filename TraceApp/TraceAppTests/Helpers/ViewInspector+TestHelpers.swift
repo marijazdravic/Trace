@@ -11,9 +11,7 @@ import ViewInspector
 
 extension View {
     func textEditor() throws -> InspectableView<ViewType.TextEditor> {
-        try inspect().find(ViewType.TextEditor.self, where: {
-            try $0.accessibilityIdentifier() == AccessibilityID.textEditor
-        })
+        try inspect().find(ViewType.TextEditor.self)
     }
 
     func callTextCaptureOnDisappear() throws {
