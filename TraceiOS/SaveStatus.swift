@@ -17,16 +17,10 @@ struct SaveStatus: Equatable {
         }
     }
 
-    enum Text {
-        case saved
-        case unsaved
-        case saveFailed
-    }
-
     let photo: Photo
-    let text: Text
+    let text: TextAutosave.Status
 
-    init(photos: [Photo], text: Text) {
+    init(photos: [Photo], text: TextAutosave.Status) {
         self.photo = photos.max() ?? .saved
         self.text = text
     }

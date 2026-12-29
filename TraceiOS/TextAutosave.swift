@@ -13,6 +13,12 @@ public typealias ScheduleAutosave = (Duration, @escaping () -> Void) -> CancelAu
 
 @Observable
 public final class TextAutosave {
+    enum Status {
+        case saved
+        case unsaved
+        case saveFailed
+    }
+
     private static let autosaveDelay: Duration = .seconds(1)
 
     var text: String {
@@ -49,7 +55,7 @@ public final class TextAutosave {
         lastSavedText = text
     }
 
-    var status: SaveStatus.Text {
+    var status: Status {
         switch unsavedChange {
         case .save, .discard:
             hasSaveFailed ? .saveFailed : .unsaved
