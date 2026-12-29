@@ -10,26 +10,18 @@ import TraceCore
 
 @Observable
 public final class TraceViewModel {
-    private enum ScreenState: Equatable {
-        case open
-        case goingHome
-        case homeFailed
-        case confirmingLeave(UnsavedContent)
-        case closed
-    }
-
     private(set) var photos: [PhotoSave]
     private let autosave: TextAutosave
     private let onAddPhoto: () -> Void
     private let onClose: () -> Void
-    private var screenState = ScreenState.open
+    private var leaving = Leaving.open
 
     var text: String {
         get { autosave.text }
         set {
             guard !isClosed else { return }
-            cancelFailedHome()
             autosave.text = newValue
+            send(.textEdited)
         }
     }
 
@@ -38,7 +30,7 @@ public final class TraceViewModel {
     }
 
     var isWaitingToGoHome: Bool {
-        screenState == .goingHome
+        leaving == .goingHome
     }
 
     var isConfirmingLeave: Bool {
@@ -51,7 +43,7 @@ public final class TraceViewModel {
     }
 
     private var confirmedContent: UnsavedContent? {
-        guard case let .confirmingLeave(content) = screenState else { return nil }
+        guard case let .confirmingDiscard(content) = leaving else { return nil }
         return content
     }
 
@@ -60,7 +52,7 @@ public final class TraceViewModel {
     }
 
     private var isClosed: Bool {
-        screenState == .closed
+        leaving == .closed
     }
 
     private var failedPhoto: PhotoSave? {
@@ -89,32 +81,38 @@ public final class TraceViewModel {
 
     public func addPhoto(_ photo: PhotoSave) {
         guard canAddPhoto else { return }
-        screenState = .open
+        send(.photoAdded)
         photos.append(photo)
         start(photo)
     }
 
     private func start(_ photo: PhotoSave) {
-        photo.start(
-            onSaved: { [weak self] in self?.continueGoingHome() },
-            onFailed: { [weak self] in self?.continueGoingHome() },
-            onDiscarded: { [weak self] in self?.photoWasDiscarded() }
-        )
+        photo.start { [weak self] in self?.photoDidFinish() }
     }
 
-    func tryAgain() {
-        guard !isClosed else { return }
-        guard screenState != .homeFailed else { return goHome() }
-        autosave.saveChanges()
-        failedPhoto?.tryAgain()
+    private func photoDidFinish() {
+        photos.removeAll(where: \.isDiscarded)
+        send(.saveStatusChanged)
     }
 
     func goHome() {
-        guard !isClosed else { return }
-        screenState = .goingHome
-        autosave.saveChanges()
-        failedPhoto?.tryAgain()
-        continueGoingHome()
+        send(.homePressed)
+    }
+
+    func tryAgain() {
+        send(.tryAgainPressed)
+    }
+
+    func requestLeave() {
+        send(.discardPressed)
+    }
+
+    func stay() {
+        send(.discardCancelled)
+    }
+
+    func leaveWithoutSaving(_ content: UnsavedContent) {
+        send(.discardConfirmed(content))
     }
 
     func persistTextChanges() {
@@ -127,54 +125,25 @@ public final class TraceViewModel {
         onAddPhoto()
     }
 
-    func requestLeave() {
-        guard !isClosed, let content = status.contentToDiscard else { return }
-        screenState = .confirmingLeave(content)
+    private func send(_ event: Leaving.Event) {
+        let effects = leaving.reduce(event, status: status)
+        guard !effects.isEmpty else { return }
+        effects.forEach(run)
+        send(.saveStatusChanged)
     }
 
-    func stay() {
-        guard isConfirmingLeave else { return }
-        screenState = .open
-    }
-
-    func leaveWithoutSaving(_ content: UnsavedContent) {
-        guard !isClosed else { return }
-        screenState = .goingHome
-        if content != .photo {
-            autosave.discardChanges()
-        }
-        failedPhoto?.discard()
-        continueGoingHome()
-    }
-
-    private func photoWasDiscarded() {
-        photos.removeAll(where: \.isDiscarded)
-        continueGoingHome()
-    }
-
-    private func continueGoingHome() {
-        guard screenState == .goingHome else { return }
-        switch LeavingPolicy.nextStep(for: status) {
+    private func run(_ effect: Leaving.Effect) {
+        switch effect {
         case .saveText:
             autosave.saveChanges()
-            continueGoingHome()
-        case .stayOpen:
-            screenState = .homeFailed
-        case .wait:
-            break
+        case .retryPhoto:
+            failedPhoto?.tryAgain()
+        case .discardText:
+            autosave.discardChanges()
+        case .discardPhoto:
+            failedPhoto?.discard()
         case .close:
-            close()
+            onClose()
         }
-    }
-
-    private func close() {
-        screenState = .closed
-        autosave.cancelPendingSave()
-        onClose()
-    }
-
-    private func cancelFailedHome() {
-        guard screenState == .homeFailed else { return }
-        screenState = .open
     }
 }

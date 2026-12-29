@@ -31,9 +31,7 @@ public final class PhotoSave: Identifiable {
     private let prepare: (@escaping Completion<PreparedPhoto>) -> Void
     private let savePhoto: (PreparedPhoto, @escaping Completion<Void>) -> Void
     private let removeBlock: (@escaping Completion<Void>) -> Void
-    @ObservationIgnored private var onSaved: (() -> Void)?
-    @ObservationIgnored private var onFailed: (() -> Void)?
-    @ObservationIgnored private var onDiscarded: (() -> Void)?
+    @ObservationIgnored private var onFinished: (() -> Void)?
     private var state = State.notStarted
 
     public nonisolated var id: ObjectIdentifier {
@@ -72,11 +70,9 @@ public final class PhotoSave: Identifiable {
         self.removeBlock = removeBlock
     }
 
-    func start(onSaved: @escaping () -> Void, onFailed: @escaping () -> Void, onDiscarded: @escaping () -> Void) {
+    func start(onFinished: @escaping () -> Void) {
         guard case .notStarted = state else { return }
-        self.onSaved = onSaved
-        self.onFailed = onFailed
-        self.onDiscarded = onDiscarded
+        self.onFinished = onFinished
         startSavingBlock()
     }
 
@@ -149,7 +145,7 @@ public final class PhotoSave: Identifiable {
         switch result {
         case .success:
             state = .saved
-            onSaved?()
+            onFinished?()
         case .failure:
             fail(with: .photoSaveFailed(preparedPhoto))
         }
@@ -173,11 +169,11 @@ public final class PhotoSave: Identifiable {
 
     private func fail(with failedState: State) {
         state = failedState
-        onFailed?()
+        onFinished?()
     }
 
     private func finishDiscarding() {
         state = .discarded
-        onDiscarded?()
+        onFinished?()
     }
 }

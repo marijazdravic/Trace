@@ -132,7 +132,7 @@ public final class TextAutosave {
         lastSavedText = content.text
     }
 
-    func cancelPendingSave() {
+    private func cancelPendingSave() {
         cancelScheduledSave?()
         cancelScheduledSave = nil
     }
