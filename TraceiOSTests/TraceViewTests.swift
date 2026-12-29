@@ -29,7 +29,7 @@ struct TraceViewTests {
 
         try sut.callOnAppear()
 
-        #expect(spy.messages == [.prepare])
+        #expect(spy.messages == [.saveBlock])
         #expect(try sut.shownImage() == capturedImage)
     }
 
@@ -47,29 +47,29 @@ struct TraceViewTests {
         try sut.callOnAppear()
         try sut.callOnAppear()
 
-        #expect(spy.messages == [.prepare])
+        #expect(spy.messages == [.saveBlock])
     }
 
     @Test
-    func preparationSuccess_requestsTraceSave() throws {
+    func traceSaveSuccess_requestsPreparation() throws {
         let (sut, spy) = makeSUT()
         try sut.callOnAppear()
-
-        spy.completePreparation(with: .success(uniquePreparedPhoto()))
-
-        #expect(spy.messages == [.prepare, .saveBlock])
-    }
-
-    @Test
-    func traceSaveSuccess_requestsPhotoSaveWithPreparedPhoto() throws {
-        let (sut, spy) = makeSUT()
-        let preparedPhoto = uniquePreparedPhoto()
-        try sut.callOnAppear()
-        spy.completePreparation(with: .success(preparedPhoto))
 
         spy.completeBlockSave(with: .success(()))
 
-        #expect(spy.messages == [.prepare, .saveBlock, .savePhoto(preparedPhoto)])
+        #expect(spy.messages == [.saveBlock, .prepare])
+    }
+
+    @Test
+    func preparationSuccess_requestsPhotoSaveWithPreparedPhoto() throws {
+        let (sut, spy) = makeSUT()
+        let preparedPhoto = uniquePreparedPhoto()
+        try sut.callOnAppear()
+        spy.completeBlockSave(with: .success(()))
+
+        spy.completePreparation(with: .success(preparedPhoto))
+
+        #expect(spy.messages == [.saveBlock, .prepare, .savePhoto(preparedPhoto)])
     }
 
     @Test
@@ -77,8 +77,8 @@ struct TraceViewTests {
         let capturedImage = Self.capturedImage
         let (sut, spy) = makeSUT(capturedImage: capturedImage)
         try sut.callOnAppear()
-        spy.completePreparation(with: .success(uniquePreparedPhoto()))
         spy.completeBlockSave(with: .success(()))
+        spy.completePreparation(with: .success(uniquePreparedPhoto()))
         #expect(sut.errorMessage() == nil)
 
         spy.completePhotoSave(with: .failure(anyNSError()))
@@ -103,77 +103,75 @@ struct TraceViewTests {
         let (sut, spy) = makeSUT()
         let preparedPhoto = uniquePreparedPhoto()
         try sut.callOnAppear()
-        spy.completePreparation(with: .success(preparedPhoto))
         spy.completeBlockSave(with: .success(()))
+        spy.completePreparation(with: .success(preparedPhoto))
         spy.completePhotoSave(with: .failure(anyNSError()))
         let tryAgainButton = try sut.tryAgainButton()
 
         try tryAgainButton.tap()
         try tryAgainButton.tap()
 
-        #expect(spy.messages == [.prepare, .saveBlock, .savePhoto(preparedPhoto), .savePhoto(preparedPhoto)])
+        #expect(spy.messages == [.saveBlock, .prepare, .savePhoto(preparedPhoto), .savePhoto(preparedPhoto)])
         #expect(sut.errorMessage() == nil)
     }
 
     @Test
-    func traceSaveFailure_showsErrorMessageWithoutRequestingPhotoSave() throws {
+    func traceSaveFailure_showsErrorMessageWithoutRequestingPreparation() throws {
         let capturedImage = Self.capturedImage
         let (sut, spy) = makeSUT(capturedImage: capturedImage)
         try sut.callOnAppear()
-        spy.completePreparation(with: .success(uniquePreparedPhoto()))
 
         spy.completeBlockSave(with: .failure(anyNSError()))
 
-        #expect(spy.messages == [.prepare, .saveBlock])
+        #expect(spy.messages == [.saveBlock])
         #expect(sut.errorMessage() == photoSaveErrorMessage)
         #expect(try sut.shownImage() == capturedImage)
     }
 
     @Test
-    func tryAgainAfterTraceSaveFailure_savesTraceOnceThenPreparedPhoto() throws {
+    func tryAgainAfterTraceSaveFailure_savesTraceOnceThenPrepares() throws {
         let (sut, spy) = makeSUT()
-        let preparedPhoto = uniquePreparedPhoto()
         try sut.callOnAppear()
-        spy.completePreparation(with: .success(preparedPhoto))
         spy.completeBlockSave(with: .failure(anyNSError()))
         let tryAgainButton = try sut.tryAgainButton()
 
         try tryAgainButton.tap()
         try tryAgainButton.tap()
-        #expect(spy.messages == [.prepare, .saveBlock, .saveBlock])
+        #expect(spy.messages == [.saveBlock, .saveBlock])
         #expect(sut.errorMessage() == nil)
 
         spy.completeBlockSave(with: .success(()), at: 1)
-        #expect(spy.messages == [.prepare, .saveBlock, .saveBlock, .savePhoto(preparedPhoto)])
+        #expect(spy.messages == [.saveBlock, .saveBlock, .prepare])
     }
 
     @Test
-    func preparationFailure_showsErrorMessageWithoutRequestingTraceSave() throws {
+    func preparationFailure_showsErrorMessageWithoutRequestingPhotoSave() throws {
         let capturedImage = Self.capturedImage
         let (sut, spy) = makeSUT(capturedImage: capturedImage)
         try sut.callOnAppear()
 
-        spy.completePreparation(with: .failure(anyNSError()))
+        fail(.preparation, on: spy)
 
-        #expect(spy.messages == [.prepare])
+        #expect(spy.messages == [.saveBlock, .prepare])
         #expect(sut.errorMessage() == photoSaveErrorMessage)
         #expect(try sut.shownImage() == capturedImage)
     }
 
     @Test
-    func tryAgainAfterPreparationFailure_preparesOnceThenSavesTrace() throws {
+    func tryAgainAfterPreparationFailure_preparesOnceThenSavesPhoto() throws {
         let (sut, spy) = makeSUT()
+        let preparedPhoto = uniquePreparedPhoto()
         try sut.callOnAppear()
-        spy.completePreparation(with: .failure(anyNSError()))
+        fail(.preparation, on: spy)
         let tryAgainButton = try sut.tryAgainButton()
 
         try tryAgainButton.tap()
         try tryAgainButton.tap()
-        #expect(spy.messages == [.prepare, .prepare])
+        #expect(spy.messages == [.saveBlock, .prepare, .prepare])
         #expect(sut.errorMessage() == nil)
 
-        spy.completePreparation(with: .success(uniquePreparedPhoto()), at: 1)
-        #expect(spy.messages == [.prepare, .prepare, .saveBlock])
+        spy.completePreparation(with: .success(preparedPhoto), at: 1)
+        #expect(spy.messages == [.saveBlock, .prepare, .prepare, .savePhoto(preparedPhoto)])
     }
 
     @Test
@@ -231,11 +229,11 @@ struct TraceViewTests {
         #expect(spy.messages == messagesBeforeLeaving)
     }
 
-    @Test(arguments: [FailedStep.preparation, .blockSave])
-    func leaveWithoutSavingBeforeBlockIsSaved_closesWithoutRemovingAnything(failedStep: FailedStep) throws {
+    @Test
+    func leaveWithoutSavingBeforeBlockIsSaved_closesWithoutRemovingAnything() throws {
         let (sut, spy) = makeSUT()
         try sut.callOnAppear()
-        fail(failedStep, on: spy)
+        fail(.blockSave, on: spy)
         let messagesBeforeLeaving = spy.messages
         try sut.tapLeave()
 
@@ -249,14 +247,27 @@ struct TraceViewTests {
     func leaveWithoutSavingButtonAction_closesOnceWhenActivatedTwiceBeforeBlockIsSaved() throws {
         let (sut, spy) = makeSUT()
         try sut.callOnAppear()
-        fail(.preparation, on: spy)
+        fail(.blockSave, on: spy)
         try sut.tapLeave()
         let leaveWithoutSavingButton = try sut.leaveWithoutSavingButton()
 
         try leaveWithoutSavingButton.tap()
         try leaveWithoutSavingButton.tap()
 
-        #expect(spy.messages == [.prepare, .close])
+        #expect(spy.messages == [.saveBlock, .close])
+    }
+
+    @Test
+    func discardPhotoButtonAction_removesPhotoBlockAfterPreparationFailure() throws {
+        let (sut, spy) = makeSUT()
+        try sut.callOnAppear()
+        fail(.preparation, on: spy)
+        try sut.tapLeave()
+
+        try sut.tapLeaveWithoutSaving()
+        spy.completeBlockRemoval(with: .success(()))
+
+        #expect(spy.messages == [.saveBlock, .prepare, .removeBlock, .close])
     }
 
     @Test
@@ -339,13 +350,13 @@ struct TraceViewTests {
         try sut.callOnAppear()
         try sut.typeText(anyEdit())
         try sut.typeText(anotherEdit())
-        spy.completePreparation(with: .success(preparedPhoto))
         spy.completeBlockSave(with: .success(()))
-        #expect(spy.messages == [.prepare, .saveBlock, .savePhoto(preparedPhoto)])
+        spy.completePreparation(with: .success(preparedPhoto))
+        #expect(spy.messages == [.saveBlock, .prepare, .savePhoto(preparedPhoto)])
 
         spy.completePhotoSave(with: .success(()))
 
-        #expect(spy.messages == [.prepare, .saveBlock, .savePhoto(preparedPhoto), .addText(anotherEdit())])
+        #expect(spy.messages == [.saveBlock, .prepare, .savePhoto(preparedPhoto), .addText(anotherEdit())])
         #expect(try sut.typedText() == anotherEdit())
     }
 
@@ -360,7 +371,7 @@ struct TraceViewTests {
             scheduler.advance(by: .seconds(1))
         }
         try sut.typeText(emptyText())
-        #expect(spy.messages == [.prepare])
+        #expect(spy.messages == [.saveBlock])
 
         completePhotoSaving(on: spy)
         #expect(!spy.messages.contains(.addText(anyEdit())))
@@ -471,7 +482,7 @@ struct TraceViewTests {
         try sut.callOnAppear()
         try sut.typeText(anyText())
         try sut.callScenePhaseChange(to: .background)
-        #expect(spy.messages == [.prepare])
+        #expect(spy.messages == [.saveBlock])
 
         completePhotoSaving(on: spy)
         try sut.typeText(anyEdit())
@@ -643,16 +654,16 @@ struct TraceViewTests {
         let (sut, spy) = makeSUT()
         let preparedPhoto = uniquePreparedPhoto()
         try sut.callOnAppear()
-        spy.completePreparation(with: .success(preparedPhoto))
         spy.completeBlockSave(with: .success(()))
+        spy.completePreparation(with: .success(preparedPhoto))
         #expect(!sut.showsProgress())
 
         try sut.tapHome()
         #expect(sut.showsProgress())
-        #expect(spy.messages == [.prepare, .saveBlock, .savePhoto(preparedPhoto)])
+        #expect(spy.messages == [.saveBlock, .prepare, .savePhoto(preparedPhoto)])
 
         spy.completePhotoSave(with: .success(()))
-        #expect(spy.messages == [.prepare, .saveBlock, .savePhoto(preparedPhoto), .close])
+        #expect(spy.messages == [.saveBlock, .prepare, .savePhoto(preparedPhoto), .close])
     }
 
     @Test
@@ -673,8 +684,8 @@ struct TraceViewTests {
     func homePhotoSaveFailure_staysOpenUntilTryAgainSavesPhoto() throws {
         let (sut, spy) = makeSUT()
         try sut.callOnAppear()
-        spy.completePreparation(with: .success(uniquePreparedPhoto()))
         spy.completeBlockSave(with: .success(()))
+        spy.completePreparation(with: .success(uniquePreparedPhoto()))
         try sut.tapHome()
 
         spy.completePhotoSave(with: .failure(anyNSError()))
@@ -919,12 +930,12 @@ struct TraceViewTests {
         let (sut, spy) = makeSUT()
         let preparedPhoto = uniquePreparedPhoto()
         try sut.callOnAppear()
-        spy.completePreparation(with: .success(preparedPhoto))
         spy.completeBlockSave(with: .success(()))
+        spy.completePreparation(with: .success(preparedPhoto))
         spy.completePhotoSave(with: .failure(anyNSError()))
 
         try sut.tapHome()
-        #expect(spy.messages == [.prepare, .saveBlock, .savePhoto(preparedPhoto), .savePhoto(preparedPhoto)])
+        #expect(spy.messages == [.saveBlock, .prepare, .savePhoto(preparedPhoto), .savePhoto(preparedPhoto)])
         #expect(sut.showsProgress())
 
         spy.completePhotoSave(with: .success(()), at: 1)
@@ -971,9 +982,9 @@ struct TraceViewTests {
         viewModel.addPhoto(makePhotoSave(capturedImage: addedImage, spy: addedPhoto))
         #expect(try sut.shownImages() == [firstImage, addedImage])
 
-        addedPhoto.completePreparation(with: .success(preparedPhoto))
         addedPhoto.completeBlockSave(with: .success(()))
-        #expect(addedPhoto.messages == [.prepare, .saveBlock, .savePhoto(preparedPhoto)])
+        addedPhoto.completePreparation(with: .success(preparedPhoto))
+        #expect(addedPhoto.messages == [.saveBlock, .prepare, .savePhoto(preparedPhoto)])
         #expect(spy.messages == messagesBeforeAdding)
     }
 
@@ -1018,7 +1029,7 @@ struct TraceViewTests {
 
         fail(.blockSave, on: addedPhoto)
 
-        #expect(addedPhoto.messages == [.prepare, .saveBlock])
+        #expect(addedPhoto.messages == [.saveBlock])
         #expect(sut.errorMessage() == photoSaveErrorMessage)
         #expect(try sut.addPhotoButton().isDisabled())
     }
@@ -1031,14 +1042,14 @@ struct TraceViewTests {
         try sut.callOnAppear()
         completePhotoSaving(on: spy)
         viewModel.addPhoto(makePhotoSave(capturedImage: additionalPhotoImage, spy: addedPhoto))
-        addedPhoto.completePreparation(with: .success(preparedPhoto))
         addedPhoto.completeBlockSave(with: .success(()))
+        addedPhoto.completePreparation(with: .success(preparedPhoto))
         addedPhoto.completePhotoSave(with: .failure(anyNSError()))
         let messagesBeforeRetry = spy.messages
 
         try sut.tryAgainButton().tap()
 
-        #expect(addedPhoto.messages == [.prepare, .saveBlock, .savePhoto(preparedPhoto), .savePhoto(preparedPhoto)])
+        #expect(addedPhoto.messages == [.saveBlock, .prepare, .savePhoto(preparedPhoto), .savePhoto(preparedPhoto)])
         #expect(spy.messages == messagesBeforeRetry)
     }
 
@@ -1165,7 +1176,7 @@ struct TraceViewTests {
 
         try sut.tapLeaveWithoutSaving()
 
-        #expect(addedPhoto.messages == [.prepare, .saveBlock])
+        #expect(addedPhoto.messages == [.saveBlock])
         #expect(spy.messages == messagesBeforeLeaving + [.close])
     }
 
@@ -1230,12 +1241,12 @@ struct TraceViewTests {
         try sut.callOnAppear()
         completePhotoSaving(on: spy)
         viewModel.addPhoto(makePhotoSave(capturedImage: additionalPhotoImage, spy: addedPhoto))
-        addedPhoto.completePreparation(with: .success(preparedPhoto))
         addedPhoto.completeBlockSave(with: .success(()))
+        addedPhoto.completePreparation(with: .success(preparedPhoto))
         addedPhoto.completePhotoSave(with: .failure(anyNSError()))
 
         try sut.tapHome()
-        #expect(addedPhoto.messages == [.prepare, .saveBlock, .savePhoto(preparedPhoto), .savePhoto(preparedPhoto)])
+        #expect(addedPhoto.messages == [.saveBlock, .prepare, .savePhoto(preparedPhoto), .savePhoto(preparedPhoto)])
         #expect(sut.showsProgress())
 
         addedPhoto.completePhotoSave(with: .success(()), at: 1)
@@ -1465,8 +1476,8 @@ struct TraceViewTests {
     private func makePhotoSave(capturedImage: Image, spy: TraceViewSpy) -> PhotoSave {
         PhotoSave(
             capturedImage: capturedImage,
-            prepare: spy.prepare,
             saveBlock: spy.saveBlock,
+            prepare: spy.prepare,
             savePhoto: spy.savePhoto,
             removeBlock: spy.removeBlock
         )
@@ -1484,34 +1495,34 @@ struct TraceViewTests {
     }
 
     enum FailedStep {
-        case preparation
         case blockSave
+        case preparation
         case photoSave
     }
 
     private func completePhotoSaving(on spy: TraceViewSpy) {
-        spy.completePreparation(with: .success(uniquePreparedPhoto()))
         spy.completeBlockSave(with: .success(()))
+        spy.completePreparation(with: .success(uniquePreparedPhoto()))
         spy.completePhotoSave(with: .success(()))
     }
 
     private func fail(_ step: FailedStep, on spy: TraceViewSpy) {
         switch step {
-        case .preparation:
-            spy.completePreparation(with: .failure(anyNSError()))
         case .blockSave:
-            spy.completePreparation(with: .success(uniquePreparedPhoto()))
             spy.completeBlockSave(with: .failure(anyNSError()))
-        case .photoSave:
-            spy.completePreparation(with: .success(uniquePreparedPhoto()))
+        case .preparation:
             spy.completeBlockSave(with: .success(()))
+            spy.completePreparation(with: .failure(anyNSError()))
+        case .photoSave:
+            spy.completeBlockSave(with: .success(()))
+            spy.completePreparation(with: .success(uniquePreparedPhoto()))
             spy.completePhotoSave(with: .failure(anyNSError()))
         }
     }
 
     enum PendingStep {
-        case preparation
         case blockSave
+        case preparation
         case photoSave
         case blockRemoval
     }
@@ -1519,13 +1530,13 @@ struct TraceViewTests {
     private func wait(for step: PendingStep, sut: TraceView, spy: TraceViewSpy) throws {
         try sut.callOnAppear()
         switch step {
-        case .preparation:
-            break
         case .blockSave:
-            spy.completePreparation(with: .success(uniquePreparedPhoto()))
-        case .photoSave:
-            spy.completePreparation(with: .success(uniquePreparedPhoto()))
+            break
+        case .preparation:
             spy.completeBlockSave(with: .success(()))
+        case .photoSave:
+            spy.completeBlockSave(with: .success(()))
+            spy.completePreparation(with: .success(uniquePreparedPhoto()))
         case .blockRemoval:
             fail(.photoSave, on: spy)
             try sut.tapLeave()

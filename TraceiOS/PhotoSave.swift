@@ -14,10 +14,10 @@ public final class PhotoSave: Identifiable {
 
     private enum State {
         case notStarted
+        case savingBlock
+        case blockSaveFailed
         case preparing
         case preparationFailed
-        case savingBlock(PreparedPhoto)
-        case blockSaveFailed(PreparedPhoto)
         case savingPhoto(PreparedPhoto)
         case photoSaveFailed(PreparedPhoto)
         case saved
@@ -27,8 +27,8 @@ public final class PhotoSave: Identifiable {
     }
 
     let capturedImage: Image
-    private let prepare: (@escaping Completion<PreparedPhoto>) -> Void
     private let saveBlock: (@escaping Completion<Void>) -> Void
+    private let prepare: (@escaping Completion<PreparedPhoto>) -> Void
     private let savePhoto: (PreparedPhoto, @escaping Completion<Void>) -> Void
     private let removeBlock: (@escaping Completion<Void>) -> Void
     @ObservationIgnored private var onSaved: (() -> Void)?
@@ -47,25 +47,25 @@ public final class PhotoSave: Identifiable {
 
     var failure: PhotoFailure? {
         switch state {
-        case .preparationFailed, .blockSaveFailed, .photoSaveFailed:
+        case .blockSaveFailed, .preparationFailed, .photoSaveFailed:
             .save
         case .blockRemovalFailed:
             .removal
-        case .notStarted, .preparing, .savingBlock, .savingPhoto, .saved, .removingBlock, .discarded:
+        case .notStarted, .savingBlock, .preparing, .savingPhoto, .saved, .removingBlock, .discarded:
             nil
         }
     }
 
     public init(
         capturedImage: Image,
-        prepare: @escaping (@escaping Completion<PreparedPhoto>) -> Void,
         saveBlock: @escaping (@escaping Completion<Void>) -> Void,
+        prepare: @escaping (@escaping Completion<PreparedPhoto>) -> Void,
         savePhoto: @escaping (PreparedPhoto, @escaping Completion<Void>) -> Void,
         removeBlock: @escaping (@escaping Completion<Void>) -> Void
     ) {
         self.capturedImage = capturedImage
-        self.prepare = prepare
         self.saveBlock = saveBlock
+        self.prepare = prepare
         self.savePhoto = savePhoto
         self.removeBlock = removeBlock
     }
@@ -75,32 +75,48 @@ public final class PhotoSave: Identifiable {
         self.onSaved = onSaved
         self.onFailed = onFailed
         self.onDiscarded = onDiscarded
-        startPreparing()
+        startSavingBlock()
     }
 
     func tryAgain() {
         switch state {
+        case .blockSaveFailed:
+            startSavingBlock()
         case .preparationFailed:
             startPreparing()
-        case let .blockSaveFailed(preparedPhoto):
-            startSavingBlock(preparedPhoto)
         case let .photoSaveFailed(preparedPhoto):
             startSavingPhoto(preparedPhoto)
         case .blockRemovalFailed:
             startRemovingBlock()
-        case .notStarted, .preparing, .savingBlock, .savingPhoto, .saved, .removingBlock, .discarded:
+        case .notStarted, .savingBlock, .preparing, .savingPhoto, .saved, .removingBlock, .discarded:
             break
         }
     }
 
     func discard() {
         switch state {
-        case .preparationFailed, .blockSaveFailed:
+        case .blockSaveFailed:
             finishDiscarding()
-        case .photoSaveFailed:
+        case .preparationFailed, .photoSaveFailed:
             startRemovingBlock()
-        case .notStarted, .preparing, .savingBlock, .savingPhoto, .saved, .removingBlock, .blockRemovalFailed, .discarded:
+        case .notStarted, .savingBlock, .preparing, .savingPhoto, .saved, .removingBlock, .blockRemovalFailed, .discarded:
             break
+        }
+    }
+
+    private func startSavingBlock() {
+        state = .savingBlock
+        saveBlock { [weak self] result in
+            self?.blockSaveDidFinish(with: result)
+        }
+    }
+
+    private func blockSaveDidFinish(with result: Result<Void, Error>) {
+        switch result {
+        case .success:
+            startPreparing()
+        case .failure:
+            fail(with: .blockSaveFailed)
         }
     }
 
@@ -114,25 +130,9 @@ public final class PhotoSave: Identifiable {
     private func preparationDidFinish(with result: Result<PreparedPhoto, Error>) {
         switch result {
         case let .success(preparedPhoto):
-            startSavingBlock(preparedPhoto)
-        case .failure:
-            fail(with: .preparationFailed)
-        }
-    }
-
-    private func startSavingBlock(_ preparedPhoto: PreparedPhoto) {
-        state = .savingBlock(preparedPhoto)
-        saveBlock { [weak self] result in
-            self?.blockSaveDidFinish(with: result, preparedPhoto: preparedPhoto)
-        }
-    }
-
-    private func blockSaveDidFinish(with result: Result<Void, Error>, preparedPhoto: PreparedPhoto) {
-        switch result {
-        case .success:
             startSavingPhoto(preparedPhoto)
         case .failure:
-            fail(with: .blockSaveFailed(preparedPhoto))
+            fail(with: .preparationFailed)
         }
     }
 

@@ -121,10 +121,10 @@ enum TraceViewComposer {
     ) -> PhotoSave {
         PhotoSave(
             capturedImage: Image(uiImage: capturedImage),
+            saveBlock: saveBlock,
             prepare: { completion in
                 backgroundWork.run({ try prepare(capturedImage) }, completion: completion)
             },
-            saveBlock: saveBlock,
             savePhoto: { preparedPhoto, completion in
                 backgroundWork.run({
                     try PhotoLoader(store: store).save(
