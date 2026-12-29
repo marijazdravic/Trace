@@ -60,8 +60,8 @@ struct TraceViewComposerTests {
             return
         }
 
-        try sut.tapButton(withId: AccessibilityID.leaveButton)
-        try sut.tapLeaveWithoutSaving()
+        try sut.tapButton(withId: AccessibilityID.discardButton)
+        try sut.tapConfirmDiscard()
 
         #expect(store.messages.last == .deleteTrace(traceID))
     }
@@ -124,8 +124,8 @@ struct TraceViewComposerTests {
         try sut.callOnDisappear()
         try sut.textEditor().setInput("")
 
-        try sut.tapButton(withId: AccessibilityID.leaveButton)
-        try sut.tapLeaveWithoutSaving()
+        try sut.tapButton(withId: AccessibilityID.discardButton)
+        try sut.tapConfirmDiscard()
 
         #expect(store.messages.last == .deleteTrace(traceID))
     }

@@ -116,7 +116,7 @@ private final class RandomTraceScreen {
     }
 
     private var possibleEvents: [Event] {
-        guard !viewModel.isConfirmingLeave else { return eventsDuringConfirmation }
+        guard !viewModel.isConfirmingDiscard else { return eventsDuringConfirmation }
         var events: [Event] = [.type, .type, .clear, .background, .typingPause, .home]
         if finishPhotoStep != nil {
             events += [.photoStepFinishes(succeeds: true), .photoStepFinishes(succeeds: true), .photoStepFinishes(succeeds: false)]
@@ -147,11 +147,11 @@ private final class RandomTraceScreen {
         case .tryAgain:
             viewModel.tryAgain()
         case .discard:
-            viewModel.requestLeave()
+            viewModel.discardPressed()
         case let .confirmDiscard(confirmationClosesFirst):
             confirmDiscard(confirmationClosesFirst: confirmationClosesFirst)
         case .cancel:
-            viewModel.stay()
+            viewModel.discardCancelled()
         case .addPhoto:
             viewModel.addPhoto(makePhotoSave())
         case let .photoStepFinishes(succeeds):
@@ -171,9 +171,9 @@ private final class RandomTraceScreen {
     private func confirmDiscard(confirmationClosesFirst: Bool) {
         guard let content = viewModel.contentToDiscard else { return }
         if content != .photo { typedText = savedText ?? "" }
-        if confirmationClosesFirst { viewModel.isConfirmingLeave = false }
-        viewModel.leaveWithoutSaving(content)
-        if !confirmationClosesFirst { viewModel.isConfirmingLeave = false }
+        if confirmationClosesFirst { viewModel.isConfirmingDiscard = false }
+        viewModel.discardConfirmed(content)
+        if !confirmationClosesFirst { viewModel.isConfirmingDiscard = false }
     }
 
     private func close() {

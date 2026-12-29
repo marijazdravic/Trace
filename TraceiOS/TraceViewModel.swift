@@ -33,9 +33,9 @@ public final class TraceViewModel {
         exitState == .goingHome
     }
 
-    var isConfirmingLeave: Bool {
+    var isConfirmingDiscard: Bool {
         get { confirmedContent != nil }
-        set { if !newValue { stay() } }
+        set { if !newValue { discardCancelled() } }
     }
 
     var contentToDiscard: UnsavedContent? {
@@ -103,15 +103,15 @@ public final class TraceViewModel {
         send(.tryAgainPressed)
     }
 
-    func requestLeave() {
+    func discardPressed() {
         send(.discardPressed)
     }
 
-    func stay() {
+    func discardCancelled() {
         send(.discardCancelled)
     }
 
-    func leaveWithoutSaving(_ content: UnsavedContent) {
+    func discardConfirmed(_ content: UnsavedContent) {
         send(.discardConfirmed(content))
     }
 

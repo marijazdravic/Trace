@@ -51,8 +51,8 @@ struct TraceScreenIntegrationTests {
         try sut.callOnAppear()
         try sut.textEditor().setInput(text.text)
 
-        try sut.tapButton(withId: AccessibilityID.leaveButton)
-        try sut.tapLeaveWithoutSaving()
+        try sut.tapButton(withId: AccessibilityID.discardButton)
+        try sut.tapConfirmDiscard()
 
         let traces = try TraceLoader(store: store).loadTraces()
         #expect(traces.map { $0.blocks.map(\.content) } == [[.text(text)]])

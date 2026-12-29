@@ -67,35 +67,35 @@ extension TraceView {
         (try? view(ViewType.ProgressView.self, withId: AccessibilityID.progressIndicator)) != nil
     }
 
-    func tapLeave() throws {
-        try leaveButton().tap()
+    func tapDiscard() throws {
+        try discardButton().tap()
     }
 
-    func showsLeaveButton() -> Bool {
-        (try? leaveButton()) != nil
+    func showsDiscardButton() -> Bool {
+        (try? discardButton()) != nil
     }
 
-    func tapStay() throws {
-        try stayButton().tap()
+    func tapCancelDiscard() throws {
+        try cancelDiscardButton().tap()
     }
 
-    func stayButton() throws -> InspectableView<ViewType.Button> {
-        try leaveWarningButton(withId: AccessibilityID.stayButton)
+    func cancelDiscardButton() throws -> InspectableView<ViewType.Button> {
+        try discardDialogButton(withId: AccessibilityID.discardCancelButton)
     }
 
-    func leaveWarningTitle() throws -> String {
+    func discardConfirmationTitle() throws -> String {
         try inspect().vStack().confirmationDialog().title().string()
     }
 
-    func tapLeaveWithoutSaving() throws {
-        try leaveWithoutSavingButton().tap()
+    func tapConfirmDiscard() throws {
+        try confirmDiscardButton().tap()
     }
 
-    func leaveWithoutSavingButton() throws -> InspectableView<ViewType.Button> {
-        try leaveWarningButton(withId: AccessibilityID.leaveWithoutSavingButton)
+    func confirmDiscardButton() throws -> InspectableView<ViewType.Button> {
+        try discardDialogButton(withId: AccessibilityID.discardConfirmationButton)
     }
 
-    func leaveWarning() -> String? {
+    func discardWarning() -> String? {
         try? inspect().vStack().confirmationDialog().message().text().string()
     }
 
@@ -103,11 +103,11 @@ extension TraceView {
         try? view(ViewType.Text.self, withId: AccessibilityID.errorMessage).string()
     }
 
-    func leaveButton() throws -> InspectableView<ViewType.Button> {
-        try view(ViewType.Button.self, withId: AccessibilityID.leaveButton)
+    func discardButton() throws -> InspectableView<ViewType.Button> {
+        try view(ViewType.Button.self, withId: AccessibilityID.discardButton)
     }
 
-    private func leaveWarningButton(withId identifier: String) throws -> InspectableView<ViewType.Button> {
+    private func discardDialogButton(withId identifier: String) throws -> InspectableView<ViewType.Button> {
         try inspect().vStack().confirmationDialog().actions().find(ViewType.Button.self, where: {
             try $0.accessibilityIdentifier() == identifier
         })

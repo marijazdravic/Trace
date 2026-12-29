@@ -95,7 +95,7 @@ struct TraceViewTests {
         fail(.photoSave, on: spy)
 
         #expect(try sut.tryAgainButton().title() == "Try Again")
-        #expect(try sut.leaveButton().title() == "Discard Photo")
+        #expect(try sut.discardButton().title() == "Discard Photo")
     }
 
     @Test
@@ -179,11 +179,11 @@ struct TraceViewTests {
         let (sut, spy) = makeSUT()
         try sut.callOnAppear()
         fail(.photoSave, on: spy)
-        #expect(sut.leaveWarning() == nil)
+        #expect(sut.discardWarning() == nil)
 
-        try sut.tapLeave()
+        try sut.tapDiscard()
 
-        #expect(sut.leaveWarning() == unsavedPhotoWarning)
+        #expect(sut.discardWarning() == unsavedPhotoWarning)
     }
 
     @Test
@@ -192,11 +192,11 @@ struct TraceViewTests {
         try sut.callOnAppear()
         fail(.photoSave, on: spy)
 
-        try sut.tapLeave()
+        try sut.tapDiscard()
 
-        #expect(try sut.leaveWarningTitle() == "Discard Photo?")
-        #expect(try sut.leaveWithoutSavingButton().title() == "Discard Photo")
-        #expect(try sut.stayButton().title() == "Cancel")
+        #expect(try sut.discardConfirmationTitle() == "Discard Photo?")
+        #expect(try sut.confirmDiscardButton().title() == "Discard Photo")
+        #expect(try sut.cancelDiscardButton().title() == "Cancel")
     }
 
     @Test
@@ -204,12 +204,12 @@ struct TraceViewTests {
         let (sut, spy) = makeSUT()
         try sut.callOnAppear()
         fail(.photoSave, on: spy)
-        let leaveButton = try sut.leaveButton()
+        let discardButton = try sut.discardButton()
         try sut.tryAgainButton().tap()
 
-        try leaveButton.tap()
+        try discardButton.tap()
 
-        #expect(sut.leaveWarning() == nil)
+        #expect(sut.discardWarning() == nil)
     }
 
     @Test
@@ -219,11 +219,11 @@ struct TraceViewTests {
         try sut.callOnAppear()
         fail(.photoSave, on: spy)
         let messagesBeforeLeaving = spy.messages
-        try sut.tapLeave()
+        try sut.tapDiscard()
 
-        try sut.tapStay()
+        try sut.tapCancelDiscard()
 
-        #expect(sut.leaveWarning() == nil)
+        #expect(sut.discardWarning() == nil)
         #expect(sut.errorMessage() == photoSaveErrorMessage)
         #expect(try sut.shownImage() == capturedImage)
         #expect(spy.messages == messagesBeforeLeaving)
@@ -235,12 +235,12 @@ struct TraceViewTests {
         try sut.callOnAppear()
         fail(.blockSave, on: spy)
         let messagesBeforeLeaving = spy.messages
-        try sut.tapLeave()
+        try sut.tapDiscard()
 
-        try sut.tapLeaveWithoutSaving()
+        try sut.tapConfirmDiscard()
 
         #expect(spy.messages == messagesBeforeLeaving + [.close])
-        #expect(sut.leaveWarning() == nil)
+        #expect(sut.discardWarning() == nil)
     }
 
     @Test
@@ -248,11 +248,11 @@ struct TraceViewTests {
         let (sut, spy) = makeSUT()
         try sut.callOnAppear()
         fail(.blockSave, on: spy)
-        try sut.tapLeave()
-        let leaveWithoutSavingButton = try sut.leaveWithoutSavingButton()
+        try sut.tapDiscard()
+        let confirmDiscardButton = try sut.confirmDiscardButton()
 
-        try leaveWithoutSavingButton.tap()
-        try leaveWithoutSavingButton.tap()
+        try confirmDiscardButton.tap()
+        try confirmDiscardButton.tap()
 
         #expect(spy.messages == [.saveBlock, .close])
     }
@@ -262,9 +262,9 @@ struct TraceViewTests {
         let (sut, spy) = makeSUT()
         try sut.callOnAppear()
         fail(.preparation, on: spy)
-        try sut.tapLeave()
+        try sut.tapDiscard()
 
-        try sut.tapLeaveWithoutSaving()
+        try sut.tapConfirmDiscard()
         spy.completeBlockRemoval(with: .success(()))
 
         #expect(spy.messages == [.saveBlock, .prepare, .removeBlock, .close])
@@ -276,13 +276,13 @@ struct TraceViewTests {
         try sut.callOnAppear()
         fail(.photoSave, on: spy)
         let tryAgainButton = try sut.tryAgainButton()
-        try sut.tapLeave()
-        let leaveWithoutSavingButton = try sut.leaveWithoutSavingButton()
+        try sut.tapDiscard()
+        let confirmDiscardButton = try sut.confirmDiscardButton()
         try tryAgainButton.tap()
 
-        try leaveWithoutSavingButton.tap()
+        try confirmDiscardButton.tap()
 
-        #expect(sut.leaveWarning() == nil)
+        #expect(sut.discardWarning() == nil)
         #expect(!spy.messages.contains(.close))
     }
 
@@ -292,11 +292,11 @@ struct TraceViewTests {
         try sut.callOnAppear()
         fail(.photoSave, on: spy)
         let messagesBeforeLeaving = spy.messages
-        try sut.tapLeave()
-        let leaveWithoutSavingButton = try sut.leaveWithoutSavingButton()
+        try sut.tapDiscard()
+        let confirmDiscardButton = try sut.confirmDiscardButton()
 
-        try leaveWithoutSavingButton.tap()
-        try leaveWithoutSavingButton.tap()
+        try confirmDiscardButton.tap()
+        try confirmDiscardButton.tap()
         #expect(spy.messages == messagesBeforeLeaving + [.removeBlock])
 
         spy.completeBlockRemoval(with: .success(()))
@@ -309,8 +309,8 @@ struct TraceViewTests {
         let (sut, spy) = makeSUT(capturedImage: capturedImage)
         try sut.callOnAppear()
         fail(.photoSave, on: spy)
-        try sut.tapLeave()
-        try sut.tapLeaveWithoutSaving()
+        try sut.tapDiscard()
+        try sut.tapConfirmDiscard()
         let messagesBeforeFailure = spy.messages
 
         spy.completeBlockRemoval(with: .failure(anyNSError()))
@@ -318,7 +318,7 @@ struct TraceViewTests {
         #expect(spy.messages == messagesBeforeFailure)
         #expect(sut.errorMessage() == photoRemovalErrorMessage)
         #expect(try sut.shownImage() == capturedImage)
-        #expect(!sut.showsLeaveButton())
+        #expect(!sut.showsDiscardButton())
     }
 
     @Test
@@ -326,8 +326,8 @@ struct TraceViewTests {
         let (sut, spy) = makeSUT()
         try sut.callOnAppear()
         fail(.photoSave, on: spy)
-        try sut.tapLeave()
-        try sut.tapLeaveWithoutSaving()
+        try sut.tapDiscard()
+        try sut.tapConfirmDiscard()
         spy.completeBlockRemoval(with: .failure(anyNSError()))
         let messagesBeforeRetry = spy.messages
         let tryAgainButton = try sut.tryAgainButton()
@@ -533,7 +533,7 @@ struct TraceViewTests {
 
         try sut.tapHome()
 
-        #expect(try sut.leaveButton().title() == "Discard Changes")
+        #expect(try sut.discardButton().title() == "Discard Changes")
     }
 
     @Test
@@ -545,11 +545,11 @@ struct TraceViewTests {
         try sut.typeText(anyEdit())
         try sut.tapHome()
 
-        try sut.tapLeave()
+        try sut.tapDiscard()
 
-        #expect(try sut.leaveWarningTitle() == "Discard Changes?")
-        #expect(try sut.leaveWithoutSavingButton().title() == "Discard Changes")
-        #expect(try sut.stayButton().title() == "Cancel")
+        #expect(try sut.discardConfirmationTitle() == "Discard Changes?")
+        #expect(try sut.confirmDiscardButton().title() == "Discard Changes")
+        #expect(try sut.cancelDiscardButton().title() == "Cancel")
     }
 
     @Test
@@ -719,9 +719,9 @@ struct TraceViewTests {
         try sut.typeText(anyEdit())
         try sut.tapHome()
 
-        try sut.tapLeave()
+        try sut.tapDiscard()
 
-        #expect(sut.leaveWarning() == unsavedTextWarning)
+        #expect(sut.discardWarning() == unsavedTextWarning)
     }
 
     @Test
@@ -731,9 +731,9 @@ struct TraceViewTests {
         try sut.typeText(anyEdit())
         fail(.photoSave, on: spy)
 
-        try sut.tapLeave()
+        try sut.tapDiscard()
 
-        #expect(sut.leaveWarning() == unsavedPhotoWarning)
+        #expect(sut.discardWarning() == unsavedPhotoWarning)
     }
 
     @Test
@@ -743,9 +743,9 @@ struct TraceViewTests {
         try sut.typeText(anyEdit())
         fail(.photoSave, on: spy)
         let messagesBeforeLeaving = spy.messages
-        try sut.tapLeave()
+        try sut.tapDiscard()
 
-        try sut.tapLeaveWithoutSaving()
+        try sut.tapConfirmDiscard()
         spy.completeBlockRemoval(with: .success(()))
 
         #expect(spy.messages == messagesBeforeLeaving + [.removeBlock, .saveText(anyEdit()), .close])
@@ -758,9 +758,9 @@ struct TraceViewTests {
         try sut.callOnAppear()
         try sut.typeText(anyEdit())
         fail(.photoSave, on: spy)
-        try sut.tapLeave()
+        try sut.tapDiscard()
 
-        try sut.tapLeaveWithoutSaving()
+        try sut.tapConfirmDiscard()
         spy.completeBlockRemoval(with: .success(()))
 
         #expect(sut.errorMessage() == textSaveErrorMessage)
@@ -775,8 +775,8 @@ struct TraceViewTests {
         let (sut, spy) = makeSUT(scheduler: scheduler)
         try sut.callOnAppear()
         fail(.photoSave, on: spy)
-        try sut.tapLeave()
-        try sut.tapLeaveWithoutSaving()
+        try sut.tapDiscard()
+        try sut.tapConfirmDiscard()
         spy.completeBlockRemoval(with: .failure(anyNSError()))
         try sut.typeText(anyEdit())
 
@@ -877,9 +877,9 @@ struct TraceViewTests {
         try sut.typeText(anyEdit())
         try sut.tapHome()
         let messagesBeforeLeaving = spy.messages
-        try sut.tapLeave()
+        try sut.tapDiscard()
 
-        try sut.tapLeaveWithoutSaving()
+        try sut.tapConfirmDiscard()
 
         #expect(spy.messages == messagesBeforeLeaving + [.close])
     }
@@ -894,8 +894,8 @@ struct TraceViewTests {
         try sut.typeText(anyEdit())
         try sut.tapHome()
         try sut.typeText(anotherEdit())
-        try sut.tapLeave()
-        try sut.tapLeaveWithoutSaving()
+        try sut.tapDiscard()
+        try sut.tapConfirmDiscard()
         let messagesAfterLeaving = spy.messages
 
         withExtendedLifetime(sut) {
@@ -916,12 +916,12 @@ struct TraceViewTests {
         try sut.typeText(anyEdit())
         try sut.tapHome()
         try sut.typeText(anotherEdit())
-        try sut.tapLeave()
+        try sut.tapDiscard()
         withExtendedLifetime(sut) {
             scheduler.advance(by: .seconds(1))
         }
 
-        try sut.tapLeaveWithoutSaving()
+        try sut.tapConfirmDiscard()
 
         #expect(spy.messages == messagesBeforeTyping + [.saveText(anyEdit()), .saveText(anotherEdit()), .close])
     }
@@ -940,7 +940,7 @@ struct TraceViewTests {
         try sut.typeText(anyText())
 
         #expect(sut.errorMessage() == nil)
-        #expect(throws: (any Error).self) { try sut.leaveButton() }
+        #expect(throws: (any Error).self) { try sut.discardButton() }
     }
 
     @Test
@@ -952,8 +952,8 @@ struct TraceViewTests {
         try sut.typeText(anyEdit())
         try sut.tapHome()
         let messagesBeforeDiscard = spy.messages
-        try sut.tapLeave()
-        let discardChangesButton = try sut.leaveWithoutSavingButton()
+        try sut.tapDiscard()
+        let discardChangesButton = try sut.confirmDiscardButton()
 
         try discardChangesButton.tap()
         try discardChangesButton.tap()
@@ -969,8 +969,8 @@ struct TraceViewTests {
         completePhotoSaving(on: spy)
         try sut.typeText(anyEdit())
         try sut.tapHome()
-        try sut.tapLeave()
-        try sut.tapLeaveWithoutSaving()
+        try sut.tapDiscard()
+        try sut.tapConfirmDiscard()
         let messagesAfterDiscard = spy.messages
 
         try sut.tapHome()
@@ -986,8 +986,8 @@ struct TraceViewTests {
         completePhotoSaving(on: spy)
         try sut.typeText(anyEdit())
         try sut.tapHome()
-        try sut.tapLeave()
-        try sut.tapLeaveWithoutSaving()
+        try sut.tapDiscard()
+        try sut.tapConfirmDiscard()
         let messagesAfterLeaving = spy.messages
 
         try sut.callOnDisappear()
@@ -1003,9 +1003,9 @@ struct TraceViewTests {
         completePhotoSaving(on: spy)
         try sut.typeText(anyEdit())
         try sut.tapHome()
-        try sut.tapLeave()
+        try sut.tapDiscard()
         let confirmation = try sut.inspect().vStack().confirmationDialog()
-        try sut.tapLeaveWithoutSaving()
+        try sut.tapConfirmDiscard()
         let messagesAfterLeaving = spy.messages
 
         try confirmation.dismiss()
@@ -1019,9 +1019,9 @@ struct TraceViewTests {
         let (sut, spy) = makeSUT()
         try sut.callOnAppear()
         fail(.photoSave, on: spy)
-        try sut.tapLeave()
+        try sut.tapDiscard()
         let confirmation = try sut.inspect().vStack().confirmationDialog()
-        try sut.tapLeaveWithoutSaving()
+        try sut.tapConfirmDiscard()
         let messagesAfterLeaving = spy.messages
 
         try confirmation.dismiss()
@@ -1039,8 +1039,8 @@ struct TraceViewTests {
         let messagesBeforeTyping = spy.messages
         try sut.typeText(anyEdit())
         try sut.tapHome()
-        try sut.tapLeave()
-        try sut.tapStay()
+        try sut.tapDiscard()
+        try sut.tapCancelDiscard()
 
         try sut.tryAgainButton().tap()
 
@@ -1185,9 +1185,9 @@ struct TraceViewTests {
         viewModel.addPhoto(makePhotoSave(capturedImage: additionalPhotoImage, spy: addedPhoto))
         fail(.photoSave, on: addedPhoto)
 
-        try sut.tapLeave()
+        try sut.tapDiscard()
 
-        #expect(sut.leaveWarning() == unsavedPhotoWarning)
+        #expect(sut.discardWarning() == unsavedPhotoWarning)
     }
 
     @Test
@@ -1202,9 +1202,9 @@ struct TraceViewTests {
         viewModel.addPhoto(makePhotoSave(capturedImage: additionalPhotoImage, spy: addedPhoto))
         fail(.photoSave, on: addedPhoto)
 
-        try sut.tapLeave()
+        try sut.tapDiscard()
 
-        #expect(sut.leaveWarning() == unsavedPhotoWarning)
+        #expect(sut.discardWarning() == unsavedPhotoWarning)
     }
 
     @Test
@@ -1221,15 +1221,15 @@ struct TraceViewTests {
         try sut.tapHome()
         addedPhoto.completePhotoSave(with: .failure(anyNSError()), at: 1)
         try sut.typeText(anyEdit())
-        try sut.tapLeave()
-        try #require(sut.leaveWarning() == unsavedPhotoAndTextWarning)
+        try sut.tapDiscard()
+        try #require(sut.discardWarning() == unsavedPhotoAndTextWarning)
 
         withExtendedLifetime(sut) {
             scheduler.advance(by: .seconds(1))
         }
 
         try #require(spy.messages.last == .saveText(anyEdit()))
-        #expect(sut.leaveWarning() == unsavedPhotoAndTextWarning)
+        #expect(sut.discardWarning() == unsavedPhotoAndTextWarning)
     }
 
     @Test
@@ -1245,9 +1245,9 @@ struct TraceViewTests {
         try sut.tapHome()
         try #require(sut.errorMessage() == textSaveErrorMessage)
 
-        try sut.tapLeave()
+        try sut.tapDiscard()
 
-        #expect(sut.leaveWarning() == unsavedTextWarning)
+        #expect(sut.discardWarning() == unsavedTextWarning)
     }
 
     @Test
@@ -1259,7 +1259,7 @@ struct TraceViewTests {
         completePhotoSaving(on: spy)
         try sut.typeText(text)
         try sut.tapHome()
-        try sut.tapLeave()
+        try sut.tapDiscard()
         let confirmation = try sut.inspect().vStack().confirmationDialog()
         let messagesBeforeDismissal = spy.messages
 
@@ -1280,9 +1280,9 @@ struct TraceViewTests {
         viewModel.addPhoto(makePhotoSave(capturedImage: additionalPhotoImage, spy: addedPhoto))
         fail(.photoSave, on: addedPhoto)
         let messagesBeforeLeaving = spy.messages
-        try sut.tapLeave()
+        try sut.tapDiscard()
 
-        try sut.tapLeaveWithoutSaving()
+        try sut.tapConfirmDiscard()
         #expect(addedPhoto.messages.last == .removeBlock)
         #expect(spy.messages == messagesBeforeLeaving)
 
@@ -1299,9 +1299,9 @@ struct TraceViewTests {
         viewModel.addPhoto(makePhotoSave(capturedImage: additionalPhotoImage, spy: addedPhoto))
         fail(.blockSave, on: addedPhoto)
         let messagesBeforeLeaving = spy.messages
-        try sut.tapLeave()
+        try sut.tapDiscard()
 
-        try sut.tapLeaveWithoutSaving()
+        try sut.tapConfirmDiscard()
 
         #expect(addedPhoto.messages == [.saveBlock])
         #expect(spy.messages == messagesBeforeLeaving + [.close])
@@ -1315,8 +1315,8 @@ struct TraceViewTests {
         completePhotoSaving(on: spy)
         viewModel.addPhoto(makePhotoSave(capturedImage: additionalPhotoImage, spy: addedPhoto))
         fail(.photoSave, on: addedPhoto)
-        try sut.tapLeave()
-        try sut.tapLeaveWithoutSaving()
+        try sut.tapDiscard()
+        try sut.tapConfirmDiscard()
 
         addedPhoto.completeBlockRemoval(with: .failure(anyNSError()))
         #expect(sut.errorMessage() == photoRemovalErrorMessage)
@@ -1406,9 +1406,9 @@ struct TraceViewTests {
         try sut.typeText(anyEdit())
         fail(.photoSave, on: addedPhoto)
 
-        try sut.tapLeave()
+        try sut.tapDiscard()
 
-        #expect(sut.leaveWarning() == unsavedPhotoWarning)
+        #expect(sut.discardWarning() == unsavedPhotoWarning)
     }
 
     @Test
@@ -1419,13 +1419,13 @@ struct TraceViewTests {
         completePhotoSaving(on: spy)
         try sut.typeText(anyEdit())
         try sut.tapHome()
-        try sut.tapLeave()
-        let leaveWithoutSavingButton = try sut.leaveWithoutSavingButton()
+        try sut.tapDiscard()
+        let confirmDiscardButton = try sut.confirmDiscardButton()
         viewModel.addPhoto(makePhotoSave(capturedImage: additionalPhotoImage, spy: TraceViewSpy()))
 
-        try leaveWithoutSavingButton.tap()
+        try confirmDiscardButton.tap()
 
-        #expect(!sut.showsLeaveButton())
+        #expect(!sut.showsDiscardButton())
         #expect(!spy.messages.contains(.close))
     }
 
@@ -1440,12 +1440,12 @@ struct TraceViewTests {
         try sut.tapHome()
         viewModel.addPhoto(makePhotoSave(capturedImage: additionalPhotoImage, spy: addedPhoto))
         fail(.photoSave, on: addedPhoto)
-        try sut.tapLeave()
-        let leaveWithoutSavingButton = try sut.leaveWithoutSavingButton()
-        try leaveWithoutSavingButton.tap()
-        #expect(!sut.showsLeaveButton())
+        try sut.tapDiscard()
+        let confirmDiscardButton = try sut.confirmDiscardButton()
+        try confirmDiscardButton.tap()
+        #expect(!sut.showsDiscardButton())
 
-        try leaveWithoutSavingButton.tap()
+        try confirmDiscardButton.tap()
         addedPhoto.completeBlockRemoval(with: .success(()))
 
         #expect(spy.messages.filter { $0 == .close }.count == 1)
@@ -1526,9 +1526,9 @@ struct TraceViewTests {
         viewModel.addPhoto(makePhotoSave(capturedImage: additionalPhotoImage, spy: addedPhoto))
         fail(.photoSave, on: addedPhoto)
 
-        try sut.tapLeave()
+        try sut.tapDiscard()
 
-        #expect(sut.leaveWarning() == unsavedPhotoAndTextWarning)
+        #expect(sut.discardWarning() == unsavedPhotoAndTextWarning)
     }
 
     @Test
@@ -1683,8 +1683,8 @@ struct TraceViewTests {
             spy.completePreparation(with: .success(uniquePreparedPhoto()))
         case .blockRemoval:
             fail(.photoSave, on: spy)
-            try sut.tapLeave()
-            try sut.tapLeaveWithoutSaving()
+            try sut.tapDiscard()
+            try sut.tapConfirmDiscard()
         }
     }
 

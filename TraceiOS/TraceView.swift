@@ -51,8 +51,8 @@ public struct TraceView: View {
                     .accessibilityIdentifier(AccessibilityID.retryButton)
 
                 if let content = model.contentToDiscard {
-                    Button(content.discardButtonTitle, action: model.requestLeave)
-                        .accessibilityIdentifier(AccessibilityID.leaveButton)
+                    Button(content.discardButtonTitle, action: model.discardPressed)
+                        .accessibilityIdentifier(AccessibilityID.discardButton)
                 }
             }
         }
@@ -65,15 +65,15 @@ public struct TraceView: View {
         }
         .confirmationDialog(
             confirmationTitle,
-            isPresented: $model.isConfirmingLeave,
+            isPresented: $model.isConfirmingDiscard,
             titleVisibility: .visible,
             presenting: model.contentToDiscard
         ) { content in
-            Button(content.discardButtonTitle, role: .destructive) { model.leaveWithoutSaving(content) }
-                .accessibilityIdentifier(AccessibilityID.leaveWithoutSavingButton)
+            Button(content.discardButtonTitle, role: .destructive) { model.discardConfirmed(content) }
+                .accessibilityIdentifier(AccessibilityID.discardConfirmationButton)
 
-            Button("Cancel", role: .cancel, action: model.stay)
-                .accessibilityIdentifier(AccessibilityID.stayButton)
+            Button("Cancel", role: .cancel, action: model.discardCancelled)
+                .accessibilityIdentifier(AccessibilityID.discardCancelButton)
         } message: { content in
             Text(content.warning)
         }
