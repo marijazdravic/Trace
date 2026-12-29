@@ -6,9 +6,13 @@
 //
 
 import SwiftUI
-import TraceiOS
 
 struct StorageErrorView: View {
+    enum AccessibilityID {
+        static let storageErrorMessage = "storageErrorMessage"
+        static let retryButton = "retryButton"
+    }
+
     let retry: () -> Void
 
     var body: some View {
