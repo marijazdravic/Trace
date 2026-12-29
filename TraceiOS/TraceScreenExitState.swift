@@ -1,11 +1,11 @@
 //
-//  Leaving.swift
+//  TraceScreenExitState.swift
 //  TraceiOS
 //
 //  Created by Marija Zdravic on 29.12.2026..
 //
 
-enum Leaving: Equatable {
+enum TraceScreenExitState: Equatable {
     case open
     case goingHome
     case homeFailed
@@ -31,7 +31,7 @@ enum Leaving: Equatable {
         case close
     }
 
-    typealias Transition = (state: Leaving, effects: [Effect])
+    typealias Transition = (state: TraceScreenExitState, effects: [Effect])
 
     func transition(after event: Event, status: SaveStatus) -> Transition {
         switch (self, event) {
@@ -42,7 +42,7 @@ enum Leaving: Equatable {
         case (_, .tryAgainPressed):
             (self, [.saveText, .retryPhoto])
         case (_, .discardPressed):
-            (status.contentToDiscard.map(Leaving.confirmingDiscard) ?? self, [])
+            (status.contentToDiscard.map(TraceScreenExitState.confirmingDiscard) ?? self, [])
         case let (_, .discardConfirmed(content)):
             (.goingHome, content.discarding)
         case (.confirmingDiscard, .discardCancelled), (.homeFailed, .textEdited), (_, .photoAdded):
@@ -69,7 +69,7 @@ enum Leaving: Equatable {
 }
 
 private extension UnsavedContent {
-    var discarding: [Leaving.Effect] {
+    var discarding: [TraceScreenExitState.Effect] {
         switch self {
         case .photo: [.discardPhoto]
         case .photoAndText: [.discardText, .discardPhoto]

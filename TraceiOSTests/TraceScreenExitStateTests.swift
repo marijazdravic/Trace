@@ -1,5 +1,5 @@
 //
-//  LeavingTests.swift
+//  TraceScreenExitStateTests.swift
 //  TraceiOSTests
 //
 //  Created by Marija Zdravic on 29.12.2026..
@@ -8,7 +8,7 @@
 import Testing
 @testable import TraceiOS
 
-struct LeavingTests {
+struct TraceScreenExitStateTests {
     private let everythingSaved = SaveStatus(photos: [.saved], text: .saved)
     private let photoSaveFailed = SaveStatus(photos: [.saveFailed], text: .saved)
 
@@ -104,11 +104,11 @@ struct LeavingTests {
     }
 
     @Test(arguments: [
-        (UnsavedContent.photo, [Leaving.Effect.discardPhoto]),
+        (UnsavedContent.photo, [TraceScreenExitState.Effect.discardPhoto]),
         (.photoAndText, [.discardText, .discardPhoto]),
         (.text, [.discardText])
     ])
-    func discardConfirmed_discardsOnlyConfirmedContentThenGoesHome(content: UnsavedContent, effects: [Leaving.Effect]) {
+    func discardConfirmed_discardsOnlyConfirmedContentThenGoesHome(content: UnsavedContent, effects: [TraceScreenExitState.Effect]) {
         expect(.confirmingDiscard(content), .discardConfirmed(content), photoSaveFailed, changesTo: .goingHome, effects: effects)
         expect(.open, .discardConfirmed(content), photoSaveFailed, changesTo: .goingHome, effects: effects)
     }
@@ -116,21 +116,21 @@ struct LeavingTests {
     // MARK: - Closed
 
     @Test(arguments: [
-        Leaving.Event.homePressed, .tryAgainPressed, .discardPressed, .discardCancelled,
+        TraceScreenExitState.Event.homePressed, .tryAgainPressed, .discardPressed, .discardCancelled,
         .discardConfirmed(.photoAndText), .textEdited, .photoAdded, .saveStatusChanged
     ])
-    func closed_ignoresEveryEvent(event: Leaving.Event) {
+    func closed_ignoresEveryEvent(event: TraceScreenExitState.Event) {
         expect(.closed, event, photoSaveFailed, changesTo: .closed, effects: [])
     }
 
     // MARK: - Helpers
 
     private func expect(
-        _ state: Leaving,
-        _ event: Leaving.Event,
+        _ state: TraceScreenExitState,
+        _ event: TraceScreenExitState.Event,
         _ status: SaveStatus,
-        changesTo expectedState: Leaving,
-        effects expectedEffects: [Leaving.Effect],
+        changesTo expectedState: TraceScreenExitState,
+        effects expectedEffects: [TraceScreenExitState.Effect],
         sourceLocation: SourceLocation = #_sourceLocation
     ) {
         let transition = state.transition(after: event, status: status)

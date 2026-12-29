@@ -14,7 +14,7 @@ public final class TraceViewModel {
     private let autosave: TextAutosave
     private let onAddPhoto: () -> Void
     private let onClose: () -> Void
-    private var leaving = Leaving.open
+    private var exitState = TraceScreenExitState.open
 
     var text: String {
         get { autosave.text }
@@ -30,7 +30,7 @@ public final class TraceViewModel {
     }
 
     var isWaitingToGoHome: Bool {
-        leaving == .goingHome
+        exitState == .goingHome
     }
 
     var isConfirmingLeave: Bool {
@@ -43,7 +43,7 @@ public final class TraceViewModel {
     }
 
     private var confirmedContent: UnsavedContent? {
-        guard case let .confirmingDiscard(content) = leaving else { return nil }
+        guard case let .confirmingDiscard(content) = exitState else { return nil }
         return content
     }
 
@@ -52,7 +52,7 @@ public final class TraceViewModel {
     }
 
     private var isClosed: Bool {
-        leaving == .closed
+        exitState == .closed
     }
 
     private var failedPhoto: PhotoSave? {
@@ -125,15 +125,15 @@ public final class TraceViewModel {
         onAddPhoto()
     }
 
-    private func send(_ event: Leaving.Event) {
-        let transition = leaving.transition(after: event, status: status)
-        leaving = transition.state
+    private func send(_ event: TraceScreenExitState.Event) {
+        let transition = exitState.transition(after: event, status: status)
+        exitState = transition.state
         guard !transition.effects.isEmpty else { return }
         transition.effects.forEach(run)
         send(.saveStatusChanged)
     }
 
-    private func run(_ effect: Leaving.Effect) {
+    private func run(_ effect: TraceScreenExitState.Effect) {
         switch effect {
         case .saveText:
             autosave.saveChanges()
