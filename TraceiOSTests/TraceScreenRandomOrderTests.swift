@@ -49,9 +49,10 @@ struct TraceScreenRandomOrderTests {
 private final class RandomTraceScreen {
     enum Event {
         case type, clear, background, typingPause
-        case home, tryAgain, discard, confirmDiscard, cancel, addPhoto
+        case home, tryAgain, discard, cancel, addPhoto
+        case confirmDiscard(confirmationClosesFirst: Bool)
         case photoStepFinishes(succeeds: Bool)
-        case close
+        case saveFails, close
     }
 
     private(set) var events = [Event]()
@@ -61,7 +62,7 @@ private final class RandomTraceScreen {
     private var random: SeededGenerator
     private var savingWorks = false
     private var savedText: String?
-    private var hasConfirmedTextLoss = false
+    private var typedText = ""
     private var finishPhotoStep: ((Bool) -> Void)?
     private let scheduler = TestScheduler()
     private var viewModel: TraceViewModel!
@@ -98,16 +99,15 @@ private final class RandomTraceScreen {
 
     func goHomeWhileSavingWorks() {
         savingWorks = true
-        for _ in 0..<3 where closeCount == 0 {
-            play(.home)
-            while finishPhotoStep != nil {
-                play(.photoStepFinishes(succeeds: true))
-            }
+        guard closeCount == 0 else { return }
+        play(.home)
+        while finishPhotoStep != nil {
+            play(.photoStepFinishes(succeeds: true))
         }
     }
 
     private var possibleEvents: [Event] {
-        guard !viewModel.isConfirmingLeave else { return [.confirmDiscard, .cancel, .typingPause] }
+        guard !viewModel.isConfirmingLeave else { return eventsDuringConfirmation }
         var events: [Event] = [.type, .type, .clear, .background, .typingPause, .home]
         if finishPhotoStep != nil {
             events += [.photoStepFinishes(succeeds: true), .photoStepFinishes(succeeds: true), .photoStepFinishes(succeeds: false)]
@@ -116,6 +116,10 @@ private final class RandomTraceScreen {
         if viewModel.contentToDiscard != nil { events += [.discard, .discard] }
         if viewModel.canAddPhoto { events += [.addPhoto] }
         return events
+    }
+
+    private var eventsDuringConfirmation: [Event] {
+        [.confirmDiscard(confirmationClosesFirst: true), .confirmDiscard(confirmationClosesFirst: false), .cancel, .typingPause]
     }
 
     private func play(_ event: Event) {
@@ -135,11 +139,8 @@ private final class RandomTraceScreen {
             viewModel.tryAgain()
         case .discard:
             viewModel.requestLeave()
-        case .confirmDiscard:
-            guard let content = viewModel.contentToDiscard else { return }
-            hasConfirmedTextLoss = content != .photo
-            if Bool.random(using: &random) { viewModel.stay() }
-            viewModel.leaveWithoutSaving(content)
+        case let .confirmDiscard(confirmationClosesFirst):
+            confirmDiscard(confirmationClosesFirst: confirmationClosesFirst)
         case .cancel:
             viewModel.stay()
         case .addPhoto:
@@ -148,20 +149,28 @@ private final class RandomTraceScreen {
             let finish = finishPhotoStep
             finishPhotoStep = nil
             finish?(succeeds)
-        case .close:
+        case .saveFails, .close:
             break
         }
     }
 
     private func edit(_ text: String) {
-        hasConfirmedTextLoss = false
+        typedText = text
         viewModel.text = text
+    }
+
+    private func confirmDiscard(confirmationClosesFirst: Bool) {
+        guard let content = viewModel.contentToDiscard else { return }
+        if content != .photo { typedText = savedText ?? "" }
+        if confirmationClosesFirst { viewModel.isConfirmingLeave = false }
+        viewModel.leaveWithoutSaving(content)
+        if !confirmationClosesFirst { viewModel.isConfirmingLeave = false }
     }
 
     private func close() {
         events.append(.close)
         closeCount += 1
-        lostText = TextContent(viewModel.text)?.text != savedText && !hasConfirmedTextLoss
+        lostText = TextContent(typedText)?.text != savedText
     }
 
     private func save(_ text: String?) throws {
@@ -170,7 +179,10 @@ private final class RandomTraceScreen {
     }
 
     private func saveOrFail() throws {
-        guard savingWorks || Int.random(in: 0..<3, using: &random) > 0 else { throw anyNSError() }
+        guard savingWorks || Int.random(in: 0..<3, using: &random) > 0 else {
+            events.append(.saveFails)
+            throw anyNSError()
+        }
     }
 
     private func makePhotoSave() -> PhotoSave {
@@ -184,7 +196,9 @@ private final class RandomTraceScreen {
             savePhoto: { [unowned self] _, completion in
                 finishPhotoStep = { completion($0 ? .success(()) : .failure(anyNSError())) }
             },
-            removeBlock: { [unowned self] completion in completion(Result(catching: saveOrFail)) }
+            removeBlock: { [unowned self] completion in
+                finishPhotoStep = { completion($0 ? .success(()) : .failure(anyNSError())) }
+            }
         )
     }
 
