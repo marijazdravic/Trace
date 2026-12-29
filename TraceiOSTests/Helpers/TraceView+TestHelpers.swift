@@ -59,6 +59,14 @@ extension TraceView {
         try view(ViewType.Button.self, withId: AccessibilityID.retryButton)
     }
 
+    func homeButtonTitle() throws -> String {
+        try view(ViewType.Button.self, withId: AccessibilityID.homeButton).find(ViewType.Text.self).string()
+    }
+
+    func addPhotoButtonTitle() throws -> String {
+        try addPhotoButton().find(ViewType.Text.self).string()
+    }
+
     func tapHome() throws {
         try view(ViewType.Button.self, withId: AccessibilityID.homeButton).tap()
     }

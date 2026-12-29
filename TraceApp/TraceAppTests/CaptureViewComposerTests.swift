@@ -98,8 +98,8 @@ struct CaptureViewComposerTests {
         try sut.tapButton(withId: AccessibilityID.textOption)
 
         _ = try sut.inspect().find(text: "Something went wrong.")
-        _ = try sut.inspect().find(button: "Try Again")
-        _ = try sut.inspect().find(button: "Cancel")
+        #expect(try sut.buttonTitle(withId: AccessibilityID.retryButton) == "Try Again")
+        #expect(try sut.buttonTitle(withId: AccessibilityID.cancelButton) == "Cancel")
     }
 
     @Test
