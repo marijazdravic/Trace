@@ -1,15 +1,15 @@
 //
 //  TraceScreenRandomOrderTests.swift
-//  TraceiOSTests
+//  TraceCoreTests
 //
 //  Created by Marija Zdravic on 29.12.2026..
 //
 
 import Foundation
-import SwiftUI
 import Testing
 @testable import TraceCore
 
+@MainActor
 struct TraceScreenRandomOrderTests {
     private let seeds = UInt64(0)..<2_000
 
@@ -55,6 +55,7 @@ struct TraceScreenRandomOrderTests {
     }
 }
 
+@MainActor
 private final class RandomTraceScreen {
     enum Event {
         case type, clear, background, typingPause
@@ -78,7 +79,7 @@ private final class RandomTraceScreen {
     private var typedText = emptyText()
     private var finishPhotoStep: ((Bool) -> Void)?
     private let scheduler = TestScheduler()
-    private var viewModel: TraceViewModel<Image>!
+    private var viewModel: TraceViewModel<String>!
 
     init(seed: UInt64) {
         random = SeededGenerator(state: seed)
@@ -193,10 +194,10 @@ private final class RandomTraceScreen {
         }
     }
 
-    private func makePhotoSave() -> PhotoSave<Image> {
+    private func makePhotoSave() -> PhotoSave<String> {
         let preparedPhoto = anyPreparedPhoto()
         return PhotoSave(
-            capturedImage: Image("any image"),
+            capturedImage: "any image",
             saveBlock: { [unowned self] completion in completion(Result(catching: saveOrFail)) },
             prepare: { [unowned self] completion in
                 finishPhotoStep = { completion($0 ? .success(preparedPhoto) : .failure(anyNSError())) }
