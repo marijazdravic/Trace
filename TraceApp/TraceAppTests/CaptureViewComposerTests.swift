@@ -167,6 +167,7 @@ struct CaptureViewComposerTests {
         
         #expect(savedTraces.count == 1)
         #expect(savedTraces.first?.firstText == anyText())
+        #expect(savedTraces.first?.blocks.first?.createdAt == savedTraces.first?.createdAt)
     }
     
     @Test
