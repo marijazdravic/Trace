@@ -15,13 +15,13 @@ public struct TraceView: View {
         self.model = model
     }
 
-    private var confirmationTitle: LocalizedStringKey {
+    private var confirmationTitle: LocalizedStringResource {
         (model.contentToDiscard ?? .text).confirmationTitle
     }
 
     public var body: some View {
         VStack {
-            Button("Home", systemImage: "house", action: model.goHome)
+            Button(.home, systemImage: "house", action: model.goHome)
                 .accessibilityIdentifier(AccessibilityID.homeButton)
 
             if model.isWaitingToGoHome {
@@ -39,7 +39,7 @@ public struct TraceView: View {
             TextEditor(text: $model.text)
                 .accessibilityIdentifier(AccessibilityID.textEditor)
 
-            Button("Add photo", systemImage: "camera", action: model.requestPhoto)
+            Button(.addPhoto, systemImage: "camera", action: model.requestPhoto)
                 .disabled(!model.canAddPhoto)
                 .accessibilityIdentifier(AccessibilityID.addPhotoButton)
 
@@ -72,7 +72,7 @@ public struct TraceView: View {
             Button(content.discardButtonTitle, role: .destructive) { model.discardConfirmed(content) }
                 .accessibilityIdentifier(AccessibilityID.discardConfirmationButton)
 
-            Button("Cancel", role: .cancel, action: model.discardCancelled)
+            Button(.cancel, role: .cancel, action: model.discardCancelled)
                 .accessibilityIdentifier(AccessibilityID.discardCancelButton)
         } message: { content in
             Text(content.warning)
