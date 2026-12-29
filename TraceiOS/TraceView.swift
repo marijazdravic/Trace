@@ -47,7 +47,7 @@ public struct TraceView: View {
                 Text(error.message)
                     .accessibilityIdentifier(AccessibilityID.errorMessage)
 
-                Button("Try Again", action: model.tryAgain)
+                Button(.tryAgain, action: model.tryAgain)
                     .accessibilityIdentifier(AccessibilityID.retryButton)
 
                 if let content = model.contentToDiscard {
