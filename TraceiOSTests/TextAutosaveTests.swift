@@ -329,6 +329,45 @@ struct TextAutosaveTests {
         #expect(spy.messages == [.discardDraft, .discardDraft])
     }
 
+    @Test
+    func saveChanges_forgetsFailureAfterTextIsSaved() {
+        let (sut, spy, _) = makeSUT()
+        spy.draftSaveResults = [.failure(anyNSError()), .success(())]
+        sut.text = anyText()
+        sut.saveChanges()
+
+        sut.saveChanges()
+        sut.text = anyEdit()
+
+        #expect(sut.status == .unsaved)
+    }
+
+    @Test
+    func persistChanges_forgetsFailureAfterTextIsSaved() {
+        let (sut, spy, _) = makeSUT()
+        spy.draftSaveResults = [.failure(anyNSError()), .success(())]
+        sut.text = anyText()
+        sut.saveChanges()
+
+        sut.persistChanges()
+        sut.text = anyEdit()
+
+        #expect(sut.status == .unsaved)
+    }
+
+    @Test
+    func textChange_forgetsFailureWhenTextReturnsToSavedOne() {
+        let (sut, spy, _) = makeSUT(initialText: anyText())
+        spy.draftSaveResults = [.failure(anyNSError())]
+        sut.text = anyEdit()
+        sut.saveChanges()
+
+        sut.text = anyText()
+        sut.text = anotherEdit()
+
+        #expect(sut.status == .unsaved)
+    }
+
     // MARK: - Trace Save
 
     @Test
