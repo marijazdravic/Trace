@@ -14,7 +14,7 @@ import UIKit
 typealias TraceScreenStore = TraceStore & PhotoStore & Sendable
 
 struct TraceScreen {
-    let viewModel: TraceViewModel
+    let viewModel: TraceViewModel<Image>
     let addPhoto: (UIImage) -> Void
 }
 
@@ -90,7 +90,7 @@ enum TraceViewComposer {
         traceID: UUID,
         store: TraceScreenStore,
         backgroundWork: BackgroundWork
-    ) -> PhotoSave {
+    ) -> PhotoSave<Image> {
         let blockID = UUID()
         let createdAt = Date()
 

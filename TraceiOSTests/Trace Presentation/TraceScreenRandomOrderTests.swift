@@ -79,7 +79,7 @@ private final class RandomTraceScreen {
     private var typedText = emptyText()
     private var finishPhotoStep: ((Bool) -> Void)?
     private let scheduler = TestScheduler()
-    private var viewModel: TraceViewModel!
+    private var viewModel: TraceViewModel<Image>!
 
     init(seed: UInt64) {
         random = SeededGenerator(state: seed)
@@ -194,7 +194,7 @@ private final class RandomTraceScreen {
         }
     }
 
-    private func makePhotoSave() -> PhotoSave {
+    private func makePhotoSave() -> PhotoSave<Image> {
         let preparedPhoto = anyPreparedPhoto()
         return PhotoSave(
             capturedImage: Image("any image"),

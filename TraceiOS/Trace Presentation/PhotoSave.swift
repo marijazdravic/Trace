@@ -5,11 +5,11 @@
 //  Created by Marija Zdravic on 22.12.2026..
 //
 
-import SwiftUI
+import Observation
 
 @MainActor
 @Observable
-public final class PhotoSave: Identifiable {
+public final class PhotoSave<Image>: Identifiable {
     public typealias Completion<Value> = @MainActor (Result<Value, Error>) -> Void
 
     private enum State {

@@ -8,10 +8,10 @@
 import SwiftUI
 
 public struct TraceView: View {
-    @Bindable private var model: TraceViewModel
+    @Bindable private var model: TraceViewModel<Image>
     @Environment(\.scenePhase) private var scenePhase
 
-    public init(model: TraceViewModel) {
+    public init(model: TraceViewModel<Image>) {
         self.model = model
     }
 

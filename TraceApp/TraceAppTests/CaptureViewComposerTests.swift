@@ -395,7 +395,7 @@ struct CaptureViewComposerTests {
     @Test
     func homeButtonAction_releasesTheTraceScreenModelAndCapturedImage() throws {
         weak var weakImage: UIImage?
-        weak var weakViewModel: TraceViewModel?
+        weak var weakViewModel: TraceViewModel<Image>?
         let sut = makeSUT()
         try sut.tapButton(withId: AccessibilityID.photoOption)
         do {
