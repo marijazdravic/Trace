@@ -1361,7 +1361,7 @@ struct TraceViewTests {
     }
 
     @Test
-    func homeWhileAddedPhotoSaves_staysOpenWithErrorWhenItsSaveFails() throws {
+    func homeButtonAction_staysOpenWithErrorWhenAddedPhotoSaveFails() throws {
         let (sut, viewModel, spy) = makeScreen()
         let addedPhoto = TraceViewSpy()
         try sut.callOnAppear()
