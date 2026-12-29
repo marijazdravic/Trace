@@ -53,7 +53,7 @@ public final class TextCaptureUIComposer {
             currentTime: currentTime
         )
 
-        return TextCaptureViewModel(text: initialText, saveTrace: { text in
+        return TextCaptureViewModel(saveTrace: { text in
             guard let content = TextContent(text) else { throw InvalidTrace() }
             let block = Block(id: blockID, createdAt: createdAt, content: .text(content))
             guard let trace = Trace(id: traceID, createdAt: createdAt, blocks: [block]) else { throw InvalidTrace() }

@@ -29,7 +29,7 @@ struct TextAutosaveTests {
         let (sut, spy, _) = makeSUT(initialText: anyText())
         let edit = anyEdit()
 
-        sut.textDidChange(edit)
+        sut.text = edit
 
         #expect(spy.messages.isEmpty)
     }
@@ -39,7 +39,7 @@ struct TextAutosaveTests {
         let (sut, spy, scheduler) = makeSUT(initialText: anyText())
         let edit = anyEdit()
 
-        sut.textDidChange(edit)
+        sut.text = edit
         withExtendedLifetime(sut) {
             scheduler.advance(by: .milliseconds(999))
             #expect(spy.messages.isEmpty)
@@ -54,10 +54,10 @@ struct TextAutosaveTests {
         let (sut, spy, scheduler) = makeSUT(initialText: anyText())
         let firstEdit = anyEdit()
         let secondEdit = anotherEdit()
-        sut.textDidChange(firstEdit)
+        sut.text = firstEdit
         scheduler.advance(by: .milliseconds(500))
 
-        sut.textDidChange(secondEdit)
+        sut.text = secondEdit
         withExtendedLifetime(sut) {
             scheduler.advance(by: .milliseconds(500))
             #expect(spy.messages.isEmpty)
@@ -72,12 +72,12 @@ struct TextAutosaveTests {
         let (sut, spy, scheduler) = makeSUT(initialText: anyText())
 
         for editNumber in 1...60 {
-            sut.textDidChange("edit \(editNumber)")
+            sut.text = "edit \(editNumber)"
             scheduler.advance(by: .milliseconds(500))
         }
         #expect(spy.messages.isEmpty)
 
-        sut.textDidChange("edit 61")
+        sut.text = "edit 61"
         #expect(spy.messages == [.saveDraft("edit 61")])
     }
 
@@ -86,10 +86,10 @@ struct TextAutosaveTests {
         let (sut, spy, scheduler) = makeSUT(initialText: anyText())
 
         for editNumber in 1...121 {
-            sut.textDidChange("edit \(editNumber)")
+            sut.text = "edit \(editNumber)"
             scheduler.advance(by: .milliseconds(500))
         }
-        sut.textDidChange("edit 122")
+        sut.text = "edit 122"
 
         #expect(spy.messages == [.saveDraft("edit 61"), .saveDraft("edit 122")])
     }
@@ -100,10 +100,10 @@ struct TextAutosaveTests {
         spy.draftSaveResults = [.failure(anyNSError()), .success(())]
 
         for editNumber in 1...121 {
-            sut.textDidChange("edit \(editNumber)")
+            sut.text = "edit \(editNumber)"
             scheduler.advance(by: .milliseconds(500))
         }
-        sut.textDidChange("edit 122")
+        sut.text = "edit 122"
 
         #expect(spy.messages == [.saveDraft("edit 61"), .saveDraft("edit 122")])
     }
@@ -112,17 +112,17 @@ struct TextAutosaveTests {
     func textChange_doesNotSaveAtMaximumAutosaveDelayWhenTextMatchesSavedContent() {
         let (sut, spy, scheduler) = makeSUT(initialText: anyText())
         let savedEdit = anyEdit()
-        sut.textDidChange(savedEdit)
+        sut.text = savedEdit
         scheduler.advance(by: .seconds(1))
 
         for editNumber in 1...60 {
-            sut.textDidChange("edit \(editNumber)")
+            sut.text = "edit \(editNumber)"
             scheduler.advance(by: .milliseconds(500))
         }
-        sut.textDidChange(savedEdit)
+        sut.text = savedEdit
         #expect(spy.messages == [.saveDraft(savedEdit)])
 
-        sut.textDidChange("edit 61")
+        sut.text = "edit 61"
         #expect(spy.messages == [.saveDraft(savedEdit)])
     }
 
@@ -130,78 +130,78 @@ struct TextAutosaveTests {
     func textChange_restartsMaximumAutosaveDelayWithFirstEditAfterAutosave() {
         let (sut, spy, scheduler) = makeSUT(initialText: anyText())
         let savedEdit = anyEdit()
-        sut.textDidChange(savedEdit)
+        sut.text = savedEdit
         scheduler.advance(by: .seconds(1))
         scheduler.advance(by: .seconds(10))
 
         for editNumber in 1...60 {
-            sut.textDidChange("edit \(editNumber)")
+            sut.text = "edit \(editNumber)"
             scheduler.advance(by: .milliseconds(500))
         }
         #expect(spy.messages == [.saveDraft(savedEdit)])
 
-        sut.textDidChange("edit 61")
+        sut.text = "edit 61"
         #expect(spy.messages == [.saveDraft(savedEdit), .saveDraft("edit 61")])
     }
 
     @Test
     func textChange_restartsMaximumAutosaveDelayWithFirstEditAfterTextIsCleared() {
         let (sut, spy, scheduler) = makeSUT(initialText: anyText())
-        sut.textDidChange(anyEdit())
+        sut.text = anyEdit()
         scheduler.advance(by: .milliseconds(500))
-        sut.textDidChange(emptyText())
+        sut.text = emptyText()
 
         for editNumber in 1...60 {
-            sut.textDidChange("edit \(editNumber)")
+            sut.text = "edit \(editNumber)"
             scheduler.advance(by: .milliseconds(500))
         }
         #expect(spy.messages == [.discardDraft])
 
-        sut.textDidChange("edit 61")
+        sut.text = "edit 61"
         #expect(spy.messages == [.discardDraft, .saveDraft("edit 61")])
     }
 
     @Test
     func textChange_restartsMaximumAutosaveDelayWithFirstEditAfterTextReturnsToSavedText() {
         let (sut, spy, scheduler) = makeSUT(initialText: anyText())
-        sut.textDidChange(anyEdit())
+        sut.text = anyEdit()
         scheduler.advance(by: .milliseconds(500))
-        sut.textDidChange(anyText())
+        sut.text = anyText()
         scheduler.advance(by: .milliseconds(500))
 
         for editNumber in 1...60 {
-            sut.textDidChange("edit \(editNumber)")
+            sut.text = "edit \(editNumber)"
             scheduler.advance(by: .milliseconds(500))
         }
         #expect(spy.messages.isEmpty)
 
-        sut.textDidChange("edit 61")
+        sut.text = "edit 61"
         #expect(spy.messages == [.saveDraft("edit 61")])
     }
 
     @Test
     func textChange_restartsMaximumAutosaveDelayWithFirstEditAfterTraceSave() {
         let (sut, spy, scheduler) = makeSUT(initialText: anyText())
-        sut.textDidChange(anyEdit())
+        sut.text = anyEdit()
         scheduler.advance(by: .milliseconds(500))
-        sut.textWasSavedAsTrace(anyEdit())
+        sut.textWasSavedAsTrace()
 
         for editNumber in 1...60 {
-            sut.textDidChange("edit \(editNumber)")
+            sut.text = "edit \(editNumber)"
             scheduler.advance(by: .milliseconds(500))
         }
         #expect(spy.messages.isEmpty)
 
-        sut.textDidChange("edit 61")
+        sut.text = "edit 61"
         #expect(spy.messages == [.saveDraft("edit 61")])
     }
 
     @Test
     func textChange_savesPreviouslyDiscardedTextAfterDelay() {
         let (sut, spy, scheduler) = makeSUT(initialText: anyText())
-        sut.textDidChange(emptyText())
+        sut.text = emptyText()
 
-        sut.textDidChange(anyText())
+        sut.text = anyText()
         withExtendedLifetime(sut) {
             scheduler.advance(by: .seconds(1))
         }
@@ -212,9 +212,9 @@ struct TextAutosaveTests {
     @Test(arguments: ["", " ", "  \n"])
     func textChange_discardsSavedTextImmediatelyWhenBlank(blankText: String) {
         let (sut, spy, scheduler) = makeSUT(initialText: anyText())
-        sut.textDidChange(anyEdit())
+        sut.text = anyEdit()
 
-        sut.textDidChange(blankText)
+        sut.text = blankText
         #expect(spy.messages == [.discardDraft])
 
         withExtendedLifetime(sut) {
@@ -230,15 +230,15 @@ struct TextAutosaveTests {
         let firstEdit = anyEdit()
         let secondEdit = anotherEdit()
 
-        sut.textDidChange(firstEdit)
+        sut.text = firstEdit
         scheduler.advance(by: .seconds(1))
         #expect(spy.messages == [.saveDraft(firstEdit)])
 
-        sut.textDidChange(secondEdit)
+        sut.text = secondEdit
         scheduler.advance(by: .seconds(1))
         #expect(spy.messages == [.saveDraft(firstEdit), .saveDraft(secondEdit)])
 
-        sut.persistChanges(secondEdit)
+        sut.persistChanges()
         #expect(spy.messages == [.saveDraft(firstEdit), .saveDraft(secondEdit)])
     }
 
@@ -248,12 +248,12 @@ struct TextAutosaveTests {
     func persistChanges_doesNotResaveUnchangedText() {
         let (sut, spy, scheduler) = makeSUT(initialText: anyText())
         let edit = anyEdit()
-        sut.textDidChange(edit)
+        sut.text = edit
 
         scheduler.advance(by: .seconds(1))
         #expect(spy.messages == [.saveDraft(edit)])
 
-        sut.persistChanges(edit)
+        sut.persistChanges()
         #expect(spy.messages == [.saveDraft(edit)])
     }
 
@@ -261,7 +261,7 @@ struct TextAutosaveTests {
     func persistChanges_doesNotDiscardTextWhenInitiallyEmpty() {
         let (sut, spy, _) = makeSUT()
 
-        sut.persistChanges(emptyText())
+        sut.persistChanges()
 
         #expect(spy.messages.isEmpty)
     }
@@ -269,10 +269,10 @@ struct TextAutosaveTests {
     @Test
     func persistChanges_doesNotDiscardTextAgainAfterSuccessfulDiscard() {
         let (sut, spy, _) = makeSUT(initialText: anyText())
-        sut.textDidChange(emptyText())
+        sut.text = emptyText()
         #expect(spy.messages == [.discardDraft])
 
-        sut.persistChanges(emptyText())
+        sut.persistChanges()
 
         #expect(spy.messages == [.discardDraft])
     }
@@ -282,11 +282,11 @@ struct TextAutosaveTests {
         let (sut, spy, scheduler) = makeSUT(initialText: anyText())
         spy.draftSaveResults = [.failure(anyNSError()), .failure(anyNSError())]
         let edit = anyEdit()
-        sut.textDidChange(edit)
+        sut.text = edit
         scheduler.advance(by: .seconds(1))
         #expect(spy.messages == [.saveDraft(edit)])
 
-        sut.persistChanges(edit)
+        sut.persistChanges()
         #expect(spy.messages == [.saveDraft(edit), .saveDraft(edit)])
     }
 
@@ -294,10 +294,10 @@ struct TextAutosaveTests {
     func persistChanges_retriesDiscardingTextAfterFailure() {
         let (sut, spy, _) = makeSUT(initialText: anyText())
         spy.draftDiscardResults = [.failure(anyNSError()), .success(())]
-        sut.textDidChange(emptyText())
+        sut.text = emptyText()
         #expect(spy.messages == [.discardDraft])
 
-        sut.persistChanges(emptyText())
+        sut.persistChanges()
 
         #expect(spy.messages == [.discardDraft, .discardDraft])
     }
@@ -310,7 +310,8 @@ struct TextAutosaveTests {
         spy.draftSaveResults = [.failure(anyNSError())]
         let edit = anyEdit()
 
-        sut.saveChanges(edit)
+        sut.text = edit
+        sut.saveChanges()
 
         #expect(sut.hasSaveFailed)
         #expect(spy.messages == [.saveDraft(edit)])
@@ -319,12 +320,13 @@ struct TextAutosaveTests {
     @Test
     func saveChanges_remembersDiscardFailure() {
         let (sut, spy, _) = makeSUT(initialText: anyText())
-        spy.draftDiscardResults = [.failure(anyNSError())]
+        spy.draftDiscardResults = [.failure(anyNSError()), .failure(anyNSError())]
+        sut.text = emptyText()
 
-        sut.saveChanges(emptyText())
+        sut.saveChanges()
 
         #expect(sut.hasSaveFailed)
-        #expect(spy.messages == [.discardDraft])
+        #expect(spy.messages == [.discardDraft, .discardDraft])
     }
 
     // MARK: - Trace Save
@@ -333,10 +335,10 @@ struct TextAutosaveTests {
     func textWasSavedAsTrace_cancelsScheduledAutosave() throws {
         let (sut, spy, scheduler) = makeSUT()
         let text = anyText()
-        sut.textDidChange(text)
+        sut.text = text
         try #require(scheduler.hasScheduledActions)
 
-        sut.textWasSavedAsTrace(text)
+        sut.textWasSavedAsTrace()
 
         #expect(!scheduler.hasScheduledActions)
         #expect(spy.messages.isEmpty)

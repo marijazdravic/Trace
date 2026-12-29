@@ -15,6 +15,10 @@ public typealias ScheduleAutosave = (Duration, @escaping () -> Void) -> CancelAu
 public final class TextAutosave {
     private static let autosaveDelay: Duration = .seconds(1)
 
+    var text: String {
+        didSet { textDidChange() }
+    }
+
     private(set) var hasSaveFailed = false
 
     private let schedule: ScheduleAutosave
@@ -31,6 +35,7 @@ public final class TextAutosave {
          discard: @escaping () throws -> Void,
          schedule: @escaping ScheduleAutosave,
          currentTime: @escaping () -> ContinuousClock.Instant) {
+        self.text = initialText
         self.lastSavedText = TextContent(initialText)?.text
         self.save = save
         self.discard = discard
@@ -38,29 +43,14 @@ public final class TextAutosave {
         self.currentTime = currentTime
     }
 
-    func textDidChange(_ text: String) {
-        cancelPendingSave()
-
-        switch TextAutosavePolicy.change(for: TextContent(text), lastSavedText: lastSavedText) {
-        case let .save(content):
-            saveNowOrScheduleSave(content)
-        case .discard:
-            firstUnsavedEdit = nil
-            autosave(discardSavedText)
-        case .none:
-            firstUnsavedEdit = nil
-            hasSaveFailed = false
-        }
-    }
-
-    func textWasSavedAsTrace(_ text: String) {
+    func textWasSavedAsTrace() {
         cancelPendingSave()
         firstUnsavedEdit = nil
         lastSavedText = text
     }
 
-    func hasUnsavedChanges(_ text: String) -> Bool {
-        switch TextAutosavePolicy.change(for: TextContent(text), lastSavedText: lastSavedText) {
+    var hasUnsavedChanges: Bool {
+        switch unsavedChange {
         case .save, .discard:
             true
         case .none:
@@ -68,21 +58,41 @@ public final class TextAutosave {
         }
     }
 
-    func persistChanges(_ text: String) {
-        autosave { try persist(TextContent(text)) }
+    func persistChanges() {
+        guard (try? persist()) != nil else { return }
+        hasSaveFailed = false
     }
 
-    func saveChanges(_ text: String) {
+    func saveChanges() {
         do {
-            try persist(TextContent(text))
+            try persist()
             hasSaveFailed = false
         } catch {
             hasSaveFailed = true
         }
     }
 
-    private func persist(_ content: TextContent?) throws {
-        switch TextAutosavePolicy.change(for: content, lastSavedText: lastSavedText) {
+    private var unsavedChange: TextAutosavePolicy.Change {
+        TextAutosavePolicy.change(for: TextContent(text), lastSavedText: lastSavedText)
+    }
+
+    private func textDidChange() {
+        cancelPendingSave()
+
+        switch unsavedChange {
+        case .save:
+            saveNowOrScheduleSave()
+        case .discard:
+            firstUnsavedEdit = nil
+            persistChanges()
+        case .none:
+            firstUnsavedEdit = nil
+            hasSaveFailed = false
+        }
+    }
+
+    private func persist() throws {
+        switch unsavedChange {
         case let .save(content):
             try saveCurrentText(content)
         case .discard:
@@ -92,22 +102,22 @@ public final class TextAutosave {
         }
     }
 
-    private func saveNowOrScheduleSave(_ content: TextContent) {
+    private func saveNowOrScheduleSave() {
         let now = currentTime()
         let unsavedSince = firstUnsavedEdit ?? now
         firstUnsavedEdit = unsavedSince
 
         if TextAutosavePolicy.hasReachedMaximumAutosaveDelay(since: unsavedSince, now: now) {
             firstUnsavedEdit = nil
-            autosave { try persist(content) }
+            persistChanges()
         } else {
-            scheduleNewSave(content)
+            scheduleNewSave()
         }
     }
 
-    private func scheduleNewSave(_ content: TextContent) {
+    private func scheduleNewSave() {
         cancelScheduledSave = schedule(Self.autosaveDelay) { [weak self] in
-            self?.autosave { try self?.persist(content) }
+            self?.persistChanges()
         }
     }
 
@@ -126,10 +136,5 @@ public final class TextAutosave {
     private func discardSavedText() throws {
         try discard()
         lastSavedText = nil
-    }
-
-    private func autosave(_ change: () throws -> Void) {
-        guard (try? change()) != nil else { return }
-        hasSaveFailed = false
     }
 }
