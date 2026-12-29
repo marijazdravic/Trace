@@ -26,7 +26,7 @@ public final class PhotoSave<Image>: Identifiable {
         case discarded
     }
 
-    let capturedImage: Image
+    public let capturedImage: Image
     private let saveBlock: (@escaping Completion<Void>) -> Void
     private let prepare: (@escaping Completion<PreparedPhoto>) -> Void
     private let savePhoto: (PreparedPhoto, @escaping Completion<Void>) -> Void

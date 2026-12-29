@@ -11,13 +11,13 @@ import TraceCore
 @MainActor
 @Observable
 public final class TraceViewModel<Image> {
-    private(set) var photos: [PhotoSave<Image>]
+    public private(set) var photos: [PhotoSave<Image>]
     private let autosave: TextAutosave
     private let onAddPhoto: () -> Void
     private let onClose: () -> Void
     private var exitState = TraceScreenExitState.open
 
-    var text: String {
+    public var text: String {
         get { autosave.text }
         set {
             guard !isClosed else { return }
@@ -26,20 +26,20 @@ public final class TraceViewModel<Image> {
         }
     }
 
-    var error: TracePersistenceFailureMessage? {
+    public var error: TracePersistenceFailureMessage? {
         isClosed ? nil : status.error
     }
 
-    var isWaitingToGoHome: Bool {
+    public var isWaitingToGoHome: Bool {
         exitState == .goingHome
     }
 
-    var isConfirmingDiscard: Bool {
+    public var isConfirmingDiscard: Bool {
         get { confirmedContent != nil }
         set { if !newValue { discardCancelled() } }
     }
 
-    var contentToDiscard: UnsavedContent? {
+    public var contentToDiscard: UnsavedContent? {
         confirmedContent ?? (isClosed ? nil : status.contentToDiscard)
     }
 
@@ -48,7 +48,7 @@ public final class TraceViewModel<Image> {
         return content
     }
 
-    var canAddPhoto: Bool {
+    public var canAddPhoto: Bool {
         status.photo == .saved && !isClosed
     }
 
@@ -76,7 +76,7 @@ public final class TraceViewModel<Image> {
         self.onClose = onClose
     }
 
-    func startSaving() {
+    public func startSaving() {
         photos.forEach(start)
     }
 
@@ -96,32 +96,32 @@ public final class TraceViewModel<Image> {
         send(.saveStatusChanged)
     }
 
-    func goHome() {
+    public func goHome() {
         send(.homePressed)
     }
 
-    func tryAgain() {
+    public func tryAgain() {
         send(.tryAgainPressed)
     }
 
-    func discardPressed() {
+    public func discardPressed() {
         send(.discardPressed)
     }
 
-    func discardCancelled() {
+    public func discardCancelled() {
         send(.discardCancelled)
     }
 
-    func discardConfirmed(_ content: UnsavedContent) {
+    public func discardConfirmed(_ content: UnsavedContent) {
         send(.discardConfirmed(content))
     }
 
-    func persistTextChanges() {
+    public func persistTextChanges() {
         guard !isClosed else { return }
         autosave.persistChanges()
     }
 
-    func requestPhoto() {
+    public func requestPhoto() {
         guard canAddPhoto else { return }
         onAddPhoto()
     }
