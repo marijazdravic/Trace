@@ -26,7 +26,7 @@ public struct CaptureView: View {
         Button {
             onPhotoTap()
         } label: {
-            Image(systemName: "camera")
+            Image(systemName: SFSymbol.camera)
         }
         .accessibilityIdentifier(AccessibilityID.photoOption)
         Button {
