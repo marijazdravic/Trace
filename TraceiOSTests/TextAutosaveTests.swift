@@ -71,27 +71,29 @@ struct TextAutosaveTests {
     func textChange_savesTextOnFirstEditAfterMaximumAutosaveDelay() {
         let (sut, spy, scheduler) = makeSUT(initialText: anyText())
 
-        for editNumber in 1...60 {
-            sut.text = "edit \(editNumber)"
-            scheduler.advance(by: .milliseconds(500))
-        }
+        typeEdits(1...60, in: sut, using: scheduler)
         #expect(spy.messages.isEmpty)
 
-        sut.text = "edit 61"
-        #expect(spy.messages == [.saveDraft("edit 61")])
+        let deadlineEdit = numberedEdit(61)
+        sut.text = deadlineEdit
+        #expect(spy.messages == [.saveDraft(deadlineEdit)])
     }
 
     @Test
     func textChange_savesTextAfterEachMaximumAutosaveDelayDuringContinuousTyping() {
         let (sut, spy, scheduler) = makeSUT(initialText: anyText())
 
-        for editNumber in 1...121 {
-            sut.text = "edit \(editNumber)"
-            scheduler.advance(by: .milliseconds(500))
-        }
-        sut.text = "edit 122"
+        typeEdits(1...60, in: sut, using: scheduler)
 
-        #expect(spy.messages == [.saveDraft("edit 61"), .saveDraft("edit 122")])
+        let firstDeadlineEdit = numberedEdit(61)
+        sut.text = firstDeadlineEdit
+        scheduler.advance(by: .milliseconds(500))
+        typeEdits(62...121, in: sut, using: scheduler)
+
+        let secondDeadlineEdit = numberedEdit(122)
+        sut.text = secondDeadlineEdit
+
+        #expect(spy.messages == [.saveDraft(firstDeadlineEdit), .saveDraft(secondDeadlineEdit)])
     }
 
     @Test
@@ -99,13 +101,17 @@ struct TextAutosaveTests {
         let (sut, spy, scheduler) = makeSUT(initialText: anyText())
         spy.draftSaveResults = [.failure(anyNSError()), .success(())]
 
-        for editNumber in 1...121 {
-            sut.text = "edit \(editNumber)"
-            scheduler.advance(by: .milliseconds(500))
-        }
-        sut.text = "edit 122"
+        typeEdits(1...60, in: sut, using: scheduler)
 
-        #expect(spy.messages == [.saveDraft("edit 61"), .saveDraft("edit 122")])
+        let firstDeadlineEdit = numberedEdit(61)
+        sut.text = firstDeadlineEdit
+        scheduler.advance(by: .milliseconds(500))
+        typeEdits(62...121, in: sut, using: scheduler)
+
+        let secondDeadlineEdit = numberedEdit(122)
+        sut.text = secondDeadlineEdit
+
+        #expect(spy.messages == [.saveDraft(firstDeadlineEdit), .saveDraft(secondDeadlineEdit)])
     }
 
     @Test
@@ -115,14 +121,12 @@ struct TextAutosaveTests {
         sut.text = savedEdit
         scheduler.advance(by: .seconds(1))
 
-        for editNumber in 1...60 {
-            sut.text = "edit \(editNumber)"
-            scheduler.advance(by: .milliseconds(500))
-        }
+        typeEdits(1...60, in: sut, using: scheduler)
         sut.text = savedEdit
         #expect(spy.messages == [.saveDraft(savedEdit)])
 
-        sut.text = "edit 61"
+        let deadlineEdit = numberedEdit(61)
+        sut.text = deadlineEdit
         #expect(spy.messages == [.saveDraft(savedEdit)])
     }
 
@@ -134,14 +138,12 @@ struct TextAutosaveTests {
         scheduler.advance(by: .seconds(1))
         scheduler.advance(by: .seconds(10))
 
-        for editNumber in 1...60 {
-            sut.text = "edit \(editNumber)"
-            scheduler.advance(by: .milliseconds(500))
-        }
+        typeEdits(1...60, in: sut, using: scheduler)
         #expect(spy.messages == [.saveDraft(savedEdit)])
 
-        sut.text = "edit 61"
-        #expect(spy.messages == [.saveDraft(savedEdit), .saveDraft("edit 61")])
+        let deadlineEdit = numberedEdit(61)
+        sut.text = deadlineEdit
+        #expect(spy.messages == [.saveDraft(savedEdit), .saveDraft(deadlineEdit)])
     }
 
     @Test
@@ -151,14 +153,12 @@ struct TextAutosaveTests {
         scheduler.advance(by: .milliseconds(500))
         sut.text = emptyText()
 
-        for editNumber in 1...60 {
-            sut.text = "edit \(editNumber)"
-            scheduler.advance(by: .milliseconds(500))
-        }
+        typeEdits(1...60, in: sut, using: scheduler)
         #expect(spy.messages == [.discardDraft])
 
-        sut.text = "edit 61"
-        #expect(spy.messages == [.discardDraft, .saveDraft("edit 61")])
+        let deadlineEdit = numberedEdit(61)
+        sut.text = deadlineEdit
+        #expect(spy.messages == [.discardDraft, .saveDraft(deadlineEdit)])
     }
 
     @Test
@@ -169,14 +169,12 @@ struct TextAutosaveTests {
         sut.text = anyText()
         scheduler.advance(by: .milliseconds(500))
 
-        for editNumber in 1...60 {
-            sut.text = "edit \(editNumber)"
-            scheduler.advance(by: .milliseconds(500))
-        }
+        typeEdits(1...60, in: sut, using: scheduler)
         #expect(spy.messages.isEmpty)
 
-        sut.text = "edit 61"
-        #expect(spy.messages == [.saveDraft("edit 61")])
+        let deadlineEdit = numberedEdit(61)
+        sut.text = deadlineEdit
+        #expect(spy.messages == [.saveDraft(deadlineEdit)])
     }
 
     @Test
@@ -186,14 +184,12 @@ struct TextAutosaveTests {
         scheduler.advance(by: .milliseconds(500))
         sut.textWasSavedAsTrace()
 
-        for editNumber in 1...60 {
-            sut.text = "edit \(editNumber)"
-            scheduler.advance(by: .milliseconds(500))
-        }
+        typeEdits(1...60, in: sut, using: scheduler)
         #expect(spy.messages.isEmpty)
 
-        sut.text = "edit 61"
-        #expect(spy.messages == [.saveDraft("edit 61")])
+        let deadlineEdit = numberedEdit(61)
+        sut.text = deadlineEdit
+        #expect(spy.messages == [.saveDraft(deadlineEdit)])
     }
 
     @Test
@@ -385,8 +381,19 @@ struct TextAutosaveTests {
 
     // MARK: - Helpers
 
+    private func typeEdits(_ editNumbers: ClosedRange<Int>, in sut: TextAutosave, using scheduler: TestScheduler) {
+        for editNumber in editNumbers {
+            sut.text = numberedEdit(editNumber)
+            scheduler.advance(by: .milliseconds(500))
+        }
+    }
+
+    private func numberedEdit(_ editNumber: Int) -> String {
+        "edit \(editNumber)"
+    }
+
     private func makeSUT(
-        initialText: String = ""
+        initialText: String = emptyText()
     ) -> (sut: TextAutosave, spy: TextCaptureSpy, scheduler: TestScheduler) {
         let spy = TextCaptureSpy()
         let scheduler = TestScheduler()
