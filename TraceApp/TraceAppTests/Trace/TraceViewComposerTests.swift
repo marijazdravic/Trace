@@ -42,7 +42,7 @@ struct TraceViewComposerTests {
         let sut = makeSUT(store: store)
         try sut.callOnAppear()
 
-        try sut.tapButton(withId: AccessibilityID.retryButton)
+        try sut.tapButton(withId: TraceView.AccessibilityID.retryButton)
 
         let traceInserts = store.messages.filter(\.isTraceInsert)
         try #require(traceInserts.count == 2)
@@ -57,7 +57,7 @@ struct TraceViewComposerTests {
         try sut.callOnAppear()
         let traceID = try store.firstInsertedTrace().id
 
-        try sut.tapButton(withId: AccessibilityID.discardButton)
+        try sut.tapButton(withId: TraceView.AccessibilityID.discardButton)
         try sut.tapConfirmDiscard()
 
         #expect(store.messages.last == .deleteTrace(traceID))
@@ -112,7 +112,7 @@ struct TraceViewComposerTests {
         try sut.callOnDisappear()
         try sut.textEditor().setInput(emptyText())
 
-        try sut.tapButton(withId: AccessibilityID.discardButton)
+        try sut.tapButton(withId: TraceView.AccessibilityID.discardButton)
         try sut.tapConfirmDiscard()
 
         #expect(store.messages.last == .deleteTrace(traceID))

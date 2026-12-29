@@ -303,7 +303,7 @@ struct CaptureViewComposerTests {
         try sut.usePhoto(anyImage())
         try sut.callTraceScreenOnAppear()
 
-        try sut.tapButton(withId: AccessibilityID.homeButton)
+        try sut.tapButton(withId: TraceView.AccessibilityID.homeButton)
 
         expectTraceScreen(isShown: false, in: sut)
     }
@@ -316,7 +316,7 @@ struct CaptureViewComposerTests {
         try sut.callTraceScreenOnAppear()
         expectCamera(isShown: false, in: sut)
 
-        try sut.tapButton(withId: AccessibilityID.addPhotoButton)
+        try sut.tapButton(withId: TraceView.AccessibilityID.addPhotoButton)
 
         expectTraceScreen(isShown: true, in: sut)
         expectCamera(isShown: true, in: sut)
@@ -329,7 +329,7 @@ struct CaptureViewComposerTests {
         try sut.tapButton(withId: CaptureView.AccessibilityID.photoOption)
         try sut.usePhoto(anyImage())
         try sut.callTraceScreenOnAppear()
-        try sut.tapButton(withId: AccessibilityID.addPhotoButton)
+        try sut.tapButton(withId: TraceView.AccessibilityID.addPhotoButton)
         let messagesBeforeCancel = store.messages
 
         try sut.camera().makeCoordinator().imagePickerControllerDidCancel(UIImagePickerController())
@@ -346,14 +346,14 @@ struct CaptureViewComposerTests {
         try sut.tapButton(withId: CaptureView.AccessibilityID.photoOption)
         try sut.usePhoto(anyImage())
         try sut.callTraceScreenOnAppear()
-        try sut.tapButton(withId: AccessibilityID.addPhotoButton)
+        try sut.tapButton(withId: TraceView.AccessibilityID.addPhotoButton)
         let traceID = try store.firstInsertedTrace().id
 
         try sut.usePhoto(anyImage())
 
         expectCamera(isShown: false, in: sut)
         #expect(try sut.inspect().findAll(ViewType.Image.self, where: {
-            try $0.accessibilityIdentifier() == AccessibilityID.capturedImage
+            try $0.accessibilityIdentifier() == TraceView.AccessibilityID.capturedImage
         }).count == 2)
         #expect(try store.insertedBlock(at: 2).traceID == traceID)
     }
@@ -367,7 +367,7 @@ struct CaptureViewComposerTests {
         try sut.callTraceScreenOnAppear()
         currentAccess = access
 
-        try sut.tapButton(withId: AccessibilityID.addPhotoButton)
+        try sut.tapButton(withId: TraceView.AccessibilityID.addPhotoButton)
 
         expectCamera(isShown: false, in: sut)
         #expect(sut.cameraErrorMessageOverTraceScreen() == cameraErrorMessage)
@@ -382,7 +382,7 @@ struct CaptureViewComposerTests {
         try sut.usePhoto(anyImage())
         try sut.callTraceScreenOnAppear()
         currentAccess = .notDetermined
-        try sut.tapButton(withId: AccessibilityID.addPhotoButton)
+        try sut.tapButton(withId: TraceView.AccessibilityID.addPhotoButton)
         try #require(accessAnswers.count == 1)
 
         accessAnswers[0](false)
@@ -409,7 +409,7 @@ struct CaptureViewComposerTests {
         try #require(weakViewModel != nil)
         try sut.callTraceScreenOnAppear()
 
-        try sut.tapButton(withId: AccessibilityID.homeButton)
+        try sut.tapButton(withId: TraceView.AccessibilityID.homeButton)
 
         #expect(weakViewModel == nil)
         #expect(weakImage == nil)
