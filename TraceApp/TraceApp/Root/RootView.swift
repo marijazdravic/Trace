@@ -7,7 +7,6 @@
 
 import SwiftUI
 import TraceCore
-import TraceiOS
 
 struct RootView<Content: View>: View {
     let viewModel: RootViewModel
@@ -18,23 +17,7 @@ struct RootView<Content: View>: View {
         case .success(let store):
             content(store)
         case .failure:
-            storageErrorView()
-        }
-    }
-
-    private func storageErrorView() -> some View {
-        ContentUnavailableView {
-            Label {
-                Text(.storageFailure)
-                    .accessibilityIdentifier(AccessibilityID.storageErrorMessage)
-            } icon: {
-                Image(systemName: "externaldrive.badge.exclamationmark")
-            }
-        } description: {
-            Text(.storageFailureAdvice)
-        } actions: {
-            Button(.tryAgain, action: viewModel.retry)
-                .accessibilityIdentifier(AccessibilityID.retryButton)
+            StorageErrorView(retry: viewModel.retry)
         }
     }
 }

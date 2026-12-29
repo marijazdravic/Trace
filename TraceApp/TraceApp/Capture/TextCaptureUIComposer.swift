@@ -7,7 +7,6 @@
 
 import Foundation
 import TraceCore
-import TraceiOS
 
 enum TextCaptureUIComposer {
     private struct InvalidTrace: Error {}

@@ -6,12 +6,26 @@
 //
 
 import SwiftUI
+import TraceCore
 
 public struct TraceView: View {
-    @Bindable private var model: TraceViewModel
+    public enum AccessibilityID {
+        public static let homeButton = "homeButton"
+        public static let progressIndicator = "progressIndicator"
+        public static let capturedImage = "capturedImage"
+        public static let textEditor = "textEditor"
+        public static let addPhotoButton = "addPhotoButton"
+        public static let errorMessage = "errorMessage"
+        public static let retryButton = "retryButton"
+        public static let discardButton = "discardButton"
+        public static let discardConfirmationButton = "discardConfirmationButton"
+        public static let discardCancelButton = "discardCancelButton"
+    }
+
+    @Bindable private var model: TraceViewModel<Image>
     @Environment(\.scenePhase) private var scenePhase
 
-    public init(model: TraceViewModel) {
+    public init(model: TraceViewModel<Image>) {
         self.model = model
     }
 

@@ -1,18 +1,18 @@
 //
 //  TraceMessages.swift
-//  TraceiOS
+//  TraceCore
 //
 //  Created by Marija Zdravic on 29.12.2026..
 //
 
 import Foundation
 
-enum TracePersistenceFailureMessage {
+public enum TracePersistenceFailureMessage: Sendable {
     case photoSave
     case photoRemoval
     case textSave
 
-    var message: LocalizedStringResource {
+    public var message: LocalizedStringResource {
         switch self {
         case .photoSave: .photoSaveFailure
         case .photoRemoval: .photoRemovalFailure
@@ -22,15 +22,15 @@ enum TracePersistenceFailureMessage {
 }
 
 extension UnsavedContent {
-    var discardButtonTitle: LocalizedStringResource {
+    public var discardButtonTitle: LocalizedStringResource {
         self == .text ? .discardChanges : .discardPhoto
     }
 
-    var confirmationTitle: LocalizedStringResource {
+    public var confirmationTitle: LocalizedStringResource {
         self == .text ? .discardChangesTitle : .discardPhotoTitle
     }
 
-    var warning: LocalizedStringResource {
+    public var warning: LocalizedStringResource {
         switch self {
         case .photo: .unsavedPhotoWarning
         case .photoAndText: .unsavedPhotoAndTextWarning

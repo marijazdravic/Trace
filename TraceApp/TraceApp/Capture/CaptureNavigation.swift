@@ -6,6 +6,7 @@
 //
 
 import Observation
+import TraceCore
 import TraceiOS
 
 enum CaptureDestination: Identifiable {

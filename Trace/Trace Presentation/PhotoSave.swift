@@ -1,15 +1,15 @@
 //
 //  PhotoSave.swift
-//  TraceiOS
+//  TraceCore
 //
 //  Created by Marija Zdravic on 22.12.2026..
 //
 
-import SwiftUI
+import Observation
 
 @MainActor
 @Observable
-public final class PhotoSave: Identifiable {
+public final class PhotoSave<Image>: Identifiable {
     public typealias Completion<Value> = @MainActor (Result<Value, Error>) -> Void
 
     private enum State {
@@ -26,7 +26,7 @@ public final class PhotoSave: Identifiable {
         case discarded
     }
 
-    let capturedImage: Image
+    public let capturedImage: Image
     private let saveBlock: (@escaping Completion<Void>) -> Void
     private let prepare: (@escaping Completion<PreparedPhoto>) -> Void
     private let savePhoto: (PreparedPhoto, @escaping Completion<Void>) -> Void

@@ -1,12 +1,12 @@
 //
 //  TextAutosavePolicyTests.swift
-//  TraceiOSTests
+//  TraceCoreTests
 //
 //  Created by Marija Zdravic on 18.12.2026..
 //
 
 import Testing
-@testable import TraceiOS
+@testable import TraceCore
 
 struct TextAutosavePolicyTests {
 

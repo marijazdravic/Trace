@@ -22,7 +22,7 @@ struct RootViewComposerTests {
     func compose_showsStorageErrorWhenOpeningStoreFails() throws {
         let sut = makeSUT(openStore: { throw anyNSError() })
 
-        let message = try sut.text(withId: AccessibilityID.storageErrorMessage)
+        let message = try sut.text(withId: StorageErrorView.AccessibilityID.storageErrorMessage)
 
         #expect(message == "Your saved data isn't available right now.")
     }
@@ -31,7 +31,7 @@ struct RootViewComposerTests {
     func openingStoreFailure_showsTryAgainButton() throws {
         let sut = makeSUT(openStore: { throw anyNSError() })
 
-        let button = try sut.inspect().find(viewWithAccessibilityIdentifier: AccessibilityID.retryButton).button()
+        let button = try sut.inspect().find(viewWithAccessibilityIdentifier: StorageErrorView.AccessibilityID.retryButton).button()
 
         let title = try button.labelView().text().string()
 
@@ -57,7 +57,7 @@ struct RootViewComposerTests {
         })
         #expect(attempts == 1)
 
-        try sut.tapButton(withId: AccessibilityID.retryButton)
+        try sut.tapButton(withId: StorageErrorView.AccessibilityID.retryButton)
 
         #expect(attempts == 2)
         #expect(throws: Never.self) {
@@ -71,11 +71,11 @@ struct RootViewComposerTests {
         store.draftResult = .failure(anyNSError())
         let capture = try makeCaptureView(store: store)
 
-        try capture.tapButton(withId: AccessibilityID.textOption)
+        try capture.tapButton(withId: CaptureView.AccessibilityID.textOption)
 
         #expect(store.messages == [.retrieveDraft])
         #expect(try capture.inspect().findAll(TextCaptureView.self).isEmpty)
-        _ = try capture.inspect().find(viewWithAccessibilityIdentifier: AccessibilityID.draftLoadErrorMessage)
+        _ = try capture.inspect().find(viewWithAccessibilityIdentifier: CaptureRootView.AccessibilityID.draftLoadErrorMessage)
     }
 
     @Test
@@ -84,12 +84,12 @@ struct RootViewComposerTests {
         let edit = "edited draft"
         store.draftResult = .success(storedDraft)
         let capture = try makeCaptureView(store: store)
-        try capture.tapButton(withId: AccessibilityID.textOption)
+        try capture.tapButton(withId: CaptureView.AccessibilityID.textOption)
         let editor = try capture.textEditor()
         try #require(editor.input() == storedDraft)
         try editor.setInput(edit)
 
-        try capture.tapButton(withId: AccessibilityID.doneButton)
+        try capture.tapButton(withId: TextCaptureView.AccessibilityID.doneButton)
 
         #expect(store.messages == [.retrieveDraft, .insertTraceAndDiscardDraft(texts: [edit])])
     }
@@ -99,7 +99,7 @@ struct RootViewComposerTests {
         let store = StoreSpy()
         store.draftResult = .success(storedDraft)
         let capture = try makeCaptureView(store: store)
-        try capture.tapButton(withId: AccessibilityID.textOption)
+        try capture.tapButton(withId: CaptureView.AccessibilityID.textOption)
         let editor = try capture.textEditor()
         try #require(editor.input() == storedDraft)
 
@@ -113,7 +113,7 @@ struct RootViewComposerTests {
         let store = StoreSpy()
         let textWithWhitespace = "  first idea\nsecond idea  "
         let capture = try makeCaptureView(store: store)
-        try capture.tapButton(withId: AccessibilityID.textOption)
+        try capture.tapButton(withId: CaptureView.AccessibilityID.textOption)
         let editor = try capture.textEditor()
         try #require(editor.input().isEmpty)
         try editor.setInput(textWithWhitespace)
@@ -127,7 +127,7 @@ struct RootViewComposerTests {
     func usePhotoButtonAction_savesTheNewTraceAndItsPhoto() throws {
         let store = StoreSpy()
         let capture = try makeCaptureView(store: store)
-        try capture.tapButton(withId: AccessibilityID.photoOption)
+        try capture.tapButton(withId: CaptureView.AccessibilityID.photoOption)
 
         try capture.inspect().find(CameraView.self).actualView().makeCoordinator().imagePickerController(
             UIImagePickerController(),
@@ -143,7 +143,7 @@ struct RootViewComposerTests {
         let scheduler = TestScheduler()
         let store = StoreSpy()
         let capture = try makeCaptureView(store: store, scheduler: scheduler)
-        try capture.tapButton(withId: AccessibilityID.textOption)
+        try capture.tapButton(withId: CaptureView.AccessibilityID.textOption)
 
         let text = "capture draft"
         try capture.textEditor().setInput(text)
@@ -159,7 +159,7 @@ struct RootViewComposerTests {
         let scheduler = TestScheduler()
         let store = StoreSpy()
         let capture = try makeCaptureView(store: store, scheduler: scheduler)
-        try capture.tapButton(withId: AccessibilityID.photoOption)
+        try capture.tapButton(withId: CaptureView.AccessibilityID.photoOption)
         try capture.inspect().find(CameraView.self).actualView().makeCoordinator().imagePickerController(
             UIImagePickerController(),
             didFinishPickingMediaWithInfo: [.originalImage: anyImage()]

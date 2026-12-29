@@ -10,7 +10,6 @@ import SwiftUI
 import SwiftData
 import UIKit
 import TraceCore
-import TraceiOS
 import TraceStorage
 
 @main

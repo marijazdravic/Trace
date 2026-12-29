@@ -7,7 +7,6 @@
 
 import SwiftUI
 import TraceCore
-import TraceiOS
 
 typealias CaptureStore = DraftStore & SaveTraceFromDraftStore & TraceScreenStore
 

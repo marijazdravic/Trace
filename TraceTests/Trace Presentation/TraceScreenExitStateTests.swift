@@ -1,12 +1,12 @@
 //
 //  TraceScreenExitStateTests.swift
-//  TraceiOSTests
+//  TraceCoreTests
 //
 //  Created by Marija Zdravic on 29.12.2026..
 //
 
 import Testing
-@testable import TraceiOS
+@testable import TraceCore
 
 struct TraceScreenExitStateTests {
     private let everythingSaved = SaveStatus(photos: [.saved], text: .saved)

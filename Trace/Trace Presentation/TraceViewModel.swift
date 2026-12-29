@@ -1,22 +1,22 @@
 //
 //  TraceViewModel.swift
-//  TraceiOS
+//  TraceCore
 //
 //  Created by Marija Zdravic on 21.12.2026..
 //
 
-import SwiftUI
-import TraceCore
+import Observation
 
+@MainActor
 @Observable
-public final class TraceViewModel {
-    private(set) var photos: [PhotoSave]
+public final class TraceViewModel<Image> {
+    public private(set) var photos: [PhotoSave<Image>]
     private let autosave: TextAutosave
     private let onAddPhoto: () -> Void
     private let onClose: () -> Void
     private var exitState = TraceScreenExitState.open
 
-    var text: String {
+    public var text: String {
         get { autosave.text }
         set {
             guard !isClosed else { return }
@@ -25,20 +25,20 @@ public final class TraceViewModel {
         }
     }
 
-    var error: TracePersistenceFailureMessage? {
+    public var error: TracePersistenceFailureMessage? {
         isClosed ? nil : status.error
     }
 
-    var isWaitingToGoHome: Bool {
+    public var isWaitingToGoHome: Bool {
         exitState == .goingHome
     }
 
-    var isConfirmingDiscard: Bool {
+    public var isConfirmingDiscard: Bool {
         get { confirmedContent != nil }
         set { if !newValue { discardCancelled() } }
     }
 
-    var contentToDiscard: UnsavedContent? {
+    public var contentToDiscard: UnsavedContent? {
         confirmedContent ?? (isClosed ? nil : status.contentToDiscard)
     }
 
@@ -47,7 +47,7 @@ public final class TraceViewModel {
         return content
     }
 
-    var canAddPhoto: Bool {
+    public var canAddPhoto: Bool {
         status.photo == .saved && !isClosed
     }
 
@@ -55,7 +55,7 @@ public final class TraceViewModel {
         exitState == .closed
     }
 
-    private var failedPhoto: PhotoSave? {
+    private var failedPhoto: PhotoSave<Image>? {
         photos.first { $0.status == .saveFailed || $0.status == .removalFailed }
     }
 
@@ -64,7 +64,7 @@ public final class TraceViewModel {
     }
 
     public init(
-        firstPhoto: PhotoSave,
+        firstPhoto: PhotoSave<Image>,
         autosave: TextAutosave,
         onAddPhoto: @escaping () -> Void,
         onClose: @escaping () -> Void
@@ -75,18 +75,18 @@ public final class TraceViewModel {
         self.onClose = onClose
     }
 
-    func startSaving() {
+    public func startSaving() {
         photos.forEach(start)
     }
 
-    public func addPhoto(_ photo: PhotoSave) {
+    public func addPhoto(_ photo: PhotoSave<Image>) {
         guard canAddPhoto else { return }
         send(.photoAdded)
         photos.append(photo)
         start(photo)
     }
 
-    private func start(_ photo: PhotoSave) {
+    private func start(_ photo: PhotoSave<Image>) {
         photo.start { [weak self] in self?.photoDidFinish() }
     }
 
@@ -95,32 +95,32 @@ public final class TraceViewModel {
         send(.saveStatusChanged)
     }
 
-    func goHome() {
+    public func goHome() {
         send(.homePressed)
     }
 
-    func tryAgain() {
+    public func tryAgain() {
         send(.tryAgainPressed)
     }
 
-    func discardPressed() {
+    public func discardPressed() {
         send(.discardPressed)
     }
 
-    func discardCancelled() {
+    public func discardCancelled() {
         send(.discardCancelled)
     }
 
-    func discardConfirmed(_ content: UnsavedContent) {
+    public func discardConfirmed(_ content: UnsavedContent) {
         send(.discardConfirmed(content))
     }
 
-    func persistTextChanges() {
+    public func persistTextChanges() {
         guard !isClosed else { return }
         autosave.persistChanges()
     }
 
-    func requestPhoto() {
+    public func requestPhoto() {
         guard canAddPhoto else { return }
         onAddPhoto()
     }

@@ -6,6 +6,7 @@
 //
 
 import Testing
+import TraceCore
 import TraceiOS
 import ViewInspector
 

@@ -27,7 +27,7 @@ struct TraceScreenIntegrationTests {
         try sut.callOnAppear()
         try sut.textEditor().setInput(text.text)
         screen.addPhoto(anyImage())
-        try sut.tapButton(withId: AccessibilityID.homeButton)
+        try sut.tapButton(withId: TraceView.AccessibilityID.homeButton)
 
         let traces = try TraceLoader(store: store).loadTraces()
         let blocks = try #require(traces.first).blocks
@@ -50,7 +50,7 @@ struct TraceScreenIntegrationTests {
         try sut.callOnAppear()
         try sut.textEditor().setInput(text.text)
 
-        try sut.tapButton(withId: AccessibilityID.discardButton)
+        try sut.tapButton(withId: TraceView.AccessibilityID.discardButton)
         try sut.tapConfirmDiscard()
 
         let traces = try TraceLoader(store: store).loadTraces()

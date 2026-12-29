@@ -1,6 +1,6 @@
 //
 //  TraceScreenExitState.swift
-//  TraceiOS
+//  TraceCore
 //
 //  Created by Marija Zdravic on 29.12.2026..
 //

@@ -1,11 +1,9 @@
 //
 //  TextAutosavePolicy.swift
-//  TraceiOS
+//  TraceCore
 //
 //  Created by Marija Zdravic on 17.12.2026..
 //
-
-import TraceCore
 
 enum TextAutosavePolicy {
     private static let maximumAutosaveDelay: Duration = .seconds(30)

@@ -1561,8 +1561,8 @@ struct TraceViewTests {
     @Test(arguments: [PendingStep.preparation, .blockSave, .photoSave, .blockRemoval])
     func pendingStep_doesNotKeepViewModelOrPhotoSaveAlive(pendingStep: PendingStep) throws {
         let spy = TraceViewSpy()
-        weak var weakViewModel: TraceViewModel?
-        weak var weakPhotoSave: PhotoSave?
+        weak var weakViewModel: TraceViewModel<Image>?
+        weak var weakPhotoSave: PhotoSave<Image>?
 
         do {
             let photoSave = makePhotoSave(capturedImage: Self.capturedImage, spy: spy)
@@ -1580,8 +1580,8 @@ struct TraceViewTests {
     func pendingAddedPhoto_doesNotKeepViewModelOrItselfAlive() throws {
         let spy = TraceViewSpy()
         let addedPhotoSpy = TraceViewSpy()
-        weak var weakViewModel: TraceViewModel?
-        weak var weakAddedPhoto: PhotoSave?
+        weak var weakViewModel: TraceViewModel<Image>?
+        weak var weakAddedPhoto: PhotoSave<Image>?
 
         do {
             let viewModel = makeViewModel(firstPhoto: makePhotoSave(capturedImage: Self.capturedImage, spy: spy), spy: spy)
@@ -1610,7 +1610,7 @@ struct TraceViewTests {
     private func makeScreen(
         capturedImage: Image = Self.capturedImage,
         scheduler: TestScheduler = TestScheduler()
-    ) -> (sut: TraceView, viewModel: TraceViewModel, spy: TraceViewSpy) {
+    ) -> (sut: TraceView, viewModel: TraceViewModel<Image>, spy: TraceViewSpy) {
         let spy = TraceViewSpy()
         let firstPhoto = makePhotoSave(capturedImage: capturedImage, spy: spy)
         let viewModel = makeViewModel(firstPhoto: firstPhoto, spy: spy, scheduler: scheduler)
@@ -1618,10 +1618,10 @@ struct TraceViewTests {
     }
 
     private func makeViewModel(
-        firstPhoto: PhotoSave,
+        firstPhoto: PhotoSave<Image>,
         spy: TraceViewSpy,
         scheduler: TestScheduler = TestScheduler()
-    ) -> TraceViewModel {
+    ) -> TraceViewModel<Image> {
         TraceViewModel(
             firstPhoto: firstPhoto,
             autosave: makeAutosave(spy: spy, scheduler: scheduler),
@@ -1630,7 +1630,7 @@ struct TraceViewTests {
         )
     }
 
-    private func makePhotoSave(capturedImage: Image, spy: TraceViewSpy) -> PhotoSave {
+    private func makePhotoSave(capturedImage: Image, spy: TraceViewSpy) -> PhotoSave<Image> {
         PhotoSave(
             capturedImage: capturedImage,
             saveBlock: spy.saveBlock,

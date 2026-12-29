@@ -53,7 +53,7 @@
 /* End PBXCopyFilesBuildPhase section */
 
 /* Begin PBXFileReference section */
-		EF6411FFAAED4E4EB61601D1 /* TestScheduler.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = TestScheduler.swift; path = ../TraceiOSTests/Helpers/TestScheduler.swift; sourceTree = SOURCE_ROOT; };
+		EF6411FFAAED4E4EB61601D1 /* TestScheduler.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = TestScheduler.swift; path = ../TraceTests/Helpers/TestScheduler.swift; sourceTree = SOURCE_ROOT; };
 		E3B62C9730CA06A100BD66D3 /* TraceiOS.framework */ = {isa = PBXFileReference; explicitFileType = wrapper.framework; path = TraceiOS.framework; sourceTree = BUILT_PRODUCTS_DIR; };
 		E3B62C9B30CA06AF00BD66D3 /* TraceiOS.framework */ = {isa = PBXFileReference; explicitFileType = wrapper.framework; path = TraceiOS.framework; sourceTree = BUILT_PRODUCTS_DIR; };
 		E3B62C9F30CA06BF00BD66D3 /* TraceCore.framework */ = {isa = PBXFileReference; explicitFileType = wrapper.framework; path = TraceCore.framework; sourceTree = BUILT_PRODUCTS_DIR; };

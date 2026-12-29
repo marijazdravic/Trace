@@ -1,14 +1,15 @@
 //
 //  TextAutosaveTests.swift
-//  TraceiOSTests
+//  TraceCoreTests
 //
 //  Created by Marija Zdravic on 17.12.2026..
 //
 
 import Foundation
 import Testing
-@testable import TraceiOS
+@testable import TraceCore
 
+@MainActor
 struct TextAutosaveTests {
 
     @Test

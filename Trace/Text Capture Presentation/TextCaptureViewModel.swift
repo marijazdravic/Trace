@@ -1,26 +1,25 @@
 //
 //  TextCaptureViewModel.swift
-//  TraceiOS
+//  TraceCore
 //
 //  Created by Marija Zdravic on 08.12.2026..
 //
 
 import Foundation
-import TraceCore
 
 @MainActor
 @Observable
 public final class TextCaptureViewModel {
-    var text: String {
+    public var text: String {
         get { autosave.text }
         set { autosave.text = newValue }
     }
 
-    var canSave: Bool {
+    public var canSave: Bool {
         TextContent(text) != nil
     }
     
-    private(set) var errorMessage: LocalizedStringResource?
+    public private(set) var errorMessage: LocalizedStringResource?
 
     private let saveTrace: (String) throws -> Void
     private let onClose: () -> Void
@@ -34,7 +33,7 @@ public final class TextCaptureViewModel {
         self.autosave = autosave
     }
     
-    func done() {
+    public func done() {
         do {
             try saveTrace(text)
             autosave.textWasSavedAsTrace()
@@ -44,7 +43,7 @@ public final class TextCaptureViewModel {
         }
     }
 
-    func persistDraftChanges() {
+    public func persistDraftChanges() {
         autosave.persistChanges()
     }
 }
