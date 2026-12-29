@@ -31,6 +31,7 @@ nonisolated final class TraceScreenStoreSpy: TraceStore, PhotoStore, Sendable {
     }
 
     private let recorded = Mutex<[Message]>([])
+    private let succeeded = Mutex<[Message]>([])
     private let traceInsertFailures = Mutex<[Result<Void, Error>]>([])
     private let photoInsertFailures = Mutex<[Result<Void, Error>]>([])
 
@@ -55,10 +56,11 @@ nonisolated final class TraceScreenStoreSpy: TraceStore, PhotoStore, Sendable {
             guard !results.isEmpty else { return }
             try results.removeFirst().get()
         }
+        succeeded.withLock { $0.append(message) }
     }
 
     func retrieve(traceWith id: UUID) throws -> LocalTrace? {
-        Self.traces(from: messages).first { $0.id == id }
+        Self.traces(from: succeeded.withLock { $0 }).first { $0.id == id }
     }
 
     func retrieve() throws -> [LocalTrace] {
@@ -76,6 +78,7 @@ nonisolated final class TraceScreenStoreSpy: TraceStore, PhotoStore, Sendable {
     func insert(_ block: LocalBlock, intoTraceWith traceID: UUID) throws {
         let message = Message.insertBlock(Self.snapshot(of: block), traceID: traceID)
         recorded.withLock { $0.append(message) }
+        succeeded.withLock { $0.append(message) }
     }
 
     func updateText(_ text: String, ofBlockWith blockID: UUID) throws {

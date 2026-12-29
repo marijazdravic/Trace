@@ -19,8 +19,6 @@ struct TraceScreen {
 }
 
 enum TraceViewComposer {
-    private struct InvalidTrace: Error {}
-
     static func composeTraceScreen(
         capturedImage: UIImage,
         store: TraceScreenStore,
@@ -31,25 +29,12 @@ enum TraceViewComposer {
         onClose: @escaping () -> Void
     ) -> TraceScreen {
         let traceID = UUID()
-        let photoBlockID = UUID()
         let createdAt = Date()
         let textBlockID = UUID()
         let traceLoader = TraceLoader(store: store)
-
-        let firstPhoto = photoSave(
-            capturedImage: capturedImage,
-            blockID: photoBlockID,
-            traceID: traceID,
-            saveBlock: { completion in
-                backgroundWork.run({
-                    let block = Block(id: photoBlockID, createdAt: createdAt, content: .photo)
-                    guard let trace = Trace(id: traceID, createdAt: createdAt, blocks: [block]) else { throw InvalidTrace() }
-                    try TraceLoader(store: store).saveTrace(trace: trace)
-                }, completion: completion)
-            },
-            store: store,
-            backgroundWork: backgroundWork
-        )
+        let makePhotoSave = { image in
+            photoSave(capturedImage: image, traceID: traceID, store: store, backgroundWork: backgroundWork)
+        }
 
         let textBlock = TextBlockOperations(
             addText: { try traceLoader.addTextBlock(id: textBlockID, createdAt: createdAt, text: $0, toTraceWith: traceID) },
@@ -64,21 +49,15 @@ enum TraceViewComposer {
             currentTime: currentTime
         )
 
-        let viewModel = TraceViewModel(firstPhoto: firstPhoto, autosave: autosave, onAddPhoto: onAddPhoto, onClose: onClose)
+        let viewModel = TraceViewModel(
+            firstPhoto: makePhotoSave(capturedImage),
+            autosave: autosave,
+            onAddPhoto: onAddPhoto,
+            onClose: onClose
+        )
 
         return TraceScreen(viewModel: viewModel, addPhoto: { [weak viewModel] image in
-            let addedBlockID = UUID()
-            let addedAt = Date()
-            viewModel?.addPhoto(photoSave(
-                capturedImage: image,
-                blockID: addedBlockID,
-                traceID: traceID,
-                saveBlock: { completion in
-                    completion(Result { try traceLoader.appendPhotoBlock(id: addedBlockID, createdAt: addedAt, toTraceWith: traceID) })
-                },
-                store: store,
-                backgroundWork: backgroundWork
-            ))
+            viewModel?.addPhoto(makePhotoSave(image))
         })
     }
 
@@ -113,15 +92,18 @@ enum TraceViewComposer {
 
     private static func photoSave(
         capturedImage: UIImage,
-        blockID: UUID,
         traceID: UUID,
-        saveBlock: @escaping (@escaping PhotoSave.Completion<Void>) -> Void,
         store: TraceScreenStore,
         backgroundWork: BackgroundWork
     ) -> PhotoSave {
-        PhotoSave(
+        let blockID = UUID()
+        let createdAt = Date()
+
+        return PhotoSave(
             capturedImage: Image(uiImage: capturedImage),
-            saveBlock: saveBlock,
+            saveBlock: { completion in
+                completion(Result { try TraceLoader(store: store).appendPhotoBlock(id: blockID, createdAt: createdAt, toTraceWith: traceID) })
+            },
             prepare: { completion in
                 backgroundWork.run({ try prepare(capturedImage) }, completion: completion)
             },
