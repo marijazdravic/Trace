@@ -35,7 +35,7 @@ struct RootViewComposerTests {
 
         let title = try button.labelView().text().string()
 
-        #expect(title == "Try Again")
+        #expect(title == tryAgainButtonTitle)
     }
 
     @Test
@@ -103,7 +103,7 @@ struct RootViewComposerTests {
         let editor = try capture.textEditor()
         try #require(editor.input() == storedDraft)
 
-        try editor.setInput("")
+        try editor.setInput(emptyText())
 
         #expect(store.messages == [.retrieveDraft, .deleteDraft])
     }
@@ -111,16 +111,16 @@ struct RootViewComposerTests {
     @Test
     func onDisappear_savesTypedTextInDraftStore() throws {
         let store = StoreSpy()
-        let text = "  first idea\nsecond idea  "
+        let textWithWhitespace = "  first idea\nsecond idea  "
         let capture = try makeCaptureView(store: store)
         try capture.tapButton(withId: AccessibilityID.textOption)
         let editor = try capture.textEditor()
         try #require(editor.input().isEmpty)
-        try editor.setInput(text)
+        try editor.setInput(textWithWhitespace)
 
         try capture.callTextCaptureOnDisappear()
 
-        #expect(store.messages == [.retrieveDraft, .insertDraft(text)])
+        #expect(store.messages == [.retrieveDraft, .insertDraft(textWithWhitespace)])
     }
 
     @Test

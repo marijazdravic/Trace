@@ -80,7 +80,7 @@ struct TraceViewComposerTests {
         try sut.callOnDisappear()
         try sut.textEditor().setInput(secondText)
         try sut.callOnDisappear()
-        try sut.textEditor().setInput("")
+        try sut.textEditor().setInput(emptyText())
 
         let textMessages = Array(store.messages.dropFirst(2))
         guard case let .insertBlock(textBlock, _) = textMessages.first else {
@@ -102,7 +102,7 @@ struct TraceViewComposerTests {
         try sut.callOnAppear()
         try sut.textEditor().setInput(firstText)
         try sut.callOnDisappear()
-        try sut.textEditor().setInput("")
+        try sut.textEditor().setInput(emptyText())
 
         try sut.textEditor().setInput(secondText)
         try sut.callOnDisappear()
@@ -122,7 +122,7 @@ struct TraceViewComposerTests {
         }
         try sut.textEditor().setInput(firstText)
         try sut.callOnDisappear()
-        try sut.textEditor().setInput("")
+        try sut.textEditor().setInput(emptyText())
 
         try sut.tapButton(withId: AccessibilityID.discardButton)
         try sut.tapConfirmDiscard()

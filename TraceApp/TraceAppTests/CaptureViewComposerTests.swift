@@ -16,6 +16,7 @@ import UIKit
 
 struct CaptureViewComposerTests {
     private let cameraErrorMessage = "The camera isn't available."
+    private let cancelButtonTitle = "Cancel"
     
     @Test
     func textButtonAction_showsTextCaptureScreen() throws {
@@ -98,8 +99,8 @@ struct CaptureViewComposerTests {
         try sut.tapButton(withId: AccessibilityID.textOption)
 
         _ = try sut.inspect().find(text: "Something went wrong.")
-        #expect(try sut.buttonTitle(withId: AccessibilityID.retryButton) == "Try Again")
-        #expect(try sut.buttonTitle(withId: AccessibilityID.cancelButton) == "Cancel")
+        #expect(try sut.buttonTitle(withId: AccessibilityID.retryButton) == tryAgainButtonTitle)
+        #expect(try sut.buttonTitle(withId: AccessibilityID.cancelButton) == cancelButtonTitle)
     }
 
     @Test
@@ -140,7 +141,7 @@ struct CaptureViewComposerTests {
         try sut.tapButton(withId: AccessibilityID.textOption)
         try #require(discardCount == 0)
 
-        try sut.typeText("")
+        try sut.typeText(emptyText())
 
         #expect(discardCount == 1)
     }
@@ -474,10 +475,6 @@ struct CaptureViewComposerTests {
     ) {
         let isFound = (try? sut.inspect().find(CameraView.self)) != nil
         #expect(isFound == isShown, sourceLocation: sourceLocation)
-    }
-
-    private func anyText() -> String {
-        "any text"
     }
 
     private func expectTextCaptureScreen(

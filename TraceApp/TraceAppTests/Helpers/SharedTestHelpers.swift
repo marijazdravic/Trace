@@ -8,8 +8,18 @@
 import Foundation
 import UIKit
 
+let tryAgainButtonTitle = "Try Again"
+
 func anyNSError() -> NSError {
     NSError(domain: "any error", code: 0)
+}
+
+func anyText() -> String {
+    "any text"
+}
+
+func emptyText() -> String {
+    ""
 }
 
 func anyImage() -> UIImage {

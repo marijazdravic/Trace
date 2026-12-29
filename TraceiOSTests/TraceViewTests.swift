@@ -17,6 +17,7 @@ struct TraceViewTests {
     private let textSaveErrorMessage = "Could not save the text."
     private let photoSaveErrorMessage = "Could not save the photo."
     private let photoRemovalErrorMessage = "Could not remove the photo."
+    private let tryAgainButtonTitle = "Try Again"
     private let cancelButtonTitle = "Cancel"
     private let discardChangesButtonTitle = "Discard Changes"
     private let discardPhotoButtonTitle = "Discard Photo"
@@ -105,7 +106,7 @@ struct TraceViewTests {
 
         fail(.photoSave, on: spy)
 
-        #expect(try sut.tryAgainButton().title() == "Try Again")
+        #expect(try sut.tryAgainButton().title() == tryAgainButtonTitle)
         #expect(try sut.discardButton().title() == discardPhotoButtonTitle)
     }
 
@@ -1641,7 +1642,7 @@ struct TraceViewTests {
 
     private func makeAutosave(spy: TraceViewSpy, scheduler: TestScheduler) -> TextAutosave {
         TextAutosave(
-            initialText: "",
+            initialText: emptyText(),
             save: spy.saveText,
             discard: spy.removeText,
             schedule: scheduler.schedule,
