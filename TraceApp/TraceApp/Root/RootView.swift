@@ -33,7 +33,7 @@ struct RootView<Content: View>: View {
         } description: {
             Text("Try opening your saved data again.")
         } actions: {
-            Button("Try again", action: viewModel.retry)
+            Button("Try Again", action: viewModel.retry)
                 .accessibilityIdentifier(AccessibilityID.retryButton)
         }
     }

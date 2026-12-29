@@ -27,6 +27,17 @@ struct RootViewComposerTests {
     }
 
     @Test
+    func openingStoreFailure_showsTryAgainButton() throws {
+        let sut = makeSUT(openStore: { throw anyNSError() })
+
+        let button = try sut.inspect().find(viewWithAccessibilityIdentifier: AccessibilityID.retryButton).button()
+
+        let title = try button.labelView().text().string()
+
+        #expect(title == "Try Again")
+    }
+
+    @Test
     func compose_showsCaptureScreenWhenOpeningStoreSucceeds() throws {
         let sut = makeSUT(openStore: { StoreSpy() })
 
