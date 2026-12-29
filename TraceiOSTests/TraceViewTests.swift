@@ -809,6 +809,24 @@ struct TraceViewTests {
     }
 
     @Test
+    func discardChangesButtonAction_closesOnceWhenActivatedTwice() throws {
+        let (sut, spy) = makeSUT()
+        spy.textAddResults = [.failure(anyNSError())]
+        try sut.callOnAppear()
+        completePhotoSaving(on: spy)
+        try sut.typeText(anyEdit())
+        try sut.tapHome()
+        let messagesBeforeDiscard = spy.messages
+        try sut.tapLeave()
+        let discardChangesButton = try sut.leaveWithoutSavingButton()
+
+        try discardChangesButton.tap()
+        try discardChangesButton.tap()
+
+        #expect(spy.messages == messagesBeforeDiscard + [.close])
+    }
+
+    @Test
     func onDisappearAfterLeavingWithoutSaving_savesNothing() throws {
         let (sut, spy) = makeSUT()
         spy.textAddResults = [.failure(anyNSError())]
